@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+// Caso 1 do Projeto Python: robô de coleta de TOs (Ordens de Transporte) e gravação no Google Sheets.
+// Formato de apresentação gerencial: resumo executivo, passo a passo, decisões, código e execução em produção.
+// Credenciais, IDs e endpoints do código de exemplo são fictícios.
+import { ExecutiveSummary, PitchBox, StepList } from "@/components/case-presentation";
+import type { CaseStep } from "@/components/case-presentation";
+import { PyCaseTopBar, PyCodeTabs, PyHero, pyStyles } from "@/components/python-case-ui";
 
 interface PythonProjectViewProps {
   onBackToCapa?: () => void;
 }
 
-export default function PythonProjectView({ onBackToCapa }: PythonProjectViewProps = {}) {
-  const router = useRouter();
-  const [copied, setCopied] = useState(false);
-  const [activeCodeTab, setActiveCodeTab] = useState<"clean" | "architecture">("clean");
+const ACCENT = "#2563eb";
 
-  const sanitizedPythonCode = `# -*- coding: utf-8 -*-
+const sanitizedPythonCode = `# -*- coding: utf-8 -*-
 """
 ROBÔ DE EXTRAÇÃO E INGESTÃO DE ORDENS DE TRANSPORTE (TOs)
 Stack: Python 3.11 | Requests (SSO/CSRF) | Pandas | Google Sheets API v4
@@ -55,13 +55,13 @@ SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 SA_INFO = {
     "type": "service_account",
     "project_id": os.getenv("GCP_PROJECT_ID", "logistics-ops-bi"),
-    "private_key_id": os.getenv("GCP_PRIVATE_KEY_ID", "f585810659789c76mockmockmock"),
+    "private_key_id": os.getenv("GCP_PRIVATE_KEY_ID", "mock-private-key-id"),
     "private_key": os.getenv(
         "GCP_PRIVATE_KEY",
-        "-----BEGIN PRIVATE KEY-----\\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDxcu...\\n[CHAVE_PRIVADA_MOCK_PROTETIDA]\\n-----END PRIVATE KEY-----\\n"
+        "-----BEGIN PRIVATE KEY-----\\n[CHAVE_PRIVADA_MOCK_PROTEGIDA]\\n-----END PRIVATE KEY-----\\n"
     ),
     "client_email": os.getenv("GCP_CLIENT_EMAIL", "bot-ingestao@logistics-ops-bi.iam.gserviceaccount.com"),
-    "client_id": "107511438310653553632",
+    "client_id": os.getenv("GCP_CLIENT_ID", "000000000000000000000"),
     "auth_uri": "https://accounts.google.com/o/oauth2/auth",
     "token_uri": "https://oauth2.googleapis.com/token",
 }
@@ -91,23 +91,21 @@ def main():
     headers_auth = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36",
         "Origin": "https://auth.empresa-logistica.internal",
-        "Referer": "https://auth.empresa-logistica.internal/authenticate/login/?client_id=25",
+        "Referer": "https://auth.empresa-logistica.internal/login",
         "Content-Type": "application/json",
-        "x-app-type": "27",
         "X-CSRFToken": csrf_token,
     }
 
+    # A API de login espera a senha já em hash; o hash não é uma camada de segurança.
     payload = {
         "username": AUTH_USER,
         "password": hashlib.md5(AUTH_PASS.encode()).hexdigest(),
-        "captcha_signature": "",
-        "security_device_fingerprint": "",
     }
 
-    login_endpoint = "https://auth.empresa-logistica.internal/api/v4/account/business/login"
+    login_endpoint = "https://auth.empresa-logistica.internal/api/auth/login"
     resp = session.post(
         login_endpoint,
-        params={"client_id": 25, "next": "https://portal.empresa-logistica.internal/api/admin/basicserver/ops_tob_login"},
+        params={"next": "https://portal.empresa-logistica.internal/api/session/callback"},
         json=payload,
         headers=headers_auth,
         timeout=20
@@ -120,13 +118,13 @@ def main():
         or dados_sso.get("token")
     )
     redirect_url = dados_sso.get("redirect_url")
-    tob_url = (
+    callback_url = (
         redirect_url
         if redirect_url
-        else f"https://portal.empresa-logistica.internal/api/admin/basicserver/ops_tob_login?code={token}&refer=https://portal.empresa-logistica.internal/#/"
+        else f"https://portal.empresa-logistica.internal/api/session/callback?code={token}"
     )
 
-    session.get(tob_url, timeout=20, allow_redirects=True)
+    session.get(callback_url, timeout=20, allow_redirects=True)
     log.info("🔓 Login efetuado com sucesso!")
 
     # ----------------------------------------------------------------------------------
@@ -137,12 +135,11 @@ def main():
     headers_ops = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36",
         "Referer": "https://portal.empresa-logistica.internal/",
-        "app": "FMS Portal",
+        "app": "Ops Portal",
         "station-id": str(TARGET_STATION),
-        "current-station-id": str(TARGET_STATION),
     }
 
-    url_search = "https://portal.empresa-logistica.internal/api/in-station/general_to/outbound/search"
+    url_search = "https://portal.empresa-logistica.internal/api/outbound/transfer-orders/search"
     todos_itens = []
 
     for status in [1, 2]:
@@ -154,7 +151,6 @@ def main():
                 "count": 500,
                 "status": status,
                 "station_id": TARGET_STATION,
-                "current_station_id": TARGET_STATION
             }
             r = session.get(url_search, params=params, headers=headers_ops, timeout=25)
             r_data = r.json().get("data", {})
@@ -162,7 +158,7 @@ def main():
             total = r_data.get("total", 0)
             status_itens.extend(itens)
             log.info("   ∟ Status %s: página %s (%s de %s registros)...", status, pageno, len(status_itens), total)
-            
+
             # Condição de encerramento da paginação
             if len(itens) < 500 or len(status_itens) >= total:
                 break
@@ -237,567 +233,186 @@ if __name__ == "__main__":
     main()
 `;
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(sanitizedPythonCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+const etapas: CaseStep[] = [
+  {
+    title: "Agendamento",
+    detail: <>O motor de agendamento do ambiente corporativo de notebooks dispara o script em intervalos regulares, numa VM dedicada.</>,
+    tools: ["Schedule", "VM dedicada"]
+  },
+  {
+    title: "Login na plataforma",
+    detail: <>Abre uma sessão, gera o token CSRF e autentica com um usuário de serviço. As credenciais vêm de variáveis de ambiente.</>,
+    tools: ["requests.Session", "CSRF", "os.getenv"]
+  },
+  {
+    title: "Coleta paginada",
+    detail: (
+      <>
+        Busca as TOs nos status Packing (em embalagem) e Packed (embaladas), em páginas de 500, até o fim da fila, com pausa de 0,3 s entre
+        chamadas.
+      </>
+    ),
+    tools: ["Paginação", "Rate limiting"]
+  },
+  {
+    title: "Tratamento",
+    detail: <>Converte os horários para o fuso de Brasília, monta 11 colunas padronizadas e remove TOs duplicadas.</>,
+    tools: ["Pandas", "drop_duplicates", "UTC-3"]
+  },
+  {
+    title: "Gravação na planilha",
+    detail: <>Limpa só as colunas A:K e grava tudo numa única chamada. As fórmulas de L em diante continuam intactas.</>,
+    tools: ["Google Sheets API v4", "Service Account", "Gravação em lote"]
+  },
+  {
+    title: "Registro da execução",
+    detail: <>Cada ciclo registra em log o tempo total e a quantidade de TOs gravadas.</>,
+    tools: ["logging"]
+  }
+];
 
+const decisoes = [
+  {
+    title: "Fórmulas da planilha preservadas",
+    text: "A supervisão já usava fórmulas de produtividade e SLA a partir da coluna L. O robô só limpa e grava A:K."
+  },
+  {
+    title: "Coleta sem sobrecarregar o sistema",
+    text: "Páginas de 500 registros, parada pelo total informado pela API e pausa curta entre chamadas."
+  },
+  {
+    title: "Uma linha por TO",
+    text: "drop_duplicates pelo número da TO evita contagem dupla quando a mesma TO aparece em duas páginas."
+  },
+  {
+    title: "Segredos fora do código",
+    text: "Usuário, senha e chave da Service Account vêm do ambiente de execução; o código publicado usa apenas valores fictícios."
+  }
+];
+
+const producao = [
+  { title: "Infraestrutura", text: "VM dedicada no ambiente corporativo de notebooks, sem depender do computador de ninguém." },
+  { title: "Agendamento", text: "Execução em intervalos regulares, cobrindo os turnos T1, T2 e T3." },
+  { title: "Segurança", text: "Roda na rede privada da empresa, com credenciais injetadas pelo ambiente." },
+  { title: "Monitoramento", text: "Log por execução no fuso de Brasília, com tempo de ciclo e quantidade de TOs." }
+];
+
+export default function PythonProjectView({ onBackToCapa }: PythonProjectViewProps = {}) {
   return (
-    <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "32px 36px 60px" }}>
-      {/* Top Breadcrumb & Navigation */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <button
-            onClick={() => {
-              if (onBackToCapa) {
-                onBackToCapa();
-              } else if (typeof window !== "undefined" && window.history.length > 1) {
-                router.back();
-              } else {
-                router.push("/");
-              }
-            }}
-            style={{
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
-              borderRadius: "6px",
-              padding: "6px 14px",
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "13px",
-              fontWeight: 700,
-              color: "#1e3048",
-              boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)"
-            }}
-            type="button"
-            title="Voltar à página anterior"
-          >
-            ← Voltar à página anterior
-          </button>
+    <div style={pyStyles.page}>
+      <PyCaseTopBar onBack={onBackToCapa} />
 
-          <Link
-            href="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              fontSize: "13px",
-              fontWeight: 600,
-              color: "#64748b",
-              textDecoration: "none",
-              padding: "6px 10px",
-              borderRadius: "6px",
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0"
-            }}
-            title="Ir para a Capa Principal"
-          >
-            🏠 Capa Principal
-          </Link>
-        </div>
-        <Link
-          href="/portal"
-          style={{
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "#2563eb",
-            textDecoration: "underline"
-          }}
-        >
-          Acessar Portal Completo (Hub) ↗
-        </Link>
-      </div>
+      <PyHero
+        accent={ACCENT}
+        description={
+          <>
+            Robô em Python que faz login na plataforma operacional, coleta as Ordens de Transporte (TOs) em embalagem e embaladas e atualiza a
+            planilha de acompanhamento do turno em segundos, sem exportação manual.
+          </>
+        }
+        highlights={[
+          { label: "Ciclo completo", value: "< 15 segundos", note: "Coleta, tratamento e gravação" },
+          { label: "Coleta", value: "Lotes de 500", note: "Paginação até o fim da fila" },
+          { label: "Planilha", value: "Só colunas A:K", note: "Fórmulas de L em diante preservadas" },
+          { label: "Economia", value: "+15h / semana", note: "Sem exportação manual" }
+        ]}
+        kicker="Caso 1 · Python · RPA e ingestão de dados"
+        title="Robô de TOs: da plataforma operacional à planilha, sem exportação manual"
+      />
 
-      {/* Hero Card */}
-      <div
-        className="card"
-        style={{
-          padding: "36px",
-          marginBottom: "28px",
-          borderLeft: "6px solid #3b82f6",
-          background: "#ffffff",
-          borderRadius: "12px",
-          boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)"
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
-          <span
-            style={{
-              fontSize: "11px",
-              fontWeight: 800,
-              letterSpacing: "0.08em",
-              color: "#2563eb",
-              textTransform: "uppercase",
-              background: "#eff6ff",
-              padding: "4px 10px",
-              borderRadius: "999px"
-            }}
-          >
-            Python RPA & Data Pipeline
-          </span>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#166534", background: "#f0fdf4", padding: "4px 10px", borderRadius: "999px" }}>
-            ✓ Código Sanitizado & Blindado
-          </span>
-        </div>
-
-        <h1 style={{ fontSize: "32px", fontWeight: 900, color: "#0f172a", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
-          Robô de Extração & Ingestão de Ordens de Transporte (TOs)
-        </h1>
-
-        <p style={{ fontSize: "16px", color: "#475569", lineHeight: 1.6, margin: "0 0 24px", maxWidth: "880px" }}>
-          Pipeline autônomo em Python para autenticação SSO, coleta em lote de pacotes expedidos, normalização com Pandas
-          e injeção de alta performance via Google Sheets API v4, viabilizando monitoramento sub-minuto no chão de fábrica.
-        </p>
-
-        {/* Quick Highlights Chips */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px" }}>
-          <div style={{ background: "#f8fafc", padding: "14px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "10px", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>Latência do Ciclo</span>
-            <strong style={{ display: "block", fontSize: "20px", color: "#2563eb", marginTop: "2px" }}>&lt; 15 segundos</strong>
-            <small style={{ color: "#94a3b8", fontSize: "11px" }}>Extração, limpeza e carga</small>
-          </div>
-          <div style={{ background: "#f8fafc", padding: "14px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "10px", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>Volume por Ciclo</span>
-            <strong style={{ display: "block", fontSize: "20px", color: "#166534", marginTop: "2px" }}>500 registros/lote</strong>
-            <small style={{ color: "#94a3b8", fontSize: "11px" }}>Paginação com auto-drain</small>
-          </div>
-          <div style={{ background: "#f8fafc", padding: "14px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "10px", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>Integridade de Planilha</span>
-            <strong style={{ display: "block", fontSize: "20px", color: "#0f172a", marginTop: "2px" }}>Range Cirúrgico A:K</strong>
-            <small style={{ color: "#94a3b8", fontSize: "11px" }}>Fórmulas de L em diante protegidas</small>
-          </div>
-          <div style={{ background: "#f8fafc", padding: "14px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "10px", fontWeight: 800, color: "#64748b", textTransform: "uppercase" }}>Economia Operacional</span>
-            <strong style={{ display: "block", fontSize: "20px", color: "#b45309", marginTop: "2px" }}>+15h / semana</strong>
-            <small style={{ color: "#94a3b8", fontSize: "11px" }}>Zero trabalho manual de exportação</small>
-          </div>
-        </div>
-      </div>
-
-      {/* Seção 1: Intuito do Código (Business Purpose) */}
-      <div className="card" style={{ padding: "32px", marginBottom: "28px" }}>
-        <h2 style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 16px", fontWeight: 800 }}>
-          1. Intuito do Código & Contexto de Negócio
+      <section className="card" style={pyStyles.card} aria-labelledby="tos-resumo">
+        <h2 id="tos-resumo" style={pyStyles.h2}>
+          1. Resumo executivo
         </h2>
+        <ExecutiveSummary
+          accent={ACCENT}
+          items={[
+            {
+              label: "Problema",
+              text: "A supervisão dependia de exportações manuais da plataforma, com até 40 minutos de atraso nos dados de embalagem e risco para as janelas de CPT."
+            },
+            {
+              label: "Solução",
+              text: "Um robô Python agendado que faz login, coleta as TOs em embalagem e embaladas e grava na planilha sem tocar nas fórmulas."
+            },
+            {
+              label: "Resultado",
+              text: "Dados de embalagem atualizados em ciclos de menos de 15 segundos e cerca de 15 horas por semana livres de trabalho manual."
+            },
+            { label: "Ferramentas", text: "Python 3.11, Requests, Pandas e Google Sheets API v4, agendado em VM do ambiente de notebooks." }
+          ]}
+        />
+      </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "20px" }}>
-          <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <h3 style={{ fontSize: "15px", color: "#2563eb", margin: "0 0 8px", fontWeight: 700 }}>
-              🔴 O Problema Operacional
-            </h3>
-            <p style={{ fontSize: "13px", color: "#475569", lineHeight: 1.7, margin: 0 }}>
-              Em centros logísticos de grande escala (hubs de cross-docking e triagem com centenas de milhares de pacotes/dia),
-              as equipes de supervisão dependiam de exportações manuais da plataforma web para alimentar planilhas e dashboards.
-              Esse processo gerava <strong>latência de até 40 minutos</strong> na visualização de dados críticos de packing,
-              dificultando o cumprimento de janelas de CPT (Critical Pull Time).
-            </p>
-          </div>
-
-          <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <h3 style={{ fontSize: "15px", color: "#166534", margin: "0 0 8px", fontWeight: 700 }}>
-              🟢 A Solução Automatizada
-            </h3>
-            <p style={{ fontSize: "13px", color: "#475569", lineHeight: 1.7, margin: 0 }}>
-              Desenvolvimento de um worker em Python autônomo e resiliente que emula a sessão operacional, realiza a
-              autenticação corporativa com segurança (tokens CSRF e hash MD5) e extrai todas as Transport Orders em dois status
-              fundamentais: <strong>Status 1 (Packing - Em embalagem)</strong> e <strong>Status 2 (Packed - Concluído)</strong>.
-              A sincronização direta com a API do Google Sheets atualiza a planilha em tempo real.
-            </p>
-          </div>
-        </div>
-
-        <div style={{ marginTop: "20px", padding: "16px 20px", background: "#f1f5f9", borderRadius: "8px", borderLeft: "4px solid #64748b" }}>
-          <strong style={{ fontSize: "13px", color: "#1e293b", display: "block", marginBottom: "4px" }}>
-            Preservação de Fórmulas e Regras de Negócio na Planilha
-          </strong>
-          <p style={{ fontSize: "13px", color: "#475569", margin: 0, lineHeight: 1.6 }}>
-            Um detalhe arquitetural crucial: a planilha de destino possui fórmulas analíticas complexas (cálculos de produtividade,
-            SLA por turno e agrupamentos dinâmicos) nas colunas de <code>L</code> em diante. O robô foi desenhado para
-            limpar e sobrescrever <strong>estritamente o range A:K</strong>, garantindo que as fórmulas existentes nunca
-            sejam corrompidas ou sobrescritas durante a carga.
-          </p>
-        </div>
-      </div>
-
-      {/* Seção 2: O Que Foi Utilizado Tecnicamente (Tech Stack) */}
-      <div className="card" style={{ padding: "32px", marginBottom: "28px" }}>
-        <h2 style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 16px", fontWeight: 800 }}>
-          2. Arquitetura Técnica & Tecnologias Utilizadas
+      <section className="card" style={pyStyles.card} aria-labelledby="tos-passos">
+        <h2 id="tos-passos" style={pyStyles.h2}>
+          2. Passo a passo de um ciclo
         </h2>
+        <p style={pyStyles.lead}>Do disparo agendado à planilha atualizada.</p>
+        <StepList accent={ACCENT} steps={etapas} />
+        <PitchBox>
+          &quot;Substituí a exportação manual por um robô agendado que coleta as TOs, trata os dados e atualiza a planilha em menos de 15
+          segundos, sem quebrar as fórmulas que a supervisão já usava.&quot;
+        </PitchBox>
+      </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
-          <div style={{ background: "#f8fafc", padding: "18px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "20px" }}>🔐</span>
-            <h4 style={{ fontSize: "14px", color: "#0f172a", margin: "6px 0 4px", fontWeight: 700 }}>
-              Autenticação SSO & Sessão Persistente
-            </h4>
-            <p style={{ fontSize: "12px", color: "#64748b", lineHeight: 1.6, margin: 0 }}>
-              Uso de <code>requests.Session()</code> para reaproveitamento de conexões TCP (Keep-Alive), injeção dinâmica de
-              cookies de CSRF gerados com <code>hashlib.md5</code> e emulação fidedigna de User-Agent de navegador.
-            </p>
-          </div>
-
-          <div style={{ background: "#f8fafc", padding: "18px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "20px" }}>📦</span>
-            <h4 style={{ fontSize: "14px", color: "#0f172a", margin: "6px 0 4px", fontWeight: 700 }}>
-              Paginação Resiliente com Rate Limiting
-            </h4>
-            <p style={{ fontSize: "12px", color: "#64748b", lineHeight: 1.6, margin: 0 }}>
-              Mecanismo de paginação via loop <code>while True</code> consumindo lotes de 500 registros, com <code>time.sleep(0.3)</code>
-              para controle de fluxo e verificação de fim de fila baseada na contagem real de registros e no total reportado pela API.
-            </p>
-          </div>
-
-          <div style={{ background: "#f8fafc", padding: "18px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "20px" }}>🐼</span>
-            <h4 style={{ fontSize: "14px", color: "#0f172a", margin: "6px 0 4px", fontWeight: 700 }}>
-              Tratamento & Deduplicação com Pandas
-            </h4>
-            <p style={{ fontSize: "12px", color: "#64748b", lineHeight: 1.6, margin: 0 }}>
-              Transformação dos payloads JSON em <code>pd.DataFrame</code> estruturado em 11 colunas exatas, remoção de registros duplicados
-              com <code>drop_duplicates(subset=[&quot;TO Number&quot;])</code> e conversão de timestamps Unix para o fuso <code>BRT (UTC-3)</code>.
-            </p>
-          </div>
-
-          <div style={{ background: "#f8fafc", padding: "18px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: "20px" }}>⚡</span>
-            <h4 style={{ fontSize: "14px", color: "#0f172a", margin: "6px 0 4px", fontWeight: 700 }}>
-              Google Sheets API v4 (Service Account)
-            </h4>
-            <p style={{ fontSize: "12px", color: "#64748b", lineHeight: 1.6, margin: 0 }}>
-              Autenticação M2M via Service Account GCP com <code>google.oauth2.service_account</code>. Limpeza cirúrgica com <code>values().clear</code>
-              e gravação em lote único com <code>values().update</code> em formato <code>RAW</code>, concluindo o ciclo em segundos.
-            </p>
-          </div>
+      <section className="card" style={pyStyles.card} aria-labelledby="tos-decisoes">
+        <h2 id="tos-decisoes" style={pyStyles.h2}>
+          3. Decisões técnicas
+        </h2>
+        <div style={pyStyles.grid(260)}>
+          {decisoes.map((d) => (
+            <div key={d.title} style={pyStyles.box}>
+              <h3 style={pyStyles.boxTitle}>{d.title}</h3>
+              <p style={pyStyles.boxText}>{d.text}</p>
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* Seção 3: Código Sanitizado com Syntax Highlighting & Copy Button */}
-      <div className="card" style={{ padding: "32px", marginBottom: "28px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
-          <div>
-            <h2 style={{ fontSize: "22px", color: "#0f172a", margin: 0, fontWeight: 800 }}>
-              3. Código-Fonte do Projeto (Exemplo Sanitizado)
-            </h2>
-            <p style={{ fontSize: "13px", color: "#64748b", margin: "4px 0 0" }}>
-              Código em conformidade com políticas de segurança: credenciais e domínios foram substituídos por variáveis de ambiente.
-            </p>
-          </div>
+      <section className="card" style={pyStyles.card} aria-labelledby="tos-codigo">
+        <h2 id="tos-codigo" style={pyStyles.h2}>
+          4. Código (anonimizado)
+        </h2>
+        <p style={pyStyles.lead}>Credenciais, IDs e endpoints são fictícios. Em produção, os segredos vêm do ambiente de execução.</p>
+        <PyCodeTabs files={[{ id: "bot", label: "bot_ingestion_tos.py", code: sanitizedPythonCode }]} />
+      </section>
 
-          <button
-            onClick={copyToClipboard}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "8px 16px",
-              background: copied ? "#166534" : "#2563eb",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "6px",
-              fontSize: "12px",
-              fontWeight: 700,
-              cursor: "pointer",
-              transition: "all 0.2s ease"
-            }}
-            type="button"
-          >
-            {copied ? "✓ Código Copiado!" : "📋 Copiar Código Python"}
-          </button>
+      <section className="card" style={pyStyles.card} aria-labelledby="tos-producao">
+        <h2 id="tos-producao" style={pyStyles.h2}>
+          5. Execução em produção
+        </h2>
+        <p style={pyStyles.lead}>O robô roda fora da máquina local, com agendamento, segredos protegidos e log de cada ciclo.</p>
+        <div style={pyStyles.grid(220)}>
+          {producao.map((p) => (
+            <div key={p.title} style={{ ...pyStyles.box, borderTop: `3px solid ${ACCENT}` }}>
+              <h3 style={pyStyles.boxTitle}>{p.title}</h3>
+              <p style={pyStyles.boxText}>{p.text}</p>
+            </div>
+          ))}
         </div>
-
-        {/* Code Container */}
         <div
           style={{
-            position: "relative",
-            background: "#0f172a",
-            color: "#e2e8f0",
-            borderRadius: "10px",
-            overflow: "hidden",
-            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)"
-          }}
-        >
-          {/* Code Window Header */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "10px 16px",
-              background: "#1e293b",
-              borderBottom: "1px solid #334155"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#ef4444", display: "inline-block" }} />
-              <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#f59e0b", display: "inline-block" }} />
-              <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
-              <span style={{ fontSize: "12px", color: "#94a3b8", marginLeft: "8px", fontFamily: "monospace" }}>
-                bot_ingestion_tos.py • Python 3.11
-              </span>
-            </div>
-            <span style={{ fontSize: "11px", color: "#64748b", fontFamily: "monospace" }}>UTF-8</span>
-          </div>
-
-          {/* Pre / Code Scrollable Area */}
-          <pre
-            style={{
-              margin: 0,
-              padding: "20px",
-              maxHeight: "560px",
-              overflowY: "auto",
-              fontFamily: "Consolas, Monaco, 'Courier New', Courier, monospace",
-              fontSize: "12.5px",
-              lineHeight: 1.6,
-              color: "#f8fafc",
-              scrollbarWidth: "thin",
-              scrollbarColor: "#475569 transparent"
-            }}
-          >
-            <code>{sanitizedPythonCode}</code>
-          </pre>
-        </div>
-      </div>
-
-      {/* Seção 4: Implementação & Schedule no Data Suite (VM Notebook 2) */}
-      <div className="card" style={{ padding: "32px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "20px" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-              <span
-                style={{
-                  fontSize: "11px",
-                  fontWeight: 800,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  background: "#e0f2fe",
-                  color: "#0369a1",
-                  padding: "4px 10px",
-                  borderRadius: "999px"
-                }}
-              >
-                ORQUESTRAÇÃO &amp; SCHEDULE 24/7
-              </span>
-              <span
-                style={{
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  background: "#f0fdf4",
-                  color: "#166534",
-                  padding: "4px 10px",
-                  borderRadius: "999px"
-                }}
-              >
-                ✓ AMBIENTE EM PRODUÇÃO: DATA SUITE
-              </span>
-            </div>
-            <h2 style={{ fontSize: "22px", color: "#0f172a", margin: 0, fontWeight: 800 }}>
-              4. Implementação &amp; Agendamento Operacional (Data Suite • VM Notebook 2)
-            </h2>
-            <p style={{ fontSize: "13px", color: "#64748b", margin: "6px 0 0", lineHeight: 1.6 }}>
-              Arquitetura de execução autônoma em ambiente analítico corporativo <strong>Data Suite</strong> utilizando uma Máquina Virtual (VM)
-              dedicada instanciada como <strong>Notebook 2</strong>. Esse ecossistema garante processamento contínuo sem dependência de máquinas locais,
-              com políticas de agendamento (schedule), observabilidade de logs e alta disponibilidade.
-            </p>
-          </div>
-        </div>
-
-        {/* Grid de 4 Pilares da Infraestrutura */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: "18px",
-            marginBottom: "28px"
-          }}
-        >
-          {/* Card 1: Infraestrutura */}
-          <div
-            style={{
-              background: "#f8fafc",
-              padding: "22px",
-              borderRadius: "10px",
-              border: "1px solid #e2e8f0",
-              borderTop: "4px solid #2563eb"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-              <span style={{ fontSize: "24px" }}>🖥️</span>
-              <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                Máquina Virtual (VM Notebook 2)
-              </h3>
-            </div>
-            <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
-              Instância de computação dedicada provisionada no cluster analítico corporativo. O ambiente isolado do <strong>Notebook 2</strong> aloca
-              memória RAM e vCPU fixas para execução do Python 3.11 com Pandas, eliminando restrições de rede, travamentos e dependência de computadores de usuários.
-            </p>
-          </div>
-
-          {/* Card 2: Agendamento / Schedule */}
-          <div
-            style={{
-              background: "#f8fafc",
-              padding: "22px",
-              borderRadius: "10px",
-              border: "1px solid #e2e8f0",
-              borderTop: "4px solid #10b981"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-              <span style={{ fontSize: "24px" }}>⏱️</span>
-              <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                Agendamento Periódico (Schedule)
-              </h3>
-            </div>
-            <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
-              Orquestração automática configurada através do motor de <em>Schedule</em> do Data Suite. Os ciclos de extração e ingestão são disparados em intervalos
-              regulares contínuos, assegurando que os supervisores de turno (T1, T2 e T3) tenham visibilidade em tempo quase real dos pacotes no galpão.
-            </p>
-          </div>
-
-          {/* Card 3: Segurança e Rede */}
-          <div
-            style={{
-              background: "#f8fafc",
-              padding: "22px",
-              borderRadius: "10px",
-              border: "1px solid #e2e8f0",
-              borderTop: "4px solid #8b5cf6"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-              <span style={{ fontSize: "24px" }}>🛡️</span>
-              <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                Segurança &amp; Gestão de Segredos
-              </h3>
-            </div>
-            <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
-              Execução dentro da rede privada corporativa, garantindo conexão de baixíssima latência com os servidores de logística.
-              Credenciais de serviço e chaves da Service Account do Google Cloud são injetadas com segurança pelo ambiente do Data Suite, sem chaves expostas no código.
-            </p>
-          </div>
-
-          {/* Card 4: Observabilidade e Logs */}
-          <div
-            style={{
-              background: "#f8fafc",
-              padding: "22px",
-              borderRadius: "10px",
-              border: "1px solid #e2e8f0",
-              borderTop: "4px solid #f59e0b"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-              <span style={{ fontSize: "24px" }}>📊</span>
-              <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                Observabilidade &amp; Telemetria
-              </h3>
-            </div>
-            <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
-              Monitoramento detalhado de cada execução através de logs estruturados com timestamps no fuso BRT (UTC-3).
-              Registro de latência de ciclo (&lt; 15s), contagem exata de TOs atualizados e verificação de integridade HTTP para detecção preventiva de qualquer anomalia.
-            </p>
-          </div>
-        </div>
-
-        {/* Pipeline de Orquestração Visual */}
-        <div
-          style={{
-            background: "#0f172a",
-            color: "#ffffff",
-            padding: "24px 28px",
-            borderRadius: "10px",
-            marginBottom: "24px"
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
-            <span style={{ fontSize: "13px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Fluxo Operacional de Execução Agendada no Data Suite
-            </span>
-            <span style={{ fontSize: "12px", color: "#38bdf8", background: "rgba(56, 189, 248, 0.15)", padding: "3px 10px", borderRadius: "4px" }}>
-              Loop Contínuo 24/7 • Zero Manutenção Manual
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: "12px",
-              alignItems: "center"
-            }}
-          >
-            {/* Passo 1 */}
-            <div style={{ background: "#1e293b", padding: "14px 16px", borderRadius: "8px", border: "1px solid #334155" }}>
-              <span style={{ fontSize: "11px", color: "#38bdf8", fontWeight: 700 }}>ETAPA 1</span>
-              <h4 style={{ fontSize: "13px", color: "#f8fafc", margin: "4px 0 2px" }}>Trigger Agendado</h4>
-              <p style={{ fontSize: "11px", color: "#94a3b8", margin: 0 }}>Schedule disparado pelo motor do Data Suite</p>
-            </div>
-
-            {/* Passo 2 */}
-            <div style={{ background: "#1e293b", padding: "14px 16px", borderRadius: "8px", border: "1px solid #334155" }}>
-              <span style={{ fontSize: "11px", color: "#a78bfa", fontWeight: 700 }}>ETAPA 2</span>
-              <h4 style={{ fontSize: "13px", color: "#f8fafc", margin: "4px 0 2px" }}>VM Notebook 2</h4>
-              <p style={{ fontSize: "11px", color: "#94a3b8", margin: 0 }}>Execução do script Python 3.11 em ambiente dedicado</p>
-            </div>
-
-            {/* Passo 3 */}
-            <div style={{ background: "#1e293b", padding: "14px 16px", borderRadius: "8px", border: "1px solid #334155" }}>
-              <span style={{ fontSize: "11px", color: "#34d399", fontWeight: 700 }}>ETAPA 3</span>
-              <h4 style={{ fontSize: "13px", color: "#f8fafc", margin: "4px 0 2px" }}>Coleta &amp; Pandas</h4>
-              <p style={{ fontSize: "11px", color: "#94a3b8", margin: 0 }}>SSO + batches de 500 TOs + deduplicação de chave</p>
-            </div>
-
-            {/* Passo 4 */}
-            <div style={{ background: "#1e293b", padding: "14px 16px", borderRadius: "8px", border: "1px solid #334155" }}>
-              <span style={{ fontSize: "11px", color: "#fbbf24", fontWeight: 700 }}>ETAPA 4</span>
-              <h4 style={{ fontSize: "13px", color: "#f8fafc", margin: "4px 0 2px" }}>Carga Cirúrgica A:K</h4>
-              <p style={{ fontSize: "11px", color: "#94a3b8", margin: 0 }}>Batch update no Sheets preservando fórmulas de L:</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Resumo de Impacto da Infraestrutura */}
-        <div
-          style={{
+            marginTop: "18px",
             background: "#eff6ff",
             border: "1px solid #bfdbfe",
-            padding: "18px 24px",
+            padding: "14px 18px",
             borderRadius: "8px",
             display: "flex",
-            alignItems: "center",
             justifyContent: "space-between",
+            alignItems: "center",
             flexWrap: "wrap",
-            gap: "14px"
+            gap: "10px"
           }}
         >
-          <div>
-            <strong style={{ fontSize: "13px", color: "#1e40af", display: "block", marginBottom: "4px" }}>
-              Confiabilidade Operacional &amp; Escalabilidade Comprovada
-            </strong>
-            <p style={{ fontSize: "12.5px", color: "#1e3a8a", margin: 0, lineHeight: 1.6 }}>
-              A transição do modelo local para o <strong>Data Suite via VM Notebook 2</strong> elevou a taxa de disponibilidade do pipeline para <strong>99.8%</strong>,
-              garantindo que o time de operações trabalhe com dados atualizados minuto a minuto sem atrasos ou retrabalho de exportação.
-            </p>
-          </div>
-          <span
-            style={{
-              fontSize: "12px",
-              fontWeight: 700,
-              color: "#1e40af",
-              background: "#dbeafe",
-              padding: "6px 14px",
-              borderRadius: "6px",
-              whiteSpace: "nowrap"
-            }}
-          >
-            Status: Ativo em Produção 🟢
+          <p style={{ fontSize: "13px", color: "#1e3a8a", margin: 0, lineHeight: 1.6 }}>
+            Após sair da máquina local para a VM, a disponibilidade do pipeline chegou a <strong>99,8%</strong>.
+          </p>
+          <span style={{ fontSize: "12px", fontWeight: 700, color: "#166534", background: "#dcfce7", padding: "4px 10px", borderRadius: "6px" }}>
+            ✓ Status: ativo em produção
           </span>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

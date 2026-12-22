@@ -1,0 +1,86 @@
+/// Desvios de OT e IF por data, hub, transportadora e motivo. O total de OT fecha com Entregues - EntreguesNoPrazo e o de IF com Entregues - EntreguesCompletos (diferença apenas de arredondamento).
+table fDesvios
+	lineageTag: bbf229ea-bb3d-4117-b2ab-f53164811197
+
+	column Data
+		isHidden
+		lineageTag: 7f324773-1b8c-45aa-b0b0-a77677f55fcd
+		isNameInferred
+		sourceColumn: [Data]
+
+	column HubID
+		isHidden
+		lineageTag: 28d6bb7a-256c-4d46-a66d-412f12d9ff4f
+		isNameInferred
+		sourceColumn: [HubID]
+
+	column TransportadoraID
+		isHidden
+		lineageTag: 6fa5a408-2ea5-498a-86d9-b9657890a2d2
+		isNameInferred
+		sourceColumn: [TransportadoraID]
+
+	column DesvioID
+		isHidden
+		lineageTag: 7725e1a2-4dd5-44f0-86f4-280daf626cfe
+		isNameInferred
+		sourceColumn: [DesvioID]
+
+	column Quantidade
+		isHidden
+		formatString: #,0
+		lineageTag: 8bd29289-97ee-4d95-aa82-5b19df26dbe8
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quantidade]
+
+	partition fDesvios = calculated
+		mode: import
+		source =
+				VAR Base =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fEntregas, fEntregas[Data], fEntregas[HubID], fEntregas[TransportadoraID] ),
+				        "@OT", CALCULATE ( SUM ( fEntregas[Entregues] ) - SUM ( fEntregas[EntreguesNoPrazo] ) ),
+				        "@IF", CALCULATE ( SUM ( fEntregas[Entregues] ) - SUM ( fEntregas[EntreguesCompletos] ) ),
+				        "@Semente",
+				            INT ( fEntregas[Data] ) * 1.7
+				                + VALUE ( RIGHT ( fEntregas[HubID], 2 ) ) * 3.3
+				                + VALUE ( RIGHT ( fEntregas[TransportadoraID], 2 ) ) * 2.3,
+				        "@Pico", fEntregas[Data] >= DATE ( 2026, 11, 20 )
+				    )
+				VAR Combo =
+				    GENERATE (
+				        Base,
+				        SELECTCOLUMNS (
+				            dDesvio,
+				            "DesvioID", dDesvio[DesvioID],
+				            "@Tipo", dDesvio[Tipo],
+				            "@Peso",
+				                VAR x = ABS ( SIN ( [@Semente] + dDesvio[Ordem] * 5.1 ) * 43758.5453 )
+				                RETURN
+				                    dDesvio[PesoBase] * ( 0.75 + 0.5 * ( x - INT ( x ) ) )
+				                        * IF ( [@Pico], SWITCH ( dDesvio[DesvioID], "D03", 1.6, "D05", 1.4, 1 ), 1 ),
+				            "@Den",
+				                VAR tp = dDesvio[Tipo]
+				                VAR s = [@Semente]
+				                VAR pk = [@Pico]
+				                RETURN
+				                    SUMX (
+				                        FILTER ( dDesvio, dDesvio[Tipo] = tp ),
+				                        VAR y = ABS ( SIN ( s + dDesvio[Ordem] * 5.1 ) * 43758.5453 )
+				                        RETURN
+				                            dDesvio[PesoBase] * ( 0.75 + 0.5 * ( y - INT ( y ) ) )
+				                                * IF ( pk, SWITCH ( dDesvio[DesvioID], "D03", 1.6, "D05", 1.4, 1 ), 1 )
+				                    )
+				        )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        Combo,
+				        "Data", fEntregas[Data],
+				        "HubID", fEntregas[HubID],
+				        "TransportadoraID", fEntregas[TransportadoraID],
+				        "DesvioID", [DesvioID],
+				        "Quantidade", ROUND ( DIVIDE ( IF ( [@Tipo] = "OT", [@OT], [@IF] ) * [@Peso], [@Den] ), 0 )
+				    )
+

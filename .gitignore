@@ -24,3 +24,23 @@
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Rascunhos locais com credenciais e IDs internos (nunca versionar)
+Phyton*.txt
+
+# Instruções locais do Claude Code (não versionar)
+CLAUDE.MD
+CLAUDE.md
+
+# Power BI Project (PBIP): arquivos locais e cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Configuração local do Claude Code (plugins do projeto)
+.claude/settings.json
+
+# Material de referência local (template de terceiros), fora do repositório
+Nova pasta/
+
+# App original de referência (IDs de planilha e códigos reais): nunca versionar
+dash geral/

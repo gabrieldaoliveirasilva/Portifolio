@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dash Gerencial Inbound · Demonstração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<!--
+  Réplica de portfólio da página "Dash Gerencial" do Painel do Líder Inbound.
+  Só esta página foi trazida; as demais abas do app original ficaram de fora.
+  Os dados vêm de Código.js (sintéticos), pelo mesmo contrato de google.script.run do original.
+-->
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#eef1f6;font-family:'Manrope',system-ui,-apple-system,sans-serif;color:#1c2433;min-height:100vh}
+  h1,h2,h3{margin:0;font-family:'Sora',sans-serif;font-weight:700;color:#18386e}
+  h2{font-size:16.5px}
+  .sc::-webkit-scrollbar{width:7px;height:7px}
+  .sc::-webkit-scrollbar-thumb{background:#c7d0de;border-radius:6px}
+  .sc::-webkit-scrollbar-track{background:transparent}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fadein{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes fadeout{from{opacity:1}to{opacity:0;transform:translateX(50px)}}
+
+  main{min-width:0;padding:20px 30px 64px}
+
+  /* Faixa da demonstração (no app original, aqui fica o menu lateral com as outras abas) */
+  .demo-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .brand-tag{font-size:10px;font-weight:800;color:#ee4d2d;letter-spacing:.7px}
+  .brand-name{font-family:'Sora';font-weight:700;font-size:14px;color:#18386e;line-height:1.1}
+  .demo-flag{margin-left:auto;font-size:11.5px;font-weight:800;color:#157a52;background:#e6f5ee;border:1px solid #bfe5d2;border-radius:999px;padding:4px 12px}
+
+  /* HEADER */
+  .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+  .page-title{font-family:'Sora';font-weight:800;font-size:24px;letter-spacing:-.4px;color:#18386e;line-height:1.1}
+  .page-sub{font-size:13px;color:#8a95a6;font-weight:600;margin-top:3px}
+  .header-actions{display:flex;align-items:center;gap:10px}
+  .pill{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e3e8f0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:#18386e}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#1e9e6a;display:inline-block}
+  .btn-primary{display:flex;align-items:center;gap:8px;background:#18386e;color:#fff;border:none;border-radius:11px;padding:11px 16px;font-family:'Manrope';font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(24,56,110,.25)}
+  .btn-primary:hover{background:#1f4482}
+  .btn-primary:disabled{background:#9aa5b5;cursor:not-allowed;box-shadow:none}
+  .btn-ghost{background:#f5f7fa;color:#5a6472;border:1px solid #e3e8f0;border-radius:9px;padding:8px 13px;font-family:'Manrope';font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-ghost:hover{background:#eef3fb;color:#18386e;border-color:#c7d0de}
+  .btn-ghost:disabled{opacity:.6;cursor:not-allowed}
+
+  /* KPI */
+  .kpi{position:relative;overflow:hidden;padding:16px 18px;display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(20,40,80,.04)}
+  .kpi .stripe{position:absolute;left:0;top:0;bottom:0;width:5px}
+  .kpi .kpi-label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#8a95a6}
+  .kpi .kpi-val{font-family:'Sora';font-weight:800;font-size:28px;line-height:1;color:#18386e;letter-spacing:-1px}
+  .kpi .kpi-sub{font-size:12px;font-weight:600}
+
+  /* Filtros */
+  .filter-bar{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .filter-label{font-size:11px;font-weight:800;letter-spacing:.6px;color:#18386e;text-transform:uppercase;white-space:nowrap}
+  .filter-sep{width:1px;height:32px;background:#e3e8f0;flex-shrink:0}
+  .form-control{background:#fff;border:1px solid #e3e8f0;border-radius:9px;padding:8px 12px;font-family:'Manrope';font-size:13px;font-weight:600;color:#18386e;outline:none}
+  .form-control:focus{border-color:#18386e}
+  select.form-control{cursor:pointer;padding-right:32px}
+  input[type=date].form-control,input[type=search].form-control{color:#1c2433}
+
+  /* Tabela */
+  .table-wrap{border:1px solid #e3e8f0;border-radius:12px;overflow:hidden;background:#fff}
+  .table-scroll{overflow:auto;max-height:calc(100vh - 480px)}
+  table.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  table.data-table th{position:sticky;top:0;z-index:20;background:#f5f7fa;padding:11px 12px;border-bottom:2px solid #e3e8f0;text-transform:uppercase;font-size:10px;color:#5a6472;font-weight:800;letter-spacing:.4px;text-align:left;cursor:pointer}
+  table.data-table th:hover{background:#eef3fb;color:#18386e}
+  table.data-table td{padding:10px 12px;border-bottom:1px solid #eef1f6;white-space:nowrap;font-weight:500}
+  table.data-table tbody tr:hover{background:#fafbfd}
+
+  /* Estado vazio do Dash */
+  .dash-empty{background:#fff;border:1px dashed #c7d0de;border-radius:16px;padding:44px 24px;text-align:center;color:#8a95a6;font-weight:600;font-size:13.5px}
+  .dash-empty b{display:block;font-family:'Sora',sans-serif;font-size:15px;color:#18386e;margin-bottom:6px}
+  .estouro-red{color:#ee4d2d;font-weight:800}
+
+  /* Tags */
+  .tag{display:inline-block;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.3px}
+  .tag-fila{background:#eef3fb;color:#18386e}
+  .tag-transbordo{background:#efe9f7;color:#7a4fb5;border:1px solid #d3c2ed;margin-top:2px}
+  .tag-mista{background:#fef1e5;color:#c46316;border:1px solid #f4c99a;margin-top:2px}
+
+  /* Chips (checkboxes tipo) */
+  .chip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#f5f7fa;border:1px solid #e3e8f0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;color:#5a6472;user-select:none}
+  .chip input{accent-color:#18386e}
+  .chip:has(input:checked){background:#eef3fb;border-color:#18386e;color:#18386e}
+
+  /* ===== DASH GERENCIAL ===== */
+  .chart-container{height:280px;position:relative}
+  .gd-count{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .gd-count span{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#8a95a6;text-transform:uppercase}
+  .gd-count b{font-family:'Sora',sans-serif;font-weight:800;font-size:20px;color:#18386e;line-height:1}
+  .gd-ate{font-size:12px;color:#8a95a6;font-weight:700}
+  .seg{display:inline-flex;background:#f5f7fa;border:1px solid #e3e8f0;border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:none;background:transparent;font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:700;color:#5a6472;padding:6px 12px;border-radius:7px;cursor:pointer;transition:background .15s ease,color .15s ease}
+  .seg button:hover{color:#18386e}
+  .seg button[aria-pressed="true"]{background:#fff;color:#18386e;font-weight:800;box-shadow:0 1px 3px rgba(20,40,80,.14)}
+  .seg button[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+  .seg button[aria-disabled="true"]:hover{color:#5a6472}
+  .seg button:focus-visible,.gd-chip:focus-visible,.gd-turno:focus-visible,.gd-table th:focus-visible,.gd-copy:focus-visible{outline:2px solid #18386e;outline-offset:2px}
+
+  .gd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin-bottom:16px}
+  .gd-kpis .kpi-sub{color:#8a95a6}
+  .gd-kpis .kpi-sub b{color:#5a6472;font-weight:800}
+  .gd-kpis .kpi-val{font-variant-numeric:tabular-nums}
+  .gd-alerta{display:flex;align-items:flex-start;gap:10px;background:#fef1e5;border:1px solid #f4c99a;color:#8a4a0f;border-radius:12px;padding:11px 16px;margin-bottom:16px;font-size:12.5px;font-weight:700;line-height:1.5}
+  .gd-alerta svg{flex-shrink:0;margin-top:2px;color:#c46316}
+  .gd-alerta b{color:#6b3a0b}
+  .gd-mix-bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:#eef1f6}
+  .gd-mix-bar i{display:block;height:100%}
+  .gd-mix{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+  .gd-mix span{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#5a6472;white-space:nowrap;min-width:0}
+  .gd-mix i{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .gd-mix b{margin-left:auto;font-family:'Sora',sans-serif;font-weight:800;color:#18386e;font-variant-numeric:tabular-nums}
+  .gd-mix small{font-size:10px;font-weight:700;color:#6b7686;min-width:40px;text-align:right}
+  .gd-meter{height:6px;border-radius:4px;background:#eef1f6;overflow:hidden}
+  .gd-meter i{display:block;height:100%;width:100%;border-radius:4px;transform-origin:left center;transition:transform .4s ease}
+
+  .gd-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+  .gd-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .gd-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+  @media (max-width:1200px){.gd-row,.gd-row3{grid-template-columns:1fr}}
+  @media (max-width:800px){.gd-row2{grid-template-columns:1fr}}
+  .gd-card{background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(20,40,80,.04);min-width:0}
+  .gd-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .gd-title{font-family:'Sora',sans-serif;font-weight:800;font-size:14.5px;color:#18386e}
+  .gd-sub{font-size:11.5px;font-weight:600;color:#8a95a6;margin-top:3px}
+  .gd-tag{font-size:10.5px;font-weight:800;letter-spacing:.3px;color:#5a6472;background:#f5f7fa;border:1px solid #e3e8f0;border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .gd-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#5a6472}
+  .gd-legend span{display:inline-flex;align-items:center;gap:6px}
+  .gd-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .gd-legend i.ln{height:3px;width:14px;border-radius:2px}
+  .gd-bl-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+
+  .gd-turnos{display:flex;flex-direction:column;gap:10px}
+  .gd-turno{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e3e8f0;border-radius:12px;padding:11px 14px;cursor:pointer;font-family:'Manrope',sans-serif;transition:border-color .15s ease,box-shadow .15s ease}
+  .gd-turno:hover{border-color:#b7c2d4}
+  .gd-turno[aria-pressed="true"]{border-color:#ee4d2d;box-shadow:0 4px 14px rgba(238,77,45,.12)}
+  .gd-turno-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .gd-turno-tag{font-family:'Sora',sans-serif;font-weight:800;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px}
+  .gd-turno-hr{font-size:11px;font-weight:700;color:#9aa5b5}
+  .gd-turno-pct{margin-left:auto;font-size:11.5px;font-weight:800}
+  .gd-turnos{container-type:inline-size}
+  .gd-turno-nums{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:8px 12px}
+  @container (max-width:400px){.gd-turno-nums{grid-template-columns:repeat(3,auto)}}
+  .gd-turno-nums b{display:block;font-family:'Sora',sans-serif;font-weight:800;font-size:14.5px;color:#18386e;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gd-turno-nums span{display:block;font-size:9px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#9aa5b5;margin-top:3px}
+
+  .gd-stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1f6;margin:2px 0 12px}
+  .gd-stack i{display:block;height:100%}
+  .gd-pont-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f2f5f9;font-size:12.5px;font-weight:700;color:#5a6472}
+  .gd-pont-row:last-child{border-bottom:none}
+  .gd-pont-row i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .gd-pont-row b{margin-left:auto;font-family:'Sora',sans-serif;font-weight:800;color:#18386e;font-variant-numeric:tabular-nums}
+  .gd-pont-row small{width:48px;text-align:right;color:#9aa5b5;font-weight:700;font-size:11.5px}
+  .gd-note{font-size:11.5px;font-weight:600;color:#8a95a6;margin-top:10px;line-height:1.5}
+  .gd-note b{color:#5a6472}
+
+  .gd-rank{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;padding-right:4px}
+  .gd-rank-head,.gd-rank-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(36px,1fr) 62px 52px;align-items:center;gap:10px}
+  .gd-rank-head{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#9aa5b5}
+  .gd-rank-head span:nth-child(n+3){text-align:right}
+  .gd-rank-name{font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:#18386e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gd-rank-bar{height:8px;border-radius:5px;background:#eef1f6;overflow:hidden}
+  .gd-rank-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#18386e,#4a6fae)}
+  .gd-rank-bar.hot i{background:linear-gradient(90deg,#ee4d2d,#ff8a63)}
+  .gd-rank-val{text-align:right;line-height:1.1}
+  .gd-rank-val b{font-family:'Sora',sans-serif;font-weight:800;font-size:13.5px;color:#18386e;font-variant-numeric:tabular-nums}
+  .gd-rank-val span{display:block;font-size:9.5px;font-weight:700;color:#9aa5b5;white-space:nowrap}
+  .gd-rank-awt{text-align:right;font-family:'Sora',sans-serif;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+  .gd-vazio{color:#9aa5b5;font-size:12.5px;font-weight:600;padding:8px 0}
+
+  .gd-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .gd-tools input[type=search]{min-width:230px}
+  .gd-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .gd-chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #e3e8f0;background:#fff;border-radius:999px;padding:6px 13px;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;color:#5a6472;cursor:pointer;touch-action:manipulation;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+  .gd-chip b{font-family:'Sora',sans-serif;font-size:11px;background:#f5f7fa;border-radius:999px;padding:1px 7px;color:#18386e;font-variant-numeric:tabular-nums}
+  .gd-chip:hover{border-color:#b7c2d4}
+  .gd-chip[aria-pressed="true"]{border-color:#18386e;color:#18386e;background:#eef3fb}
+  .gd-chip[aria-pressed="true"] b{background:#fff}
+  .gd-scroll{max-height:560px}
+  .gd-table td{vertical-align:middle}
+  .gd-table th{padding:0}
+  .gd-sort{all:unset;box-sizing:border-box;display:block;width:100%;padding:11px 12px;cursor:pointer;touch-action:manipulation;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+  .gd-sort:focus-visible{outline:2px solid #18386e;outline-offset:-2px;border-radius:6px}
+  .gd-table th.gd-num .gd-sort{text-align:right}
+  .gd-table th[aria-sort="ascending"] .gd-sort::after{content:' ▲';font-size:8px}
+  .gd-table th[aria-sort="descending"] .gd-sort::after{content:' ▼';font-size:8px}
+  .gd-mais{display:flex;justify-content:center;padding:12px 0 2px}
+  .seg button,.gd-turno,.gd-copy{touch-action:manipulation}
+  .gd-title,.page-title{text-wrap:balance}
+  /* contraste AA nos textos auxiliares da Dash */
+  #tab-dash .gd-sub,#tab-dash .gd-small,#tab-dash .gd-rank-head,#tab-dash .gd-turno-hr,#tab-dash .gd-turno-nums span,#tab-dash .gd-rank-val span,#tab-dash .gd-pont-row small,#tab-dash .gd-vazio,#tab-dash .gd-note,#tab-dash .gd-foot,#tab-dash .kpi-label,#tab-dash .gd-count span,#tab-dash .gd-ate,#tab-dash .page-sub{color:#6b7686}
+  #tab-dash .gd-kpis .kpi-sub{color:#5a6472}
+  .gd-est::before{content:'▲ ';font-size:.72em;vertical-align:1px}
+  #gd-conteudo,#gd-conteudo-b{transition:opacity .2s ease}
+  #gd-conteudo.gd-loading,#gd-conteudo-b.gd-loading{opacity:.5;pointer-events:none}
+  .gd-skel{background:linear-gradient(90deg,#eef1f6 25%,#f6f8fb 50%,#eef1f6 75%);background-size:200% 100%;animation:gdskel 1.2s ease-in-out infinite;border-radius:6px}
+  @keyframes gdskel{from{background-position:200% 0}to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: reduce){
+    #tab-dash *,#tab-dash *::before,#tab-dash *::after{transition:none !important;animation:none !important}
+  }
+  .gd-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .gd-pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .gd-lt{display:flex;align-items:center;gap:4px;font-family:'Sora',sans-serif;font-weight:800;font-size:12px;color:#18386e}
+  .gd-small{font-size:10.5px;font-weight:700;color:#9aa5b5}
+  .gd-strong{font-weight:800;color:#1c2433}
+  .gd-num{text-align:right;font-variant-numeric:tabular-nums}
+  .gd-t{font-variant-numeric:tabular-nums}
+  .gd-copy{border:none;background:transparent;color:#9aa5b5;cursor:pointer;padding:3px;border-radius:5px;display:inline-flex}
+  .gd-copy:hover{color:#18386e;background:#eef3fb}
+  .gd-just{font-size:11.5px;font-weight:700;color:#5a6472;white-space:normal;min-width:150px;max-width:240px;line-height:1.35}
+  .gd-just .pend{color:#c46316}
+  .gd-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:#8a95a6;margin-top:10px}
+  .gd-foot b{color:#18386e}
+
+  /* Telas estreitas (celular e a demonstração incorporada no portfólio) */
+  @media (max-width:640px){
+    main{padding:14px 12px 40px}
+    .demo-flag{margin-left:0}
+    .page-header{gap:12px}
+    .header-actions{flex-wrap:wrap}
+    .filter-bar{padding:12px;gap:10px}
+    .filter-sep{display:none}
+    .seg{flex-wrap:wrap}
+    .gd-card{padding:16px 14px}
+    .gd-bl-ctrl{justify-content:flex-start}
+    .gd-tools{width:100%}
+    .gd-tools input[type=search]{min-width:0;flex:1 1 180px}
+  }
+
+  /* Toast */
+  #toast-container{position:fixed;top:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+  .toast{padding:12px 20px;border-radius:11px;color:#fff;font-weight:700;font-size:13px;animation:fadein .3s,fadeout .3s 4.7s forwards;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:420px}
+  .toast.success{background:#1e9e6a}
+  .toast.error{background:#ee4d2d}
+  .toast.info{background:#18386e}
+
+  /* Utilitários */
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <div class="demo-bar" role="note">
+    <span class="brand-tag">INBOUND SOC</span>
+    <span class="brand-name">Painel do Líder</span>
+    <span class="demo-flag">Demonstração · dados sintéticos</span>
+  </div>
+
+  <!-- ==== DASH GERENCIAL ==== -->
+  <div id="tab-dash">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Dash Gerencial</h1>
+        <div class="page-sub">Histórico de descargas e aderência à programação · dia operacional das 06h às 06h</div>
+      </div>
+      <div class="header-actions">
+        <div class="gd-count">
+          <span>Descarregados</span>
+          <b id="dash-count">0</b>
+        </div>
+        <span class="pill"><span class="dot" id="gd-dot"></span><span id="gd-status" role="status" aria-live="polite">Aguardando</span></span>
+        <button class="btn-primary" onclick="loadDashboard()" id="btn-refresh-dash">
+          <svg id="ico-refresh-dash" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Atualizar
+        </button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <span class="filter-label">Período</span>
+      <div class="seg" id="gd-seg-periodo" role="group" aria-label="Período rápido">
+        <button type="button" data-p="hoje" aria-pressed="true" onclick="gdSetPeriodo('hoje')">Hoje</button>
+        <button type="button" data-p="ontem" aria-pressed="false" onclick="gdSetPeriodo('ontem')">Ontem</button>
+        <button type="button" data-p="7d" aria-pressed="false" onclick="gdSetPeriodo('7d')">7 dias</button>
+        <button type="button" data-p="30d" aria-pressed="false" onclick="gdSetPeriodo('30d')">30 dias</button>
+      </div>
+      <input type="date" id="dash-data-inicio" class="form-control" aria-label="Data inicial" onchange="gdDataManual()">
+      <span class="gd-ate">até</span>
+      <input type="date" id="dash-data-fim" class="form-control" aria-label="Data final" onchange="gdDataManual()">
+      <select id="dash-semana" class="form-control" style="width:118px" aria-label="Semana" onchange="applyWeekFilter()">
+        <option value="">Semana</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Turno</span>
+      <div class="seg" id="gd-seg-turno" role="group" aria-label="Turno">
+        <button type="button" data-t="Todos" aria-pressed="true" onclick="gdSetTurno('Todos')">Todos</button>
+        <button type="button" data-t="T1" aria-pressed="false" onclick="gdSetTurno('T1')">T1</button>
+        <button type="button" data-t="T2" aria-pressed="false" onclick="gdSetTurno('T2')">T2</button>
+        <button type="button" data-t="T3" aria-pressed="false" onclick="gdSetTurno('T3')">T3</button>
+      </div>
+      <div class="filter-sep"></div>
+      <label class="chip" title="Tira as viagens de transbordo (origens marcadas como transbordo) de todos os indicadores"><input type="checkbox" id="gd-chk-transbordo" onchange="gdSetTransb(this.checked)"> Ocultar transbordo</label>
+    </div>
+
+    <div id="gd-base-alerta" class="gd-alerta hidden" role="alert"></div>
+
+    <div id="dash-empty" class="dash-empty hidden" style="margin-bottom:16px">
+      <b>Sem dados para exibir</b>
+      <span id="dash-empty-msg">Ajuste o período.</span>
+    </div>
+
+    <div id="gd-conteudo">
+      <div class="gd-kpis" id="gd-kpis"></div>
+
+      <div class="gd-row">
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Ritmo de descarga</h2>
+              <div class="gd-sub" id="gd-ritmo-sub">Veículos descarregados por hora e pacotes recebidos</div>
+            </div>
+            <div class="gd-legend" id="gd-ritmo-leg"></div>
+          </div>
+          <div class="chart-container" style="height:272px"><canvas id="gdChartRitmo" role="img" aria-label="Gráfico de veículos descarregados e pacotes recebidos"></canvas></div>
+        </section>
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Performance por turno</h2>
+              <div class="gd-sub">Clique em um turno para filtrar a tela inteira</div>
+            </div>
+          </div>
+          <div class="gd-turnos" id="gd-turnos"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Fora do #gd-conteudo: continua visível quando o período/turno não tem viagem -->
+    <div id="gd-backlog-wrap">
+      <section class="gd-card" style="margin-bottom:16px">
+        <div class="gd-card-head">
+          <div>
+            <h2 class="gd-title">Capacidade de packing</h2>
+            <div class="gd-sub" id="gd-backlog-sub">Backlog no início da hora e recebido na hora × capacidade de packing</div>
+          </div>
+          <div class="gd-bl-ctrl">
+            <div class="gd-legend" id="gd-backlog-leg"></div>
+            <div class="seg" id="gd-seg-backlog" role="group" aria-label="Detalhe do backlog">
+              <button type="button" data-v="total" aria-pressed="true" onclick="gdSetBacklogVisao('total')">Total</button>
+              <button type="button" data-v="aging" aria-pressed="false" onclick="gdSetBacklogVisao('aging')">Aging</button>
+              <button type="button" data-v="cluster" aria-pressed="false" onclick="gdSetBacklogVisao('cluster')">Cluster</button>
+              <button type="button" data-v="unit" aria-pressed="false" onclick="gdSetBacklogVisao('unit')">Unitizador</button>
+              <button type="button" data-v="perfil" aria-pressed="false" onclick="gdSetBacklogVisao('perfil')">Perfil</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container" id="gd-backlog-box" style="height:272px"><canvas id="gdChartBacklog" role="img" aria-label="Colunas lado a lado com o backlog no início de cada hora e os pacotes recebidos na hora, comparados com a linha da capacidade de packing da hora"></canvas></div>
+        <div class="gd-vazio hidden" id="gd-backlog-vazio"></div>
+        <div class="gd-note" id="gd-backlog-note"></div>
+      </section>
+    </div>
+
+    <div id="gd-conteudo-b">
+
+      <div class="gd-row3">
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Pontualidade de chegada</h2>
+              <div class="gd-sub">Chegada real x ETA planejado no destino</div>
+            </div>
+          </div>
+          <div id="gd-pont"></div>
+        </section>
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Origens</h2>
+              <div class="gd-sub">Veículos descarregados e AWT médio</div>
+            </div>
+          </div>
+          <div class="gd-rank" id="gd-origens"></div>
+        </section>
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Transportadoras</h2>
+              <div class="gd-sub">Veículos descarregados e AWT médio</div>
+            </div>
+          </div>
+          <div class="gd-rank" id="gd-transp"></div>
+        </section>
+      </div>
+
+      <section class="gd-card">
+        <div class="gd-card-head">
+          <div>
+            <h2 class="gd-title">Programação carregada</h2>
+            <div class="gd-sub">Todas as viagens do período: programadas, extras, descarregadas e pendentes</div>
+          </div>
+          <div class="gd-tools">
+            <input type="search" id="gd-busca" name="gd-busca" autocomplete="off" spellcheck="false" class="form-control" placeholder="Buscar LT, placa, origem…" aria-label="Buscar viagem" oninput="gdSetBusca(this.value)">
+            <select id="gd-tipo" class="form-control" aria-label="Tipo de viagem" onchange="gdSetTipo(this.value)">
+              <option value="todas">Programadas e extras</option>
+              <option value="Programada">Só programadas</option>
+              <option value="Extra">Só extras</option>
+            </select>
+            <button class="btn-ghost" onclick="gdCopiarTabela()">Copiar para planilha</button>
+          </div>
+        </div>
+        <div class="gd-chips" id="gd-chips" role="group" aria-label="Filtrar por status"></div>
+        <div class="table-wrap">
+          <div class="table-scroll sc gd-scroll">
+            <table class="data-table gd-table">
+              <thead><tr id="gd-thead"></tr></thead>
+              <tbody id="gd-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="gd-mais" id="gd-mais"></div>
+        <div class="gd-foot" id="gd-foot"></div>
+      </section>
+
+      <div class="gd-row2">
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Estouros de fila · motivos</h2>
+              <div class="gd-sub">Chegada até docagem acima de 3h</div>
+            </div>
+            <span class="gd-tag" id="gd-mot-fila-n">0 estouros</span>
+          </div>
+          <div class="gd-rank" id="gd-mot-fila"></div>
+        </section>
+        <section class="gd-card">
+          <div class="gd-card-head">
+            <div>
+              <h2 class="gd-title">Estouros de doca · motivos</h2>
+              <div class="gd-sub">Tempo de descarga acima da meta por volume</div>
+            </div>
+            <span class="gd-tag" id="gd-mot-doca-n">0 estouros</span>
+          </div>
+          <div class="gd-rank" id="gd-mot-doca"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  Chart.register(ChartDataLabels);
+  Chart.defaults.font.family = "'Manrope', system-ui, sans-serif";
+  Chart.defaults.color = '#5a6472';
+  Chart.defaults.set('plugins.datalabels', { color: '#ffffff', font: { weight: 'bold', size: 10 }, textShadowColor: 'rgba(0,0,0,0.5)', textShadowBlur: 3 });
+
+  // ==========================================
+  // UTILITÁRIOS
+  // ==========================================
+  let chartsMap = {};
+  const fmt = ms => { if (ms <= 0) return "00:00:00"; const s = Math.floor(ms/1000); return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+
+  function showToast(m, t='success') {
+    let c = document.getElementById('toast-container');
+    if (!c) { c = document.createElement('div'); c.id = 'toast-container'; c.setAttribute('aria-live', 'polite'); document.body.appendChild(c); }
+    const v = document.createElement('div'); v.className = `toast ${t}`; v.innerText = m; c.appendChild(v);
+    setTimeout(() => v.remove(), 5000);
+  }
+
+  function copyLT(text) {
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => showToast('LT ' + text + ' copiada!', 'success')); }
+    else { let t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; document.body.appendChild(t); t.focus(); t.select(); try { document.execCommand('copy'); showToast('LT ' + text + ' copiada!', 'success'); } catch (err) {} t.remove(); }
+  }
+
+  // Faixas de aging do Mapa Stage-in (mesmas cores da tela de stage-in do app original)
+  const STAGE_FAIXAS = ['0-3h','3-12h','12-24h','24-48h','48-72h','>72h'];
+  const STAGE_COR = {
+    '0-3h':   {fg:'#1e9e6a'},
+    '3-12h':  {fg:'#18386e'},
+    '12-24h': {fg:'#0f7fa6'},
+    '24-48h': {fg:'#b8852a'},
+    '48-72h': {fg:'#c46316'},
+    '>72h':   {fg:'#ee4d2d'}
+  };
+  const STAGE_LABEL = {'0-3h':'0-3h','3-12h':'3-12h','12-24h':'12-24h','24-48h':'24-48h','48-72h':'48-72h','>72h':'>72h crítico'};
+
+  // Semana operacional
+  function applyWeekFilter() {
+    const wStr = document.getElementById('dash-semana').value;
+    if (!wStr) return;
+    const w = parseInt(wStr);
+    const year = new Date().getFullYear();
+    let d = new Date(year, 0, 1);
+    d.setDate(d.getDate() - d.getDay());
+    d.setDate(d.getDate() + (w - 1) * 7);
+    let start = new Date(d);
+    let end = new Date(d);
+    end.setDate(end.getDate() + 6);
+    const fmtD = date => date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+    document.getElementById('dash-data-inicio').value = fmtD(start);
+    document.getElementById('dash-data-fim').value = fmtD(end);
+    gdMarcarPeriodo(null);
+    loadDashboard();
+  }
+
+  // ==========================================
+  // DASH GERENCIAL
+  // ==========================================
+  function initOrUpdateChart(id, c) { if (chartsMap[id]) chartsMap[id].destroy(); chartsMap[id] = new Chart(document.getElementById(id), c); }
+
+  const GD_TURNO = { T1: { cor: '#18386e', hr: '06h–14h' }, T2: { cor: '#0f7fa6', hr: '14h–22h' }, T3: { cor: '#7a4fb5', hr: '22h–06h' } };
+  const GD_STATUS = {
+    'Em fila':      { fg: '#18386e', bg: '#eef3fb', ord: 1 },
+    'Em doca':      { fg: '#8a6a10', bg: '#fef4d6', ord: 2 },
+    'Não chegou':   { fg: '#6b7686', bg: '#f1f3f7', ord: 3 },
+    'Descarregada': { fg: '#157a52', bg: '#e6f5ee', ord: 4 }
+  };
+  const GD_PONT = { 'EARLY': { txt: 'Adiantado', cor: '#0f7fa6' }, 'ON TIME': { txt: 'No prazo', cor: '#1e9e6a' }, 'DELAY': { txt: 'Atrasado', cor: '#ee4d2d' } };
+  const GD_CHIPS = [['todas', 'Todas'], ['desc', 'Descarregadas'], ['op', 'Em fila / doca'], ['nao', 'Não chegaram'], ['est', 'Com estouro']];
+
+  let gd = { rows: [], ini: '', fim: '', metaAwtMs: 4 * 3600000, metaFilaMs: 10800000, turno: 'Todos', semTransb: false, status: 'todas', tipo: 'todas', busca: '', sortKey: 'fim', sortAsc: false, view: [], req: 0, limite: 200 };
+
+  const gdN = n => Number(n || 0).toLocaleString('pt-BR');
+  const GD_FMT_COMPACTO = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+  const gdNc = n => Number(n || 0) >= 100000 ? GD_FMT_COMPACTO.format(n) : gdN(n);
+  const gdHM = ms => { if (ms == null || isNaN(ms)) return '—'; const m = Math.round(Math.max(0, ms) / 60000); return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
+  const gdPct = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('pt-BR') + '%';
+  const gdIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const gdDeIso = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const gdCorFaixa = (v, bom, ok) => v == null ? '#9aa5b5' : v >= bom ? '#1e9e6a' : v >= ok ? '#d98a0b' : '#ee4d2d';
+  const gdCorAwt = ms => ms == null ? '#9aa5b5' : ms <= gd.metaAwtMs ? '#1e9e6a' : '#ee4d2d';
+  const gdEstFila = r => r.status === 'Descarregada' && r.filaMs != null && r.filaMs > gd.metaFilaMs;
+  const gdEstDoca = r => r.status === 'Descarregada' && r.docaMs > r.metaDocaMs;
+  const gdAwt = r => (r.status === 'Descarregada' && r.fim && r.filaMs != null) ? r.filaMs + r.docaMs : null;
+  const gdNoPeriodo = r => r.opDia >= gd.ini && r.opDia <= gd.fim;
+  const gdTurnoOk = (r, campo) => gd.turno === 'Todos' || r[campo || 'turno'] === gd.turno;
+  // "Ocultar transbordo": tira as viagens de transbordo (campo transb do servidor).
+  const gdTransbOk = r => !gd.semTransb || !r.transb;
+
+  const GD_FMT_DIA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
+  const GD_FMT_HORA = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const GD_FMT_COMPLETO = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const GD_REDUZ_MOVIMENTO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GD_LIMITE_LINHAS = 200;
+
+  function gdDH(ts) {
+    if (!ts) return '<span class="gd-small">—</span>';
+    const d = new Date(ts);
+    return `<span class="gd-small">${GD_FMT_DIA.format(d)}</span> ${GD_FMT_HORA.format(d)}`;
+  }
+  function gdDHtxt(ts) { return ts ? GD_FMT_COMPLETO.format(new Date(ts)).replace(',', '') : ''; }
+
+  function gdStats(list) {
+    const s = { n: 0, pac: 0, pacSaca: 0, pacScut: 0, pacPallet: 0, pacOutros: 0, toSaca: 0, toScut: 0, filaS: 0, filaN: 0, docaS: 0, docaN: 0, awtS: 0, awtN: 0, ok: 0, est: 0, pend: 0 };
+    list.forEach(r => {
+      s.n++; s.pac += r.pac; s.toSaca += r.toSaca; s.toScut += r.toScut;
+      s.pacSaca += r.pacSaca || 0; s.pacScut += r.pacScut || 0; s.pacPallet += r.pacPallet || 0; s.pacOutros += r.pacOutros || 0;
+      if (r.filaMs != null) { s.filaS += r.filaMs; s.filaN++; }
+      if (r.docaMs > 0) { s.docaS += r.docaMs; s.docaN++; }
+      const awt = gdAwt(r);
+      if (awt != null) { s.awtS += awt; s.awtN++; }
+      const eF = gdEstFila(r), eD = gdEstDoca(r);
+      if (eF || eD) { s.est++; if ((eF && !r.motFila) || (eD && !r.motDoca)) s.pend++; } else s.ok++;
+    });
+    s.fila = s.filaN ? s.filaS / s.filaN : null;
+    s.doca = s.docaN ? s.docaS / s.docaN : null;
+    s.awt = s.awtN ? s.awtS / s.awtN : null;
+    s.pctOk = s.n ? s.ok / s.n * 100 : null;
+    return s;
+  }
+
+  // ---------- Período / turno ----------
+  function gdHojeOperacional() { const d = new Date(); if (d.getHours() < 6) d.setDate(d.getDate() - 1); return d; }
+  function gdMarcarPeriodo(p) { document.querySelectorAll('#gd-seg-periodo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p))); }
+  function gdAplicarPeriodo(p) {
+    const hoje = gdHojeOperacional();
+    const ini = new Date(hoje), fim = new Date(hoje);
+    if (p === 'ontem') { ini.setDate(ini.getDate() - 1); fim.setDate(fim.getDate() - 1); }
+    else if (p === '7d') ini.setDate(ini.getDate() - 6);
+    else if (p === '30d') ini.setDate(ini.getDate() - 29);
+    document.getElementById('dash-data-inicio').value = gdIso(ini);
+    document.getElementById('dash-data-fim').value = gdIso(fim);
+    document.getElementById('dash-semana').value = '';
+    gdMarcarPeriodo(p);
+  }
+  function gdSetPeriodo(p) { gdAplicarPeriodo(p); loadDashboard(); }
+  function gdDataManual() { document.getElementById('dash-semana').value = ''; gdMarcarPeriodo(null); loadDashboard(); }
+  function gdSetTurno(t) {
+    gd.turno = (gd.turno === t && t !== 'Todos') ? 'Todos' : t;
+    document.querySelectorAll('#gd-seg-turno button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === gd.turno)));
+    if (gd.rows.length) renderDashGerencial();
+    gdRenderBacklog();
+  }
+  function gdSetTransb(ocultar) {
+    gd.semTransb = !!ocultar; gd.limite = GD_LIMITE_LINHAS;
+    gdMarcarVisaoBacklog();
+    if (gd.rows.length) renderDashGerencial();
+    gdRenderBacklog();
+  }
+
+  function gdEmpty(msg) {
+    const box = document.getElementById('dash-empty'), conts = [document.getElementById('gd-conteudo'), document.getElementById('gd-conteudo-b')];
+    if (msg) { document.getElementById('dash-empty-msg').innerText = msg; box.classList.remove('hidden'); conts.forEach(c => c.classList.add('hidden')); }
+    else { box.classList.add('hidden'); conts.forEach(c => c.classList.remove('hidden')); }
+  }
+
+  const GD_ICO_ALERTA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+  function gdAlertaBaseHtml(base) {
+    return `${GD_ICO_ALERTA}<span>A base de histórico de viagens foi atualizada pela última vez em <b>${esc(base.fmt)}</b>, há mais de ${base.limiteHoras}h. Viagens depois desse horário podem estar faltando ou aparecer sem pacotes e como abertas. Verifique a extração da base antes de usar estes números.</span>`;
+  }
+  function gdMostrarBase(base, geradoEm) {
+    const alerta = document.getElementById('gd-base-alerta'), dot = document.getElementById('gd-dot');
+    document.getElementById('gd-status').innerText = (base ? 'Base de ' + base.fmt : 'Atualizado ' + geradoEm) + ' · fila ' + geradoEm.slice(-5);
+    const velha = !!(base && base.desatualizada);
+    dot.style.background = velha ? '#e08a1e' : '';
+    if (velha) { alerta.innerHTML = gdAlertaBaseHtml(base); alerta.classList.remove('hidden'); }
+    else alerta.classList.add('hidden');
+  }
+
+  // auto = recarga automática de 1 em 1 minuto (só com hoje no período). Nela o backlog só é
+  // relido quando pode haver foto nova (uma por hora) e a capacidade só quando muda o período:
+  // cada chamada a mais disputa a fila de execuções da conta com as telas do piso.
+  function loadDashboard(auto) {
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      gdEmpty('Esta página lê os dados pelo Apps Script. Abra-a pelo Web App publicado.');
+      return;
+    }
+    const ini = document.getElementById('dash-data-inicio').value, fim = document.getElementById('dash-data-fim').value;
+    if (!ini || !fim) return;
+    if (ini > fim) { showToast('A data inicial está depois da data final.', 'error'); return; }
+    auto = auto === true;
+    const req = ++gd.req, t0 = Date.now(), chave = ini + '|' + fim;
+    const btn = document.getElementById('btn-refresh-dash'), ico = document.getElementById('ico-refresh-dash');
+    btn.disabled = true; ico.style.animation = 'spin .7s linear infinite';
+    document.getElementById('gd-status').innerText = 'Carregando…';
+    const cont = document.getElementById('gd-conteudo'), contB = document.getElementById('gd-conteudo-b');
+    cont.setAttribute('aria-busy', 'true');
+    if (gd.rows.length) { cont.classList.add('gd-loading'); contB.classList.add('gd-loading'); }
+    else { gdEmpty(null); document.getElementById('gd-kpis').innerHTML = Array.from({ length: 6 }, () => '<div class="kpi" aria-hidden="true"><span class="gd-skel" style="height:11px;width:60%"></span><span class="gd-skel" style="height:28px;width:45%"></span><span class="gd-skel" style="height:11px;width:85%"></span></div>').join(''); }
+    const fimCarga = () => { if (req !== gd.req) return false; btn.disabled = false; ico.style.animation = ''; cont.classList.remove('gd-loading'); contB.classList.remove('gd-loading'); cont.removeAttribute('aria-busy'); return true; };
+    const marca = (k, res) => gdMarcarTempo(k, t0, res);
+    google.script.run.withSuccessHandler(res => {
+      marca('dash', res);
+      if (!fimCarga()) return;
+      if (!res || res.erro) {
+        const msg = res && res.erro ? res.erro : 'O servidor não retornou dados.';
+        gd.rows = []; gd.ini = ini; gd.fim = fim; gdRenderBacklog(); document.getElementById('dash-count').innerText = '0';
+        document.getElementById('gd-status').innerText = 'Erro';
+        gdEmpty(msg); showToast(msg, 'error');
+        return;
+      }
+      gd.rows = res.rows || []; gd.ini = ini; gd.fim = fim; gd.limite = GD_LIMITE_LINHAS;
+      gd.metaAwtMs = res.metaAwtMs; gd.metaFilaMs = res.metaFilaMs;
+      gdMostrarBase(res.base, res.geradoEm);
+      renderDashGerencial();
+      gdRenderBacklog();
+    }).withFailureHandler(e => {
+      marca('dash', null);
+      if (!fimCarga()) return;
+      const msg = 'Erro ao carregar o Dash: ' + (e && e.message ? e.message : e);
+      gd.rows = []; gd.ini = ini; gd.fim = fim; gdRenderBacklog(); document.getElementById('dash-count').innerText = '0';
+      document.getElementById('gd-status').innerText = 'Erro';
+      gdEmpty(msg); showToast(msg, 'error');
+    }).getDashGerencial(ini, fim);
+
+    // Backlog do stage-in e capacidade de packing: leituras separadas, para não atrasar nem
+    // derrubar o resto do dash nem uma à outra. A resposta de uma leitura anterior do MESMO
+    // período ainda vale (só cai se o período mudou ou se já chegou uma mais nova), senão uma
+    // leitura lenta nunca chegaria à tela.
+    const periodoAtual = () => document.getElementById('dash-data-inicio').value === ini && document.getElementById('dash-data-fim').value === fim;
+    const lerFotos = !auto || (gdBl.lendoFotos !== chave && (gdBl.ini + '|' + gdBl.fim !== chave || gdBl.horaLida !== gdHoraFoto()));
+    const lerCap = !auto || (gdBl.lendoCap !== chave && gdBl.capPer !== chave);
+    if (gdBl.ini + '|' + gdBl.fim !== chave && gdBl.lendoFotos !== chave) gdBacklogCarregando(chave);
+
+    if (lerFotos) {
+      gdBl.lendoFotos = chave;
+      const hora = gdHoraFoto();
+      google.script.run.withSuccessHandler(res => {
+        marca('backlog', res);
+        if (gdBl.lendoFotos === chave && req >= gdBl.reqFotos) gdBl.lendoFotos = '';
+        if (!periodoAtual() || req < gdBl.reqFotos) return;
+        gdBl.reqFotos = req; gdBl.ini = ini; gdBl.fim = fim; gdBl.horaLida = hora;
+        gdBl.fotos = (res && res.fotos) || []; gdBl.primeira = res ? res.primeira : null;
+        gdBl.erro = res ? res.erro : 'O servidor não retornou o histórico do stage-in.';
+        gdRenderBacklog();
+      }).withFailureHandler(e => {
+        marca('backlog', null);
+        if (gdBl.lendoFotos === chave && req >= gdBl.reqFotos) gdBl.lendoFotos = '';
+        if (!periodoAtual() || req < gdBl.reqFotos) return;
+        gdBl.reqFotos = req; gdBl.ini = ini; gdBl.fim = fim; gdBl.fotos = []; gdBl.horaLida = null;
+        gdBl.erro = 'Erro ao carregar o backlog do stage-in: ' + (e && e.message ? e.message : e);
+        gdRenderBacklog();
+      }).getBacklogStageIn(ini, fim);
+    }
+
+    if (lerCap) {
+      gdBl.lendoCap = chave;
+      google.script.run.withSuccessHandler(res => {
+        marca('capacidade', res);
+        if (gdBl.lendoCap === chave && req >= gdBl.reqCap) gdBl.lendoCap = '';
+        if (!periodoAtual() || req < gdBl.reqCap) return;
+        gdBl.reqCap = req; gdBl.capPer = chave;
+        gdBl.cap = (res && res.cap) || []; gdBl.capErro = res ? res.erro : 'O servidor não retornou a capacidade de packing.';
+        gdRenderBacklog();
+      }).withFailureHandler(e => {
+        marca('capacidade', null);
+        if (gdBl.lendoCap === chave && req >= gdBl.reqCap) gdBl.lendoCap = '';
+        if (!periodoAtual() || req < gdBl.reqCap) return;
+        gdBl.reqCap = req; gdBl.capPer = chave; gdBl.cap = [];
+        gdBl.capErro = 'Erro ao carregar a capacidade de packing: ' + (e && e.message ? e.message : e);
+        gdRenderBacklog();
+      }).getCapacidadePacking(ini, fim);
+    }
+  }
+
+  // Hora da foto mais nova que já deve estar gravada (a foto de HH:00 sai até HH:05).
+  const gdHoraFoto = () => Math.floor((Date.now() - 7 * 60000) / 3600000);
+
+  // Tempo de cada leitura: total (do pedido até a resposta) e quanto disso o servidor passou
+  // executando. A diferença é espera para a execução começar no Apps Script.
+  const gdTempo = {};
+  function gdMarcarTempo(k, t0, res) {
+    const total = Date.now() - t0, srv = res && res.t ? res.t[1] - res.t[0] : null;
+    gdTempo[k] = { total: total, srv: srv };
+    console.info('[Dash] ' + k + ': ' + (total / 1000).toFixed(1) + ' s no total' + (srv != null ? ', ' + (srv / 1000).toFixed(1) + ' s executando no servidor' : ''));
+    const el = document.getElementById('gd-tempo');
+    if (!el) return;
+    const lentos = Object.keys(gdTempo).filter(c => gdTempo[c].total > 10000);
+    const seg = ms => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s';
+    el.innerHTML = lentos.length ? 'Tempo de resposta: ' + lentos.map(c => `${c} <b>${Math.round(gdTempo[c].total / 1000)} s</b>`
+      + (gdTempo[c].srv != null ? ` (${seg(gdTempo[c].srv)} executando)` : '')).join(' · ')
+      + ' — o restante foi espera para a execução começar no Apps Script.' : '';
+  }
+
+  // Período novo: o card mostra que está carregando em vez de ficar em branco (ou com o
+  // gráfico do período anterior) até a leitura do histórico chegar.
+  function gdBacklogCarregando(chave) {
+    if (chartsMap.gdChartBacklog) { chartsMap.gdChartBacklog.destroy(); delete chartsMap.gdChartBacklog; }
+    gdBl.ini = ''; gdBl.fim = ''; gdBl.fotos = []; gdBl.assinatura = '';
+    const vazio = document.getElementById('gd-backlog-vazio');
+    document.getElementById('gd-backlog-box').classList.add('hidden');
+    vazio.classList.remove('hidden'); vazio.innerText = 'Carregando o backlog do stage-in…';
+    document.getElementById('gd-backlog-leg').innerHTML = ''; document.getElementById('gd-backlog-note').innerHTML = '';
+    setTimeout(() => {
+      if (!gdBl.ini && gdBl.lendoFotos === chave) vazio.innerText = 'O histórico do stage-in está demorando para responder. Ele aparece aqui assim que a leitura terminar.';
+    }, 45000);
+  }
+
+  function renderDashGerencial() {
+    const base = gd.rows.filter(r => gdNoPeriodo(r) && gdTurnoOk(r) && gdTransbOk(r));
+    const desc = base.filter(r => r.status === 'Descarregada');
+    document.getElementById('dash-count').innerText = gdN(desc.length);
+    if (!base.length) {
+      const dica = [gd.turno !== 'Todos' ? 'selecione "Todos" no turno' : '', gd.semTransb ? 'desmarque "Ocultar transbordo"' : ''].filter(Boolean).join(', ');
+      gdEmpty('Nenhuma viagem' + (gd.semTransb ? ' sem transbordo' : '') + ' descarregada ou programada no período'
+        + (gd.turno !== 'Todos' ? ' para o ' + gd.turno : '') + (dica ? '. Para ver mais, ' + dica + ' ou amplie as datas.' : '. Amplie as datas ou use "7 dias".'));
+      return;
+    }
+    gdEmpty(null);
+    gdRenderKpis(base, desc);
+    gdRenderRitmo(desc);
+    gdRenderTurnos();
+    gdRenderPontualidade(base);
+    gdRenderRank('gd-origens', desc, 'orig', 'Origem');
+    gdRenderRank('gd-transp', desc, 'transp', 'Transportadora');
+    gdRenderMotivos(desc);
+    gdRenderTabela();
+  }
+
+  // ---------- KPIs ----------
+  const GD_UNIT = [['pacSaca', 'Saca', '#18386e'], ['pacScut', 'Scuttle', '#ee4d2d'], ['pacPallet', 'Pallet', '#0f7fa6'], ['pacOutros', 'Outros', '#8a95a6']];
+  function gdMixPacotes(s) {
+    const tot = GD_UNIT.reduce((a, u) => a + s[u[0]], 0);
+    if (!tot) return 'Sem detalhamento por unitizador';
+    const resumo = GD_UNIT.map(u => u[1] + ' ' + gdN(s[u[0]])).join(', ');
+    return `<div class="gd-mix-bar" role="img" aria-label="Pacotes por unitizador: ${resumo}">${GD_UNIT.map(u => `<i style="width:${s[u[0]] / tot * 100}%;background:${u[2]}"></i>`).join('')}</div>
+      <div class="gd-mix">${GD_UNIT.map(u => `<span><i style="background:${u[2]}"></i>${u[1]}<b>${gdNc(s[u[0]])}</b><small>${gdPct(s[u[0]] / tot * 100)}</small></span>`).join('')}</div>`;
+  }
+
+  function gdKpi(label, val, sub, cor, meter) {
+    return `<div class="kpi"><span class="stripe" style="background:${cor}"></span>
+      <span class="kpi-label">${label}</span>
+      <span class="kpi-val">${val}</span>
+      ${meter != null ? `<div class="gd-meter" aria-hidden="true"><i style="transform:scaleX(${Math.min(100, Math.max(0, meter)) / 100});background:${cor}"></i></div>` : ''}
+      <div class="kpi-sub">${sub}</div></div>`;
+  }
+
+  function gdRenderKpis(base, desc) {
+    const s = gdStats(desc);
+    const prog = desc.filter(r => r.tipo === 'Programada').length;
+    const emOp = base.filter(r => r.status === 'Em fila' || r.status === 'Em doca').length;
+    const naoChegou = base.filter(r => r.status === 'Não chegou').length;
+
+    // Aderência: das viagens PROGRAMADAS para o período, quantas descarregaram no dia planejado (ou antes).
+    const planejadas = gd.rows.filter(r => r.tipo === 'Programada' && r.planDia && r.planDia >= gd.ini && r.planDia <= gd.fim && gdTurnoOk(r, 'turnoPlan') && gdTransbOk(r));
+    const cumpridas = planejadas.filter(r => r.status === 'Descarregada' && r.opDia <= r.planDia).length;
+    const ader = planejadas.length ? cumpridas / planejadas.length * 100 : null;
+
+    const comEta = base.filter(r => GD_PONT[r.stEta]);
+    const atrasadas = comEta.filter(r => r.stEta === 'DELAY').length;
+    const pctPrazo = comEta.length ? (comEta.length - atrasadas) / comEta.length * 100 : null;
+
+    // TOs recebidas: soma de to_total das viagens descarregadas no período.
+    const tosRec = desc.reduce((a, r) => a + (Number(r.toTot) || 0), 0);
+
+    const corAwt = gdCorAwt(s.awt);
+    document.getElementById('gd-kpis').innerHTML = [
+      gdKpi('Veículos descarregados', gdN(s.n), `<b>${gdN(prog)}</b> programados · <b>${gdN(s.n - prog)}</b> extras<br><b>${gdN(emOp)}</b> em fila/doca · <b>${gdN(naoChegou)}</b> não chegaram`, '#18386e'),
+      gdKpi('Aderência à programação', gdPct(ader), `<b>${gdN(cumpridas)}</b> de <b>${gdN(planejadas.length)}</b> programados descarregados no dia`, gdCorFaixa(ader, 95, 85), ader),
+      gdKpi('Pacotes recebidos', gdN(s.pac), gdMixPacotes(s), '#ee4d2d'),
+      gdKpi('TOs recebidas', gdN(tosRec), '', '#0f7fa6'),
+      gdKpi('AWT médio', gdHM(s.awt), `meta <b>${gdHM(gd.metaAwtMs)}</b> · fila <b>${gdHM(s.fila)}</b> · doca <b>${gdHM(s.doca)}</b>`, corAwt, s.awt != null ? Math.min(100, s.awt / gd.metaAwtMs * 100) : null),
+      gdKpi('Dentro da meta', gdPct(s.pctOk), `<b>${gdN(s.est)}</b> estouros · <b>${gdN(s.pend)}</b> sem justificativa`, gdCorFaixa(s.pctOk, 90, 75), s.pctOk),
+      gdKpi('Chegada no prazo', gdPct(pctPrazo), `<b>${gdN(atrasadas)}</b> atrasados de <b>${gdN(comEta.length)}</b> com ETA`, gdCorFaixa(pctPrazo, 90, 80), pctPrazo)
+    ].join('');
+  }
+
+  // ---------- Ritmo de descarga ----------
+  function gdRenderRitmo(desc) {
+    const multi = gd.ini !== gd.fim;
+    let labels, veic, pac, cores;
+    if (!multi) {
+      const horas = Array.from({ length: 24 }, (_, i) => (i + 6) % 24);
+      labels = horas.map(h => String(h).padStart(2, '0') + 'h');
+      veic = horas.map(() => 0); pac = horas.map(() => 0);
+      desc.forEach(r => { if (!r.fim) return; const i = (new Date(r.fim).getHours() - 6 + 24) % 24; veic[i]++; pac[i] += r.pac; });
+      cores = horas.map(h => h >= 6 && h < 14 ? GD_TURNO.T1.cor : h >= 14 && h < 22 ? GD_TURNO.T2.cor : GD_TURNO.T3.cor);
+      // Viagem que saiu da fila mas ainda não tem horário em lugar nenhum: conta no turno e não tem hora para entrar no gráfico.
+      const semHora = desc.filter(r => !r.fim);
+      document.getElementById('gd-ritmo-sub').innerText = 'Veículos descarregados por hora (06h → 05h) e pacotes recebidos'
+        + (semHora.length ? ' · fora do gráfico: ' + gdN(semHora.length) + (semHora.length === 1 ? ' veículo' : ' veículos') + ' (' + gdN(semHora.reduce((a, r) => a + r.pac, 0)) + ' pacotes) ainda sem horário de descarga na base' : '');
+      document.getElementById('gd-ritmo-leg').innerHTML = ['T1', 'T2', 'T3'].map(t => `<span><i style="background:${GD_TURNO[t].cor}"></i>${t}</span>`).join('') + '<span><i class="ln" style="background:#ee4d2d"></i>Pacotes</span>';
+    } else {
+      const dias = [];
+      for (let d = gdDeIso(gd.ini), f = gdDeIso(gd.fim); d <= f; d.setDate(d.getDate() + 1)) dias.push(gdIso(d));
+      const idx = {}; dias.forEach((d, i) => idx[d] = i);
+      labels = dias.map(d => d.substring(8, 10) + '/' + d.substring(5, 7));
+      veic = dias.map(() => 0); pac = dias.map(() => 0);
+      desc.forEach(r => { const i = idx[r.opDia]; if (i != null) { veic[i]++; pac[i] += r.pac; } });
+      cores = '#18386e';
+      document.getElementById('gd-ritmo-sub').innerText = 'Veículos descarregados por dia operacional e pacotes recebidos';
+      document.getElementById('gd-ritmo-leg').innerHTML = '<span><i style="background:#18386e"></i>Veículos</span><span><i class="ln" style="background:#ee4d2d"></i>Pacotes</span>';
+    }
+    initOrUpdateChart('gdChartRitmo', {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { type: 'bar', label: 'Veículos', data: veic, backgroundColor: cores, borderRadius: 5, maxBarThickness: 34, yAxisID: 'y', order: 2,
+            datalabels: { display: ctx => labels.length <= 14 && ctx.dataset.data[ctx.dataIndex] > 0, anchor: 'end', align: 'end', offset: 0, color: '#18386e', textShadowBlur: 0, font: { weight: 'bold', size: 10 } } },
+          { type: 'line', label: 'Pacotes', data: pac, borderColor: '#ee4d2d', backgroundColor: '#ee4d2d', borderWidth: 2, tension: .35, pointRadius: 2.5, yAxisID: 'y2', order: 1, datalabels: { display: false } }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        animation: GD_REDUZ_MOVIMENTO ? false : undefined,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 16 } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + Number(ctx.raw).toLocaleString('pt-BR') } } },
+        scales: {
+          y: { beginAtZero: true, grace: '10%', ticks: { precision: 0 }, grid: { color: '#eef1f6' }, title: { display: true, text: 'Veículos', font: { size: 10, weight: 'bold' } } },
+          y2: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { callback: v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR') + 'k' : v }, title: { display: true, text: 'Pacotes', font: { size: 10, weight: 'bold' } } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ---------- Backlog no stage-in ----------
+  // Foto do Mapa Stage-in gravada no começo de cada hora (getBacklogStageIn).
+  // Um dia: duas colunas por hora (06h → 05h). Vários dias: média das horas com foto de cada dia.
+  // A linha em degrau é a capacidade de packing da hora (getCapacidadePacking).
+  let gdBl = { fotos: [], cap: [], ini: '', fim: '', primeira: null, erro: null, capErro: null, capPer: '', reqFotos: 0, reqCap: 0, lendoFotos: '', lendoCap: '', horaLida: null, visao: 'total', assinatura: '' };
+  const GD_BL_VISAO = {
+    aging: { campo: 'fx', nome: 'Aging', itens: STAGE_FAIXAS.map(f => [STAGE_LABEL[f], STAGE_COR[f].fg]) }, // mesmas faixas e cores do Mapa Stage-in
+    cluster: { campo: 'cl', nome: 'Cluster', itens: [['PP', '#0f7fa6'], ['P', '#1f63d0'], ['M', '#e0620b'], ['G', '#0e8a5c'], ['Bulky', '#7a4fb5'], ['Fora dos clusters', '#8a95a6']] },
+    unit: { campo: 'un', nome: 'Unitizador', itens: [['Saca', '#18386e'], ['Scuttle', '#ee4d2d'], ['Volumoso', '#7a4fb5'], ['Pallet', '#0f7fa6'], ['Outros', '#8a95a6']] },
+    perfil: { campo: 'pf', nome: 'Perfil', itens: [['P/M', '#1f63d0'], ['G+', '#e0620b'], ['Outros', '#8a95a6']] }
+  };
+  const gdTurnoDaHora = h => h >= 6 && h < 14 ? 'T1' : h >= 14 && h < 22 ? 'T2' : 'T3';
+  const gdK = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k' : v;
+  const gdHh = h => String(h).padStart(2, '0') + 'h';
+
+  function gdSetBacklogVisao(v) {
+    if (gd.semTransb && v !== 'total') return; // composição não separa transbordo (ver gdMarcarVisaoBacklog)
+    gdBl.visao = v;
+    gdMarcarVisaoBacklog();
+    gdRenderBacklog();
+  }
+  // A foto do stage-in guarda só o total de pacotes de transbordo, não a composição
+  // (aging, cluster, unitizador, perfil) dele: com "Ocultar transbordo", só a visão Total.
+  // A visão escolhida antes fica guardada e volta ao desmarcar.
+  const GD_BL_SO_TOTAL = 'A foto do stage-in não separa esta composição por transbordo. Desmarque "Ocultar transbordo" para ver.';
+  function gdMarcarVisaoBacklog() {
+    const travado = gd.semTransb, ativa = travado ? 'total' : gdBl.visao;
+    document.querySelectorAll('#gd-seg-backlog button').forEach(b => {
+      const off = travado && b.dataset.v !== 'total';
+      b.setAttribute('aria-pressed', String(b.dataset.v === ativa));
+      if (off) { b.setAttribute('aria-disabled', 'true'); b.title = GD_BL_SO_TOTAL; }
+      else { b.removeAttribute('aria-disabled'); b.removeAttribute('title'); }
+    });
+  }
+
+  // Card "Capacidade de packing": duas colunas lado a lado por hora × capacidade.
+  // Coluna 1 = backlog: pacotes no stage no início da hora (foto do stage-in).
+  // Coluna 2 = recebido na hora: veículos que terminaram a descarga nela (mesma conta do Ritmo de descarga).
+  // Linha = capacidade de packing da hora (plano de capacidade).
+  const GD_COR_BACKLOG = '#18386e', GD_COR_RECEBIDO = '#9cc3e8';
+  function gdRenderBacklog() {
+    if (!gdBl.ini) return; // ainda não chegou a primeira leitura
+    const box = document.getElementById('gd-backlog-box'), vazio = document.getElementById('gd-backlog-vazio');
+    const leg = document.getElementById('gd-backlog-leg'), note = document.getElementById('gd-backlog-note');
+    const doTurno = h => gd.turno === 'Todos' || gdTurnoDaHora(h) === gd.turno;
+    const fotos = gdBl.fotos.filter(f => doTurno(f.h));
+    const capOk = gdBl.capPer === gdBl.ini + '|' + gdBl.fim; // capacidade já lida para este período
+    const caps = capOk ? gdBl.cap.filter(c => doTurno(c.h)) : [];
+
+    // Recebido por dia operacional e hora, das viagens do Dash (só quando é o mesmo período)
+    const recDe = {};
+    if (gd.ini === gdBl.ini && gd.fim === gdBl.fim) {
+      gd.rows.forEach(r => {
+        if (r.status !== 'Descarregada' || !r.fim || r.opDia < gdBl.ini || r.opDia > gdBl.fim || !gdTransbOk(r)) return;
+        const k = r.opDia + '|' + new Date(r.fim).getHours();
+        recDe[k] = (recDe[k] || 0) + (r.pac || 0);
+      });
+    }
+    const recFoto = f => recDe[f.d + '|' + f.h] || 0;
+
+    // O dash recarrega a cada minuto: sem mudança, não redesenha.
+    const assinatura = JSON.stringify([gdBl.ini, gdBl.fim, gd.turno, gd.semTransb, gdBl.visao, gdBl.erro, capOk, capOk ? gdBl.capErro : null, fotos, caps, recDe]);
+    if (assinatura === gdBl.assinatura) return;
+    gdBl.assinatura = assinatura;
+
+    // Backlog sem transbordo: a foto traz os pacotes marcados como transbordo no stage-in.
+    const pacStage = f => gd.semTransb ? Math.max(0, f.pac - (f.transb || 0)) : f.pac;
+    const multi = gdBl.ini !== gdBl.fim;
+    document.getElementById('gd-backlog-sub').innerText = (multi
+      ? 'Média por hora de cada dia: backlog e recebido × capacidade de packing'
+      : 'Backlog no início da hora e recebido na hora × capacidade de packing (06h → 05h)')
+      + (gd.semTransb ? ' · sem transbordo' : '');
+
+    if (!fotos.length) {
+      if (chartsMap.gdChartBacklog) { chartsMap.gdChartBacklog.destroy(); delete chartsMap.gdChartBacklog; }
+      box.classList.add('hidden'); vazio.classList.remove('hidden'); leg.innerHTML = ''; note.innerHTML = '';
+      vazio.innerText = gdBl.erro ? gdBl.erro
+        : gdBl.primeira ? 'Sem foto do stage-in neste período' + (gd.turno !== 'Todos' ? ' para o ' + gd.turno : '') + '. O registro de hora em hora começou em ' + gdBl.primeira + '.'
+        : 'Ainda não há foto do stage-in gravada. O registro é feito no começo de cada hora.';
+      return;
+    }
+    box.classList.remove('hidden'); vazio.classList.add('hidden');
+
+    const capDe = {};
+    caps.forEach(c => { capDe[c.d + '|' + c.h] = c.v; });
+    const capFoto = f => capDe[f.d + '|' + f.h];
+
+    // grupos[i] = fotos do ponto i do eixo (a da hora no dia único; as do dia no período).
+    let labels, grupos, recSerie, capSerie;
+    const media = (g, fn) => g.length ? Math.round(g.reduce((s, f) => s + fn(f), 0) / g.length) : null;
+    if (!multi) {
+      const horas = Array.from({ length: 24 }, (_, i) => (i + 6) % 24).filter(doTurno);
+      labels = horas.map(gdHh);
+      grupos = horas.map(h => fotos.filter(f => f.h === h));
+      recSerie = horas.map(h => recDe[gdBl.ini + '|' + h] || null); // recebido aparece mesmo em hora sem foto
+      capSerie = horas.map(h => { const v = capDe[gdBl.ini + '|' + h]; return v == null ? null : v; });
+    } else {
+      const dias = [];
+      for (let d = gdDeIso(gdBl.ini), f = gdDeIso(gdBl.fim); d <= f; d.setDate(d.getDate() + 1)) dias.push(gdIso(d));
+      labels = dias.map(d => d.substring(8, 10) + '/' + d.substring(5, 7));
+      grupos = dias.map(d => fotos.filter(f => f.d === d));
+      recSerie = grupos.map(g => media(g, recFoto)); // média nas mesmas horas do backlog
+      capSerie = grupos.map(g => media(g.filter(f => capFoto(f) != null), capFoto));
+    }
+
+    // Backlog: uma coluna (Total) ou a composição empilhada; recebido sempre na coluna ao lado.
+    const vis = gd.semTransb ? null : GD_BL_VISAO[gdBl.visao]; // composição só com o transbordo junto
+    const corCap = vis ? '#2b3442' : '#ee4d2d'; // nas visões detalhadas há laranja nas barras
+    const barras = [];
+    if (!vis) {
+      barras.push({ label: 'Backlog no início da hora', data: grupos.map(g => media(g, pacStage)), backgroundColor: GD_COR_BACKLOG });
+    } else {
+      vis.itens.forEach(([nome, cor], j) => {
+        if (!fotos.some(f => (f[vis.campo] || [])[j] > 0)) return; // categoria zerada no período não entra na legenda
+        barras.push({ label: nome, data: grupos.map(g => media(g, f => (f[vis.campo] || [])[j] || 0)), backgroundColor: cor });
+      });
+    }
+    const nStage = barras.length;
+    barras.forEach(b => { b.stack = 'backlog'; });
+    barras.push({ label: 'Recebido na hora', data: recSerie, backgroundColor: GD_COR_RECEBIDO, stack: 'recebido' });
+    const stageDe = i => grupos[i].length ? barras.slice(0, nStage).reduce((s, b) => s + (b.data[i] || 0), 0) : null;
+    const recDeI = i => barras[nStage].data[i] || 0;
+
+    // Valor em cima de cada coluna; com muitas colunas o número fica na vertical para caber.
+    const vertical = labels.length > 12;
+    const rotulo = (valor, cor) => ({
+      display: ctx => labels.length <= (multi ? 31 : 24) && valor(ctx.dataIndex) > 0,
+      formatter: (v, ctx) => gdK(valor(ctx.dataIndex)), anchor: 'end', align: 'end', offset: 2, clamp: true,
+      rotation: vertical ? -90 : 0, color: cor, textShadowBlur: 0, font: { weight: 'bold', size: vertical ? 9 : 10 },
+      backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 2, padding: { top: 1, bottom: 1, left: 2, right: 2 } // legível sobre a linha
+    });
+    // Largura fixa = as duas colunas da hora ficam coladas (com folga entre uma hora e outra).
+    const espessura = largura => Math.max(4, Math.min(multi ? 44 : 34, Math.floor((largura - 70) / labels.length * 0.8 / 2)));
+    barras.forEach((b, j) => Object.assign(b, {
+      type: 'bar', borderRadius: 2, barThickness: espessura(box.clientWidth), yAxisID: 'y', order: 2,
+      datalabels: j === nStage ? rotulo(recDeI, '#3d6b9e') : j === nStage - 1 ? rotulo(stageDe, GD_COR_BACKLOG) : { display: false }
+    }));
+
+    // Capacidade como "teto": um dia = linha em degrau; vários dias = traço sobre as colunas.
+    const temCap = capSerie.some(v => v != null);
+    const linhaCap = Object.assign({ type: 'line', label: 'Capacidade de packing', data: capSerie,
+      borderColor: corCap, backgroundColor: corCap, borderWidth: 2.5, spanGaps: false, yAxisID: 'y', stack: 'cap', order: 1, datalabels: { display: false } },
+      multi ? { showLine: false, pointStyle: 'line', pointRadius: espessura(box.clientWidth) + 4, pointHoverRadius: espessura(box.clientWidth) + 4, pointBorderWidth: 3, pointHoverBorderWidth: 3 } // traço do tamanho do par de colunas
+        : { stepped: 'middle', pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8 });
+
+    const quad = (cor, txt) => `<span><i style="background:${cor}"></i>${esc(txt)}</span>`;
+    leg.innerHTML = (vis ? barras.slice(0, nStage).map(b => quad(b.backgroundColor, b.label)).join('') : quad(GD_COR_BACKLOG, 'Backlog no início da hora'))
+      + quad(GD_COR_RECEBIDO, 'Recebido na hora')
+      + (temCap ? `<span><i class="ln" style="background:${corCap};height:3px;width:18px"></i>Capacidade de packing</span>` : '');
+
+    // Rodapé só quando há algo a avisar
+    const avisos = [];
+    if (gdBl.erro) avisos.push(gdBl.erro);
+    if (capOk && gdBl.capErro) avisos.push(gdBl.capErro);
+    else if (capOk && !caps.length) avisos.push('Sem capacidade de packing cadastrada para este período.');
+    if (gd.ini !== gdBl.ini || gd.fim !== gdBl.fim) avisos.push('Carregando os pacotes recebidos…');
+    note.innerHTML = avisos.map(esc).join(' · ');
+
+    initOrUpdateChart('gdChartBacklog', {
+      type: 'bar',
+      data: { labels: labels, datasets: barras.concat(temCap ? [linhaCap] : []) },
+      options: {
+        maintainAspectRatio: false,
+        animation: GD_REDUZ_MOVIMENTO ? false : undefined,
+        onResize: (ch, tam) => {
+          const t = espessura(tam.width);
+          ch.data.datasets.forEach(d => { if (d.type === 'bar') d.barThickness = t; else if (multi) d.pointRadius = d.pointHoverRadius = t + 4; });
+        },
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: vertical ? 30 : 18 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            filter: item => item.raw != null && (item.dataset.type === 'line' || item.raw > 0 || item.datasetIndex === 0 || item.datasetIndex === nStage),
+            callbacks: {
+              label: ctx => {
+                const i = ctx.dataIndex, v = Number(ctx.raw);
+                let nome = ctx.dataset.label;
+                if (!vis && ctx.datasetIndex === 0) nome = multi ? 'Backlog (média por hora)' : 'Backlog às ' + labels[i];
+                if (multi && ctx.datasetIndex === nStage) nome = 'Recebido (média por hora)';
+                let t = ' ' + nome + ': ' + v.toLocaleString('pt-BR');
+                if (vis && ctx.dataset.type === 'bar' && ctx.datasetIndex < nStage) { // parte do backlog (ex.: 3 mil dos 5 mil = 60%)
+                  const st = stageDe(i);
+                  if (st) t += ' (' + Math.round(v / st * 100) + '% do backlog)';
+                }
+                return t;
+              },
+              afterBody: itens => {
+                const i = itens.length ? itens[0].dataIndex : -1;
+                if (i < 0 || !grupos[i].length) return [];
+                const tot = stageDe(i) + recDeI(i), c = capSerie[i];
+                return ['', 'Backlog + recebido: ' + gdN(tot) + (c ? ' · ' + Math.round(tot / c * 100) + '% da capacidade' : '')];
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, stacked: true, grace: '12%', ticks: { callback: gdK, maxTicksLimit: 8 }, grid: { color: '#eef1f6' }, title: { display: true, text: 'Pacotes', font: { size: 10, weight: 'bold' } } },
+          x: { stacked: true, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ---------- Turnos ----------
+  function gdRenderTurnos() {
+    const desc = gd.rows.filter(r => gdNoPeriodo(r) && r.status === 'Descarregada' && gdTransbOk(r));
+    document.getElementById('gd-turnos').innerHTML = ['T1', 'T2', 'T3'].map(t => {
+      const lt = desc.filter(r => r.turno === t);
+      const s = gdStats(lt);
+      const tos = lt.reduce((a, r) => a + (Number(r.toTot) || 0), 0);
+      return `<button type="button" class="gd-turno" aria-pressed="${gd.turno === t}" onclick="gdSetTurno('${t}')">
+        <div class="gd-turno-top">
+          <span class="gd-turno-tag" style="background:${GD_TURNO[t].cor}">${t}</span>
+          <span class="gd-turno-hr">${GD_TURNO[t].hr}</span>
+          <span class="gd-turno-pct" style="color:${gdCorFaixa(s.pctOk, 90, 75)}">${gdPct(s.pctOk)} na meta</span>
+        </div>
+        <div class="gd-turno-nums">
+          <div><b>${gdN(s.n)}</b><span>Veículos</span></div>
+          <div><b title="${gdN(s.pac)} pacotes">${gdNc(s.pac)}</b><span>Pacotes</span></div>
+          <div><b title="${gdN(tos)} TOs">${gdNc(tos)}</b><span>TOs</span></div>
+          <div><b>${gdHM(s.fila)}</b><span>Fila</span></div>
+          <div><b>${gdHM(s.doca)}</b><span>Doca</span></div>
+          <div><b class="${s.awt != null && s.awt > gd.metaAwtMs ? 'gd-est' : ''}" style="color:${gdCorAwt(s.awt)}">${gdHM(s.awt)}</b><span>AWT</span></div>
+        </div>
+      </button>`;
+    }).join('');
+  }
+
+  // ---------- Pontualidade ----------
+  function gdRenderPontualidade(base) {
+    const c = { 'EARLY': [], 'ON TIME': [], 'DELAY': [] };
+    base.forEach(r => { if (c[r.stEta]) c[r.stEta].push(r); });
+    const tot = c.EARLY.length + c['ON TIME'].length + c.DELAY.length;
+    const el = document.getElementById('gd-pont');
+    if (!tot) { el.innerHTML = '<div class="gd-vazio">Sem viagens com status de ETA no período.</div>'; return; }
+    const media = lista => { const v = lista.filter(r => r.cheg && r.etaPlan).map(r => Math.abs(r.cheg - r.etaPlan)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const chaves = ['EARLY', 'ON TIME', 'DELAY'];
+    const resumo = chaves.map(k => GD_PONT[k].txt + ' ' + c[k].length).join(', ');
+    el.innerHTML = `<div class="gd-stack" role="img" aria-label="Pontualidade: ${resumo}">${chaves.map(k => `<i style="width:${c[k].length / tot * 100}%;background:${GD_PONT[k].cor}" title="${GD_PONT[k].txt}"></i>`).join('')}</div>` +
+      chaves.map(k => `<div class="gd-pont-row"><i style="background:${GD_PONT[k].cor}"></i>${GD_PONT[k].txt}<b>${gdN(c[k].length)}</b><small>${gdPct(c[k].length / tot * 100)}</small></div>`).join('') +
+      `<div class="gd-note">Atrasados chegaram em média <b>${gdHM(media(c.DELAY))}</b> depois do ETA · adiantados, <b>${gdHM(media(c.EARLY))}</b> antes.</div>`;
+  }
+
+  // ---------- Rankings (origem / transportadora) ----------
+  function gdRenderRank(elId, desc, campo, rotulo) {
+    const g = {};
+    desc.forEach(r => {
+      const k = r[campo] || '-';
+      const o = g[k] = g[k] || { n: 0, pac: 0, awtS: 0, awtN: 0, transb: r.transb };
+      o.n++; o.pac += r.pac;
+      const a = gdAwt(r); if (a != null) { o.awtS += a; o.awtN++; }
+    });
+    const itens = Object.entries(g).sort((a, b) => b[1].n - a[1].n || b[1].pac - a[1].pac);
+    const el = document.getElementById(elId);
+    if (!itens.length) { el.innerHTML = '<div class="gd-vazio">Nenhum veículo descarregado.</div>'; return; }
+    const max = itens[0][1].n;
+    el.innerHTML = `<div class="gd-rank-head"><span>${rotulo}</span><span></span><span>Veíc.</span><span>AWT</span></div>` +
+      itens.map(([k, o]) => {
+        const awt = o.awtN ? o.awtS / o.awtN : null;
+        return `<div class="gd-rank-row">
+          <span class="gd-rank-name" title="${esc(k)}${o.transb ? ' · transbordo' : ''}" style="${campo === 'orig' && o.transb ? 'color:#7a4fb5' : ''}">${esc(k)}</span>
+          <span class="gd-rank-bar"><i style="width:${o.n / max * 100}%"></i></span>
+          <span class="gd-rank-val"><b>${gdN(o.n)}</b><span>${gdN(o.pac)} pct</span></span>
+          <span class="gd-rank-awt ${awt != null && awt > gd.metaAwtMs ? 'gd-est' : ''}" style="color:${gdCorAwt(awt)}">${gdHM(awt)}</span>
+        </div>`;
+      }).join('');
+  }
+
+  // ---------- Motivos de estouro ----------
+  function gdRenderMotivos(desc) {
+    [['fila', gdEstFila, r => r.filaMs - gd.metaFilaMs, 'motFila'], ['doca', gdEstDoca, r => r.docaMs - r.metaDocaMs, 'motDoca']].forEach(([k, teste, excesso, campo]) => {
+      const g = {}; let n = 0;
+      desc.forEach(r => {
+        if (!teste(r)) return;
+        n++;
+        const m = r[campo] || 'Sem justificativa';
+        const o = g[m] = g[m] || { n: 0, s: 0 };
+        o.n++; o.s += excesso(r);
+      });
+      document.getElementById('gd-mot-' + k + '-n').innerText = gdN(n) + (n === 1 ? ' estouro' : ' estouros');
+      const el = document.getElementById('gd-mot-' + k);
+      const itens = Object.entries(g).sort((a, b) => b[1].n - a[1].n);
+      if (!itens.length) { el.innerHTML = '<div class="gd-vazio">Nenhum estouro no período.</div>'; return; }
+      const max = itens[0][1].n;
+      el.innerHTML = '<div class="gd-rank-head"><span>Motivo</span><span></span><span>Qtd</span><span>Excesso</span></div>' +
+        itens.map(([m, o]) => `<div class="gd-rank-row">
+          <span class="gd-rank-name" title="${esc(m)}" style="${m === 'Sem justificativa' ? 'color:#c46316' : ''}">${esc(m)}</span>
+          <span class="gd-rank-bar hot"><i style="width:${o.n / max * 100}%"></i></span>
+          <span class="gd-rank-val"><b>${gdN(o.n)}</b><span>${gdPct(o.n / n * 100)}</span></span>
+          <span class="gd-rank-awt" style="color:#ee4d2d" title="Excesso médio acima da meta">+${gdHM(o.s / o.n)}</span>
+        </div>`).join('');
+    });
+  }
+
+  // ---------- Tabela: programação carregada ----------
+  function gdJustTxt(r) {
+    const p = [];
+    if (gdEstFila(r)) p.push('Fila: ' + (r.motFila || 'Pendente'));
+    if (gdEstDoca(r)) p.push('Doca: ' + (r.motDoca || 'Pendente'));
+    return p.join(' · ');
+  }
+  const GD_COLS = [
+    { k: 'status', t: 'Status', v: r => GD_STATUS[r.status] ? GD_STATUS[r.status].ord : 9 },
+    { k: 'lt', t: 'LT / Placa', v: r => r.lt },
+    { k: 'orig', t: 'Origem / Transportadora', v: r => r.orig },
+    { k: 'tipo', t: 'Tipo', v: r => r.tipo },
+    { k: 'eta', t: 'ETA planejado', v: r => r.etaPlan },
+    { k: 'cheg', t: 'Chegada', v: r => r.cheg },
+    { k: 'pont', t: 'Pontualidade', v: r => GD_PONT[r.stEta] ? GD_PONT[r.stEta].txt : null },
+    { k: 'dock', t: 'Docagem', v: r => r.dock },
+    { k: 'fim', t: 'Fim descarga', v: r => r.fim },
+    { k: 'turno', t: 'Turno', v: r => r.turno },
+    { k: 'fila', t: 'Fila', v: r => r.filaMs, num: true },
+    { k: 'doca', t: 'Doca / meta', v: r => r.status === 'Descarregada' ? r.docaMs : null, num: true },
+    { k: 'awt', t: 'AWT', v: r => gdAwt(r), num: true },
+    { k: 'pac', t: 'Pacotes', v: r => r.pac, num: true },
+    { k: 'tos', t: 'TOs', v: r => r.toTot, num: true },
+    { k: 'just', t: 'Justificativa', v: r => gdJustTxt(r) || null }
+  ];
+
+  function gdSetBusca(v) { gd.busca = String(v || '').trim().toLowerCase(); gd.limite = GD_LIMITE_LINHAS; gdRenderTabela(); }
+  function gdSetTipo(v) { gd.tipo = v; gd.limite = GD_LIMITE_LINHAS; gdRenderTabela(); }
+  function gdSetStatus(s) { gd.status = s; gd.limite = GD_LIMITE_LINHAS; gdRenderTabela(); }
+  function gdMostrarMais() { gd.limite += GD_LIMITE_LINHAS; gdRenderTabela(); }
+  function gdOrdenar(k) {
+    if (gd.sortKey === k) gd.sortAsc = !gd.sortAsc;
+    else { gd.sortKey = k; gd.sortAsc = ['lt', 'orig', 'tipo', 'turno', 'just', 'pont'].indexOf(k) >= 0; }
+    gdRenderTabela();
+  }
+  const gdPassaStatus = (r, s) => s === 'todas' ? true
+    : s === 'desc' ? r.status === 'Descarregada'
+    : s === 'op' ? (r.status === 'Em fila' || r.status === 'Em doca')
+    : s === 'nao' ? r.status === 'Não chegou'
+    : (gdEstFila(r) || gdEstDoca(r));
+
+  function gdRenderTabela() {
+    const pre = gd.rows.filter(r => gdNoPeriodo(r) && gdTurnoOk(r) && gdTransbOk(r)
+      && (gd.tipo === 'todas' || r.tipo === gd.tipo)
+      && (!gd.busca || [r.lt, r.placa, r.orig, r.transp].join(' ').toLowerCase().indexOf(gd.busca) >= 0));
+
+    document.getElementById('gd-chips').innerHTML = GD_CHIPS.map(([k, t]) =>
+      `<button type="button" class="gd-chip" aria-pressed="${gd.status === k}" onclick="gdSetStatus('${k}')">${t}<b>${gdN(pre.filter(r => gdPassaStatus(r, k)).length)}</b></button>`).join('');
+
+    const col = GD_COLS.find(c => c.k === gd.sortKey) || GD_COLS[8];
+    const list = pre.filter(r => gdPassaStatus(r, gd.status)).sort((a, b) => {
+      const va = col.v(a), vb = col.v(b), na = va == null || va === '', nb = vb == null || vb === '';
+      if (na && nb) return 0; if (na) return 1; if (nb) return -1;
+      const c = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), 'pt-BR');
+      return gd.sortAsc ? c : -c;
+    });
+    gd.view = list;
+
+    document.getElementById('gd-thead').innerHTML = GD_COLS.map(c =>
+      `<th class="${c.num ? 'gd-num' : ''}" ${gd.sortKey === c.k ? `aria-sort="${gd.sortAsc ? 'ascending' : 'descending'}"` : ''}><button type="button" class="gd-sort" onclick="gdOrdenar('${c.k}')">${c.t}</button></th>`).join('');
+
+    const tbody = document.getElementById('gd-tbody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="${GD_COLS.length}" style="text-align:center;padding:28px;color:#9aa5b5;font-weight:700">Nenhuma viagem com esses filtros.</td></tr>`;
+    } else {
+      tbody.innerHTML = list.slice(0, gd.limite).map(r => {
+        const st = GD_STATUS[r.status] || GD_STATUS['Não chegou'];
+        const pont = GD_PONT[r.stEta];
+        const eF = gdEstFila(r), eD = gdEstDoca(r);
+        const awt = gdAwt(r);
+        const just = [];
+        if (eF) just.push(`Fila: ${r.motFila ? esc(r.motFila) : '<span class="pend">Pendente</span>'}`);
+        if (eD) just.push(`Doca: ${r.motDoca ? esc(r.motDoca) : '<span class="pend">Pendente</span>'}`);
+        return `<tr>
+          <td><span class="gd-pill" style="color:${st.fg};background:${st.bg}"><i></i>${r.status}</span></td>
+          <td><div class="gd-lt">${esc(r.lt)}<button type="button" class="gd-copy" data-lt="${esc(r.lt)}" onclick="copyLT(this.dataset.lt)" aria-label="Copiar LT ${esc(r.lt)}" title="Copiar LT"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><div class="gd-small">${esc(r.placa || '—')} · ${esc(r.veic || '—')}</div></td>
+          <td><div class="gd-strong">${esc(r.orig || '—')}${r.transb ? ' <span class="tag tag-transbordo" style="margin:0;padding:1px 5px;font-size:8.5px">TRANSB.</span>' : ''}</div><div class="gd-small">${esc(r.transp)}</div></td>
+          <td>${r.tipo ? `<span class="tag ${r.tipo === 'Programada' ? 'tag-fila' : 'tag-mista'}" style="margin:0">${r.tipo}</span>` : '<span class="gd-small">—</span>'}</td>
+          <td class="gd-t">${gdDH(r.etaPlan)}</td>
+          <td class="gd-t">${gdDH(r.cheg)}</td>
+          <td>${pont ? `<span class="gd-pill" style="color:${pont.cor};background:${pont.cor}14"><i></i>${pont.txt}</span>` : '<span class="gd-small">—</span>'}</td>
+          <td class="gd-t">${gdDH(r.dock)}</td>
+          <td class="gd-t"${r.fimFila ? ' title="Horário de saída da fila (log da fila); a base de histórico ainda não fechou esta viagem"' : ''}>${r.semFim ? '<span class="gd-small" title="Já saiu da fila; o horário chega na próxima atualização da base de histórico">aguardando base</span>' : gdDH(r.fim)}</td>
+          <td>${r.turno ? `<span class="gd-turno-tag" style="background:${(GD_TURNO[r.turno] || { cor: '#8a95a6' }).cor}"${r.turnoPlan && r.turnoPlan !== r.turno ? ` title="Programada para o ${esc(r.turnoPlan)}; conta no ${esc(r.turno)}, turno em que ${r.status === 'Descarregada' ? 'descarregou' : r.status === 'Em doca' ? 'entrou na doca' : 'chegou'}"` : ''}>${esc(r.turno)}</span>` : '—'}</td>
+          <td class="gd-num ${eF ? 'estouro-red gd-est' : ''}" ${eF ? 'title="Acima da meta de fila"' : ''}>${r.filaMs != null ? gdHM(r.filaMs) : '—'}</td>
+          <td class="gd-num">${r.status === 'Descarregada' ? `<span class="${eD ? 'estouro-red gd-est' : ''}" ${eD ? 'title="Acima da meta de doca"' : ''}>${gdHM(r.docaMs)}</span> <span class="gd-small">/ ${gdHM(r.metaDocaMs)}</span>` : '—'}</td>
+          <td class="gd-num ${awt != null && awt > gd.metaAwtMs ? 'gd-est' : ''}" style="font-weight:800;color:${awt != null ? gdCorAwt(awt) : '#6b7686'}">${gdHM(awt)}</td>
+          <td class="gd-num" title="Saca ${gdN(r.pacSaca)} · Scuttle ${gdN(r.pacScut)} · Pallet ${gdN(r.pacPallet)} · Outros ${gdN(r.pacOutros)}"><b>${gdN(r.pac)}</b></td>
+          <td class="gd-num">${gdN(r.toTot)} <span class="gd-small">(${gdN(r.toSaca)} sc · ${gdN(r.toScut)} sct)</span></td>
+          <td><div class="gd-just">${just.length ? just.join('<br>') : '<span class="gd-small">—</span>'}</div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    const totPac = list.reduce((a, r) => a + r.pac, 0), totTo = list.reduce((a, r) => a + r.toTot, 0);
+    const restantes = list.length - gd.limite;
+    document.getElementById('gd-mais').innerHTML = restantes > 0
+      ? `<button type="button" class="btn-ghost" onclick="gdMostrarMais()">Mostrar mais ${gdN(Math.min(restantes, GD_LIMITE_LINHAS))} de ${gdN(restantes)} restantes</button>` : '';
+    document.getElementById('gd-foot').innerHTML = `<span><b>${gdN(list.length)}</b> viagens · <b>${gdN(totPac)}</b> pacotes · <b>${gdN(totTo)}</b> TOs</span>
+      <span>Em vermelho: acima da meta (fila ${gdHM(gd.metaFilaMs)} · doca conforme o volume · AWT ${gdHM(gd.metaAwtMs)})</span>`;
+  }
+
+  function gdCopiarTabela() {
+    if (!gd.view.length) return showToast('Nenhuma viagem para copiar.', 'error');
+    const hm = ms => ms == null ? '' : fmt(ms);
+    const cab = ['Status', 'LT', 'Placa', 'Veículo', 'Origem', 'Transportadora', 'Tipo', 'Transbordo', 'ETA planejado', 'Chegada', 'Pontualidade', 'Docagem', 'Fim descarga', 'Turno', 'Fila', 'Doca', 'Meta doca', 'AWT', 'Pacotes', 'Pacotes saca', 'Pacotes scuttle', 'Pacotes pallet', 'Pacotes outros', 'TOs', 'TOs saca', 'TOs scuttle', 'Justificativa'];
+    const linhas = gd.view.map(r => [
+      r.status, r.lt, r.placa, r.veic, r.orig, r.transp, r.tipo, r.transb ? 'Sim' : 'Não',
+      gdDHtxt(r.etaPlan), gdDHtxt(r.cheg), GD_PONT[r.stEta] ? GD_PONT[r.stEta].txt : '', gdDHtxt(r.dock), gdDHtxt(r.fim), r.turno,
+      hm(r.filaMs), r.status === 'Descarregada' ? hm(r.docaMs) : '', hm(r.metaDocaMs), hm(gdAwt(r)),
+      r.pac, r.pacSaca, r.pacScut, r.pacPallet, r.pacOutros, r.toTot, r.toSaca, r.toScut, gdJustTxt(r)
+    ].map(v => String(v == null ? '' : v).replace(/[\t\n]/g, ' ')).join('\t'));
+    const texto = cab.join('\t') + '\n' + linhas.join('\n');
+    const ok = () => showToast(gd.view.length + ' viagens copiadas!', 'success');
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(texto).then(ok); return; }
+    const t = document.createElement('textarea'); t.value = texto; t.style.position = 'fixed'; document.body.appendChild(t); t.focus(); t.select();
+    try { document.execCommand('copy'); ok(); } catch (err) {} t.remove();
+  }
+
+  // ==========================================
+  // INICIALIZAÇÃO
+  // ==========================================
+  window.onload = () => {
+    const selSem = document.getElementById('dash-semana');
+    if (selSem) { for (let i = 1; i <= 52; i++) selSem.innerHTML += `<option value="${i}">W${i}</option>`; }
+
+    gdAplicarPeriodo('hoje');
+    loadDashboard();
+
+    // Com hoje no período: recarrega a cada minuto para acompanhar a fila (status em fila/doca)
+    setInterval(() => {
+      if (document.getElementById('btn-refresh-dash').disabled) return;
+      if (document.getElementById('dash-data-fim').value >= gdIso(gdHojeOperacional())) loadDashboard(true);
+    }, 60000);
+  };
+</script>
+</body>
+</html>

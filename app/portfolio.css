@@ -696,7 +696,8 @@
   z-index: 15;
   padding: 0 48px 48px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  /* min(280px, 100%): no celular o card ocupa a largura disponível sem estourar a tela. */
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -903,6 +904,11 @@
     display: flex;
   }
 
+  /* Barra do celular em cima do conteúdo: em linha, ela dividia a largura com o main */
+  .portfolio-container {
+    flex-direction: column;
+  }
+
   .portfolio-main {
     margin-left: 0;
     width: 100%;
@@ -934,5 +940,14 @@
 
   .portfolio-capa-launchpad {
     padding: 0 20px 32px;
+  }
+
+  /* Biografia: o padding inline de 48px (seção) e 32-36px (cards) não cabe no celular */
+  .portfolio-bio-section {
+    padding: 0 20px 40px !important;
+  }
+
+  .portfolio-bio-section .card {
+    padding: 20px !important;
   }
 }

@@ -1,0 +1,421 @@
+/// Tabela exclusiva para as medidas do modelo.
+table _Medidas
+	lineageTag: 477641d7-df57-46b9-93be-0bae204f97f9
+
+	/// Pacotes que saíram para entrega (out for delivery).
+	measure 'Pacotes Despachados' = SUM ( fEntregas[Despachados] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: b677a29a-1c4b-4605-916e-e6c2a9375180
+
+	/// Pacotes entregues ao destinatário.
+	measure 'Pacotes Entregues' = SUM ( fEntregas[Entregues] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 0d945748-c529-4691-92f8-b254a4a6178b
+
+	/// Pacotes entregues até a data prometida.
+	measure 'Entregues no Prazo' = SUM ( fEntregas[EntreguesNoPrazo] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 6d9371a4-298d-438f-abff-3950ec3fa3ec
+
+	/// Pacotes despachados e não entregues na tentativa do dia.
+	measure Insucessos = SUM ( fEntregas[Insucessos] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: d75c390d-6281-467a-93ca-538edbb4df15
+
+	/// Pacotes devolvidos ao remetente (return to sender).
+	measure 'Devoluções (RTS)' = SUM ( fEntregas[Devolvidos] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 28657b44-1f2d-440c-bc0c-282bd8d38695
+
+	/// DS (Delivery Success): entregues / despachados.
+	measure 'DS %' = DIVIDE ( [Pacotes Entregues], [Pacotes Despachados] )
+		formatString: 0.0%
+		displayFolder: 2. Qualidade
+		lineageTag: 04c968da-6c66-4171-914a-358611790ebd
+
+	/// On-Time Delivery: entregues no prazo / entregues.
+	measure 'OTD %' = DIVIDE ( [Entregues no Prazo], [Pacotes Entregues] )
+		formatString: 0.0%
+		displayFolder: 2. Qualidade
+		lineageTag: 9ad726ee-e7bd-45ed-b2c0-3437ab71dae0
+
+	/// Insucessos / despachados.
+	measure 'Taxa de Insucesso %' = DIVIDE ( [Insucessos], [Pacotes Despachados] )
+		formatString: 0.0%
+		displayFolder: 2. Qualidade
+		lineageTag: bf9ff36b-5191-4384-be47-affe796893f5
+
+	/// Devoluções / despachados.
+	measure 'Taxa de RTS %' = DIVIDE ( [Devoluções (RTS)], [Pacotes Despachados] )
+		formatString: 0.00%
+		displayFolder: 2. Qualidade
+		lineageTag: 3d2a2176-4878-47a7-8341-3e0b8adbbcaf
+
+	/// Rotas executadas.
+	measure Rotas = SUM ( fEntregas[Rotas] )
+		formatString: #,0
+		displayFolder: 3. Produtividade
+		lineageTag: 24f031ab-048f-4792-bfe3-5f0e9b80b2d9
+
+	/// Despachados / rotas.
+	measure 'Pacotes por Rota' = DIVIDE ( [Pacotes Despachados], [Rotas] )
+		formatString: #,0.0
+		displayFolder: 3. Produtividade
+		lineageTag: 9c3ad54f-ce12-4f12-a102-9617488c713b
+
+	/// Quilômetros percorridos nas rotas.
+	measure 'Km Rodados' = SUM ( fEntregas[KmRodados] )
+		formatString: #,0
+		displayFolder: 3. Produtividade
+		lineageTag: 47817558-1756-43cd-ace2-2d1e8eb09472
+
+	/// Km rodados / rotas.
+	measure 'Km por Rota' = DIVIDE ( [Km Rodados], [Rotas] )
+		formatString: #,0.0
+		displayFolder: 3. Produtividade
+		lineageTag: 0b8f7174-18d5-4160-af4a-61057df8a2eb
+
+	/// Custo variável por km + custo fixo por rota.
+	measure 'Custo Total' = SUM ( fEntregas[CustoTotal] )
+		formatString: \R$ #,0
+		displayFolder: 4. Custo
+		lineageTag: 0cf32a56-8efa-446c-ae84-866267198dd8
+
+	/// CPP: custo total / pacotes entregues.
+	measure 'Custo por Pacote Entregue' = DIVIDE ( [Custo Total], [Pacotes Entregues] )
+		formatString: \R$ #,0.00
+		displayFolder: 4. Custo
+		lineageTag: c97e84a5-7992-482d-83b2-59a53bdf7630
+
+	/// Custo total / km rodados.
+	measure 'Custo por Km' = DIVIDE ( [Custo Total], [Km Rodados] )
+		formatString: \R$ #,0.00
+		displayFolder: 4. Custo
+		lineageTag: 96acc653-3af5-4159-900e-e1d33557b937
+
+	/// Meta de DS ponderada pelo volume despachado de cada hub.
+	measure 'Meta DS %' =
+			DIVIDE (
+			    SUMX ( dHub, [Pacotes Despachados] * dHub[MetaDS] ),
+			    [Pacotes Despachados]
+			)
+		formatString: 0.0%
+		displayFolder: 5. Metas
+		lineageTag: cffe9aed-ebca-4dff-b62e-1c274aae749e
+
+	/// Meta de OTD ponderada pelo volume entregue de cada hub.
+	measure 'Meta OTD %' =
+			DIVIDE (
+			    SUMX ( dHub, [Pacotes Entregues] * dHub[MetaOTD] ),
+			    [Pacotes Entregues]
+			)
+		formatString: 0.0%
+		displayFolder: 5. Metas
+		lineageTag: ff179f02-9428-4f39-901e-0741b89e8944
+
+	/// Diferença entre DS e meta, em pontos percentuais.
+	measure 'Gap DS (p.p.)' = IF ( NOT ISBLANK ( [DS %] ), ( [DS %] - [Meta DS %] ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 5. Metas
+		lineageTag: 06df28aa-ef7e-4d85-9c7d-088fc2f0f4f2
+
+	/// Diferença entre OTD e meta, em pontos percentuais.
+	measure 'Gap OTD (p.p.)' = IF ( NOT ISBLANK ( [OTD %] ), ( [OTD %] - [Meta OTD %] ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 5. Metas
+		lineageTag: b7dc23da-a9d3-4d43-9cf4-ff886f16ffb1
+
+	/// Texto de status: não depende só de cor.
+	measure 'Status DS' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [DS %] ), BLANK (),
+			    [DS %] >= [Meta DS %], "Dentro da meta",
+			    [DS %] >= [Meta DS %] - 0.01, "Atenção (até 1 p.p. abaixo)",
+			    "Fora da meta"
+			)
+		displayFolder: 5. Metas
+		lineageTag: 7dada501-3e0c-46b5-a9b6-6a045e7f72a8
+
+	/// Texto de status: não depende só de cor.
+	measure 'Status OTD' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [OTD %] ), BLANK (),
+			    [OTD %] >= [Meta OTD %], "Dentro da meta",
+			    [OTD %] >= [Meta OTD %] - 0.01, "Atenção (até 1 p.p. abaixo)",
+			    "Fora da meta"
+			)
+		displayFolder: 5. Metas
+		lineageTag: 76fc30d1-08b9-4204-b532-69eb01aa726a
+
+	/// Cor hexadecimal para formatação condicional; usar junto com [Status DS].
+	measure 'Cor Status DS' = SWITCH ( [Status DS], "Dentro da meta", "#4ADE80", "Atenção (até 1 p.p. abaixo)", "#FBBF24", "Fora da meta", "#F87171" )
+		displayFolder: 5. Metas
+		lineageTag: 26e9d185-f421-4de0-b4d6-e80d7d5b9853
+
+	/// DS do mesmo período deslocado 7 dias.
+	measure 'DS % Semana Anterior' = CALCULATE ( [DS %], DATEADD ( dCalendario[Data], -7, DAY ) )
+		formatString: 0.0%
+		displayFolder: 6. Tempo
+		lineageTag: ba995232-951f-417e-acdf-29856425e09a
+
+	/// DS atual menos DS da semana anterior, em pontos percentuais.
+	measure 'Variação DS WoW (p.p.)' =
+			VAR Atual = [DS %]
+			VAR Anterior = [DS % Semana Anterior]
+			RETURN IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), ( Atual - Anterior ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 6. Tempo
+		lineageTag: 1dce417e-4fcd-42e9-ba86-81d134e4427a
+
+	/// Entregues acumulados no mês.
+	measure 'Entregues MTD' = TOTALMTD ( [Pacotes Entregues], dCalendario[Data] )
+		formatString: #,0
+		displayFolder: 6. Tempo
+		lineageTag: 1170b43f-fb52-4595-90f8-5538d5f28907
+
+	/// Entregues no mesmo intervalo de dias do mês anterior (ex.: 01-20/12 compara com 01-20/11). Evita distorção com mês em andamento.
+	measure 'Entregues Mês Anterior' =
+			VAR Primeira = MIN ( dCalendario[Data] )
+			VAR Ultima = MAX ( dCalendario[Data] )
+			VAR InicioAnt = EDATE ( Primeira, -1 )
+			VAR FimAnt = IF ( Ultima = EOMONTH ( Ultima, 0 ), EOMONTH ( Ultima, -1 ), EDATE ( Ultima, -1 ) )
+			RETURN
+			    CALCULATE ( [Pacotes Entregues], DATESBETWEEN ( dCalendario[Data], InicioAnt, FimAnt ) )
+		formatString: #,0
+		displayFolder: 6. Tempo
+		lineageTag: 7fe5aa8b-09e1-45f2-b0bd-2677bebf0ecf
+
+	/// Variação de entregues contra o mesmo intervalo de dias do mês anterior.
+	measure 'Variação Entregues MoM %' = DIVIDE ( [Pacotes Entregues] - [Entregues Mês Anterior], [Entregues Mês Anterior] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6. Tempo
+		lineageTag: 5c545a8c-ad5c-4a8a-834d-2cebabefb498
+
+	/// Posição do hub por DS entre os hubs visíveis (1 = melhor).
+	measure 'Ranking Hub DS' =
+			IF (
+			    ISINSCOPE ( dHub[Hub] ),
+			    RANKX ( ALLSELECTED ( dHub[Hub] ), [DS %], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 7. Ranking
+		lineageTag: f6c794e5-15dd-43bf-8d6c-662ddf78b24b
+
+	/// Quantidade de insucessos por motivo (fInsucessos).
+	measure 'Insucessos por Motivo' = SUM ( fInsucessos[Quantidade] )
+		formatString: #,0
+		displayFolder: 8. Insucessos
+		lineageTag: 7f288546-e908-4d30-8d9f-97333233276b
+
+	/// Participação do motivo no total de insucessos do contexto.
+	measure '% do Insucesso' = DIVIDE ( [Insucessos por Motivo], CALCULATE ( [Insucessos por Motivo], REMOVEFILTERS ( dMotivo ) ) )
+		formatString: 0.0%
+		displayFolder: 8. Insucessos
+		lineageTag: b9dba0a1-d451-4fb2-8376-45b3f3a8bc03
+
+	/// Pacotes entregues com todos os volumes e sem avaria (In Full).
+	measure 'Entregues Completos' = SUM ( fEntregas[EntreguesCompletos] )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: 1dc26cb6-bd40-48e8-b56b-524da057df9c
+
+	/// Pacotes entregues no prazo e completos.
+	measure 'Entregues OTIF' = SUM ( fEntregas[EntreguesOTIF] )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: fd00a6ce-ce14-45d5-b0f7-c5d86452d1e3
+
+	/// In Full: entregues completos / entregues. O OT é a medida [OTD %].
+	measure 'IF %' = DIVIDE ( [Entregues Completos], [Pacotes Entregues] )
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 0820bc08-e20d-45f3-a8ce-4e4bafa551bd
+
+	/// On Time In Full: entregues no prazo e completos / entregues.
+	measure 'OTIF %' = DIVIDE ( [Entregues OTIF], [Pacotes Entregues] )
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 04c5eeb8-58a5-4cb9-b942-8c6bd1e28bc1
+
+	/// Meta de IF ponderada pelo volume entregue de cada hub.
+	measure 'Meta IF %' =
+			DIVIDE (
+			    SUMX ( dHub, [Pacotes Entregues] * dHub[MetaIF] ),
+			    [Pacotes Entregues]
+			)
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 69e5bb01-eb1b-42ec-af08-ffa150b228cd
+
+	/// Meta de OTIF ponderada pelo volume entregue de cada hub.
+	measure 'Meta OTIF %' =
+			DIVIDE (
+			    SUMX ( dHub, [Pacotes Entregues] * dHub[MetaOTIF] ),
+			    [Pacotes Entregues]
+			)
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 47be3151-3144-42e6-8c49-23647ba6a673
+
+	/// Diferença entre IF e meta, em pontos percentuais.
+	measure 'Gap IF (p.p.)' = IF ( NOT ISBLANK ( [IF %] ), ( [IF %] - [Meta IF %] ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 9. OTIF
+		lineageTag: c78e37ae-2ba4-4353-867f-e6580a9dbc07
+
+	/// Diferença entre OTIF e meta, em pontos percentuais.
+	measure 'Gap OTIF (p.p.)' = IF ( NOT ISBLANK ( [OTIF %] ), ( [OTIF %] - [Meta OTIF %] ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 9. OTIF
+		lineageTag: 6532318d-b974-4503-bdde-8d21ac604cc3
+
+	/// Texto de status: não depende só de cor.
+	measure 'Status IF' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [IF %] ), BLANK (),
+			    [IF %] >= [Meta IF %], "Dentro da meta",
+			    [IF %] >= [Meta IF %] - 0.01, "Atenção (até 1 p.p. abaixo)",
+			    "Fora da meta"
+			)
+		displayFolder: 9. OTIF
+		lineageTag: af103d16-e32c-48f0-9679-e40a4fff9496
+
+	/// Texto de status: não depende só de cor.
+	measure 'Status OTIF' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [OTIF %] ), BLANK (),
+			    [OTIF %] >= [Meta OTIF %], "Dentro da meta",
+			    [OTIF %] >= [Meta OTIF %] - 0.01, "Atenção (até 1 p.p. abaixo)",
+			    "Fora da meta"
+			)
+		displayFolder: 9. OTIF
+		lineageTag: d7231a8b-e468-43d2-b1f8-ba65f56651be
+
+	/// Cor hexadecimal para fundo escuro (página OTIF); usar junto com [Status OTIF].
+	measure 'Cor Status OTIF' = SWITCH ( [Status OTIF], "Dentro da meta", "#4ADE80", "Atenção (até 1 p.p. abaixo)", "#FBBF24", "Fora da meta", "#F87171" )
+		displayFolder: 9. OTIF
+		lineageTag: 9fa4acaf-0519-4037-8e8b-303f2dbc994d
+
+	measure 'Ranking Hub OTIF' =
+			IF (
+			    ISINSCOPE ( dHub[Hub] ),
+			    RANKX ( ALLSELECTED ( dHub[Hub] ), [OTIF %], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 9. OTIF
+		lineageTag: a9e4be9b-f76f-4215-ac1c-b3aa7c19efbb
+
+	/// Pacotes entregues fora do prazo e incompletos ao mesmo tempo.
+	measure 'Falhas OT e IF' = [Pacotes Entregues] - [Entregues no Prazo] - [Entregues Completos] + [Entregues OTIF]
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: e266dfd0-c5cc-4a98-8c9d-7efc7c74deab
+
+	/// Pacotes entregues por situação OTIF; usar com dComposicaoOTIF[Composicao].
+	measure 'Composição OTIF' =
+			VAR Ambos = [Falhas OT e IF]
+			RETURN
+			    SWITCH (
+			        SELECTEDVALUE ( dComposicaoOTIF[Ordem] ),
+			        1, [Entregues OTIF],
+			        2, [Pacotes Entregues] - [Entregues no Prazo] - Ambos,
+			        3, [Pacotes Entregues] - [Entregues Completos] - Ambos,
+			        4, Ambos
+			    )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: 4b577493-1ebe-40b4-b2e4-4b26618a63b4
+
+	/// Ocorrências de desvio de OT e IF (pacote com as duas falhas conta nas duas).
+	measure Desvios = SUM ( fDesvios[Quantidade] )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: 60c92902-ab96-423b-9085-b7abd5541ac7
+
+	measure 'Desvios OT' = CALCULATE ( [Desvios], KEEPFILTERS ( dDesvio[Tipo] = "OT" ) )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: 673d4b7f-714b-4165-8f48-532ccf77812c
+
+	measure 'Desvios IF' = CALCULATE ( [Desvios], KEEPFILTERS ( dDesvio[Tipo] = "IF" ) )
+		formatString: #,0
+		displayFolder: 9. OTIF
+		lineageTag: 7c0d619e-3b7a-462c-9d6d-eaf8da000b40
+
+	/// Participação no total de desvios do recorte.
+	measure '% do Desvio' = DIVIDE ( [Desvios], CALCULATE ( [Desvios], REMOVEFILTERS ( dDesvio ) ) )
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 2ddbe5a6-c67a-4b6b-b8ff-24c1c99d58bc
+
+	/// Participação no total de desvios de OT.
+	measure '% do Desvio OT' = DIVIDE ( [Desvios OT], CALCULATE ( [Desvios OT], REMOVEFILTERS ( dDesvio ) ) )
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 5f638390-8362-46a7-8d15-97384dc58285
+
+	/// Participação no total de desvios de IF.
+	measure '% do Desvio IF' = DIVIDE ( [Desvios IF], CALCULATE ( [Desvios IF], REMOVEFILTERS ( dDesvio ) ) )
+		formatString: 0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 3102eb4b-2a46-4950-8e99-1c643f09fb7c
+
+	/// OT dos últimos 7 dias do recorte menos os 7 dias anteriores, em p.p.
+	measure 'Variação OTD 7d (p.p.)' =
+			VAR Ult = CALCULATE ( MAX ( fEntregas[Data] ) )
+			VAR Atual = CALCULATE ( [OTD %], DATESBETWEEN ( dCalendario[Data], Ult - 6, Ult ) )
+			VAR Anterior = CALCULATE ( [OTD %], DATESBETWEEN ( dCalendario[Data], Ult - 13, Ult - 7 ) )
+			RETURN IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), ( Atual - Anterior ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 9. OTIF
+		lineageTag: fe97bf8f-4445-41f0-8e0c-44351a3a3f72
+
+	/// IF dos últimos 7 dias do recorte menos os 7 dias anteriores, em p.p.
+	measure 'Variação IF 7d (p.p.)' =
+			VAR Ult = CALCULATE ( MAX ( fEntregas[Data] ) )
+			VAR Atual = CALCULATE ( [IF %], DATESBETWEEN ( dCalendario[Data], Ult - 6, Ult ) )
+			VAR Anterior = CALCULATE ( [IF %], DATESBETWEEN ( dCalendario[Data], Ult - 13, Ult - 7 ) )
+			RETURN IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), ( Atual - Anterior ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 9. OTIF
+		lineageTag: b53db7be-dc34-4eaa-b781-f08e80574a9a
+
+	/// OTIF dos últimos 7 dias do recorte menos os 7 dias anteriores, em p.p.
+	measure 'Variação OTIF 7d (p.p.)' =
+			VAR Ult = CALCULATE ( MAX ( fEntregas[Data] ) )
+			VAR Atual = CALCULATE ( [OTIF %], DATESBETWEEN ( dCalendario[Data], Ult - 6, Ult ) )
+			VAR Anterior = CALCULATE ( [OTIF %], DATESBETWEEN ( dCalendario[Data], Ult - 13, Ult - 7 ) )
+			RETURN IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), ( Atual - Anterior ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 9. OTIF
+		lineageTag: d4fbd5fb-1556-4529-9022-54d951740e7d
+
+	/// Desvios dos últimos 7 dias do recorte contra os 7 dias anteriores.
+	measure 'Variação Desvios 7d %' =
+			VAR Ult = CALCULATE ( MAX ( fEntregas[Data] ) )
+			VAR Atual = CALCULATE ( [Desvios], DATESBETWEEN ( dCalendario[Data], Ult - 6, Ult ) )
+			VAR Anterior = CALCULATE ( [Desvios], DATESBETWEEN ( dCalendario[Data], Ult - 13, Ult - 7 ) )
+			RETURN IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), DIVIDE ( Atual - Anterior, Anterior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 9. OTIF
+		lineageTag: 9c4c3d7f-159c-4bfe-8a11-7b888a3e0776
+
+	column x
+		isHidden
+		lineageTag: 4b1df167-ec8f-428a-aa2e-403c40ce17aa
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "x", BLANK () )
+

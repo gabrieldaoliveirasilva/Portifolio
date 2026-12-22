@@ -1,6 +1,5 @@
 // AI maintenance map: this is the server-side dispatcher for Gerencial routes.
 // Add UI in dashboard-shell; add calculations in the matching lib module.
-// See AI_EDITING_GUIDE.md before changing a tab/data-loading branch.
 import DashboardShell from "@/components/dashboard-shell";
 import type { DashboardTab } from "@/components/dashboard-shell";
 import {
@@ -9,7 +8,6 @@ import {
   getDocas,
   getDocasReal,
   getInbound,
-  getInboundReal,
   getStageInReal,
   getInteligencia,
   getInteligenciaReal,
@@ -24,8 +22,6 @@ import { emptyHistoricoOutboundData, getHistoricoOutboundData } from "@/lib/hist
 import { emptyHistoricoInboundData, getHistoricoInboundData } from "@/lib/historico-inbound";
 import { emptyHistoricoPackingData, getHistoricoPackingData } from "@/lib/historico-packing";
 import { getProductivityReal } from "@/lib/productivity";
-import { getTesteData } from "@/lib/teste";
-import type { TesteData } from "@/lib/teste";
 import { clearSheetCacheWarnings, getSheetCacheWarnings } from "@/lib/data-source";
 import type { ProductivityDashboard } from "@/lib/types";
 
@@ -57,24 +53,6 @@ function emptyProductivity(): ProductivityDashboard {
   };
 }
 
-function emptyTeste(): TesteData {
-  return {
-    titulo: "Teste",
-    descricao: "Acompanhamento GEROT - MG4",
-    atualizadoEm: "",
-    periodos: [],
-    filtros: {
-      clusters: [],
-      frentes: [],
-      pilares: [],
-      kpis: [],
-      aberturas: [],
-      periodos: []
-    },
-    linhas: []
-  };
-}
-
 export type DashboardSearchParams = Record<string, string | string[] | undefined>;
 
 export function isForceRefresh(searchParams?: DashboardSearchParams) {
@@ -94,15 +72,10 @@ export async function DashboardRoute({ tab, forceRefresh = false }: { tab: Dashb
   let historicoOutbound = emptyHistoricoOutboundData();
   let historicoInbound = emptyHistoricoInboundData();
   let historicoPacking = emptyHistoricoPackingData();
-  let teste = emptyTeste();
   const readOptions = { forceRefresh };
 
   if (tab === "stageIn") {
     inbound = await getStageInReal(readOptions);
-  }
-
-  if (tab === "inbound") {
-    inbound = await getInboundReal(readOptions);
   }
 
   if (tab === "nova" || tab === "produtividade") {
@@ -145,10 +118,6 @@ export async function DashboardRoute({ tab, forceRefresh = false }: { tab: Dashb
     historicoPacking = await getHistoricoPackingData({}, readOptions);
   }
 
-  if (tab === "teste") {
-    teste = await getTesteData(readOptions);
-  }
-
   return (
     <DashboardShell
       contagem={contagem}
@@ -162,7 +131,6 @@ export async function DashboardRoute({ tab, forceRefresh = false }: { tab: Dashb
       productivity={productivity}
       programacao={programacao}
       stage={stage}
-      teste={teste}
       initialTab={tab}
       cacheWarnings={getSheetCacheWarnings()}
     />
