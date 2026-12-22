@@ -1,0 +1,102 @@
+/// Calendário contínuo de 01/07/2026 a 20/12/2026, marcado como tabela de datas.
+table dCalendario
+	lineageTag: 24c8580c-1df4-427d-9509-09c6c9ca38d7
+	dataCategory: Time
+
+	column Data
+		isUnique
+		formatString: dd/MM/yyyy
+		lineageTag: 72363657-8ef1-4c73-848b-303448a2d49c
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Ano
+		formatString: 0
+		lineageTag: 9557fffc-6c9c-416e-b72d-e6c3ea638771
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column MesNum
+		isHidden
+		lineageTag: bab88c84-6218-475e-a859-ee2d53512e3f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+	column Mes
+		lineageTag: 8f425456-eb46-4884-b9ce-22952e5f6a34
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: AnoMes
+
+	column AnoMes
+		isHidden
+		lineageTag: 4f2275bd-fc58-4e73-8292-ee050b46f8aa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnoMes]
+
+	column SemanaNum
+		isHidden
+		lineageTag: 64b57d6d-81b5-4498-9f21-ae992ce79e4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [SemanaNum]
+
+	column Semana
+		lineageTag: b7996b80-da9d-4c70-becc-4b5af7379d2c
+		isNameInferred
+		sourceColumn: [Semana]
+		sortByColumn: SemanaNum
+
+	column InicioSemana
+		formatString: dd/MM/yyyy
+		lineageTag: 4a91a6ea-c0e8-4123-9ab9-a484bb812f3d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [InicioSemana]
+
+	column DiaSemanaNum
+		isHidden
+		lineageTag: 51b99201-ea20-46b6-b4a6-41d861fe8951
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DiaSemanaNum]
+
+	column DiaSemana
+		lineageTag: b08fc9ec-7069-482f-af64-f314a28f0e22
+		isNameInferred
+		sourceColumn: [DiaSemana]
+		sortByColumn: DiaSemanaNum
+
+	column TipoDia
+		lineageTag: 44eda2ad-243a-4f56-882a-ff5ec237a20b
+		isNameInferred
+		sourceColumn: [TipoDia]
+
+	column Periodo
+		lineageTag: 643a7d07-5c93-47e8-8fd8-87700f104a9f
+		isNameInferred
+		sourceColumn: [Periodo]
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				VAR Base = CALENDAR ( DATE ( 2026, 7, 1 ), DATE ( 2026, 12, 20 ) )
+				RETURN
+				    ADDCOLUMNS (
+				        Base,
+				        "Ano", YEAR ( [Date] ),
+				        "MesNum", MONTH ( [Date] ),
+				        "Mes", SWITCH ( MONTH ( [Date] ), 1, "Jan", 2, "Fev", 3, "Mar", 4, "Abr", 5, "Mai", 6, "Jun", 7, "Jul", 8, "Ago", 9, "Set", 10, "Out", 11, "Nov", 12, "Dez" ) & "/" & RIGHT ( YEAR ( [Date] ), 2 ),
+				        "AnoMes", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				        "SemanaNum", WEEKNUM ( [Date], 21 ),
+				        "Semana", "W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" ),
+				        "InicioSemana", [Date] - WEEKDAY ( [Date], 2 ) + 1,
+				        "DiaSemanaNum", WEEKDAY ( [Date], 2 ),
+				        "DiaSemana", SWITCH ( WEEKDAY ( [Date], 2 ), 1, "Seg", 2, "Ter", 3, "Qua", 4, "Qui", 5, "Sex", 6, "Sáb", 7, "Dom" ),
+				        "TipoDia", IF ( WEEKDAY ( [Date], 2 ) >= 6, "Fim de semana", "Dia útil" ),
+				        "Periodo", IF ( [Date] >= DATE ( 2026, 11, 20 ), "Pico (Black Friday e Natal)", "Operação regular" )
+				    )
+

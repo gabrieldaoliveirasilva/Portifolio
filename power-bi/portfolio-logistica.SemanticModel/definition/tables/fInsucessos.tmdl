@@ -1,0 +1,67 @@
+/// Insucessos de entrega por motivo, no grão Data x Hub x Motivo. Derivada de fEntregas: o total de insucessos do dia e do hub é distribuído entre os motivos por peso base com ruído determinístico. No período de pico, 'Rota não concluída no dia' pesa 1,8x. A soma por motivo pode diferir do total de fEntregas em poucas unidades por arredondamento.
+table fInsucessos
+	lineageTag: 431a85d9-ca2e-40af-a446-8ca83577587d
+
+	column Data
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 54caedec-d558-45e1-a412-4e377bfc4763
+		isNameInferred
+		sourceColumn: [Data]
+
+	column HubID
+		isHidden
+		lineageTag: fa96a145-2cb5-4652-8691-725f7eac4feb
+		isNameInferred
+		sourceColumn: [HubID]
+
+	column MotivoID
+		isHidden
+		lineageTag: afb2f16c-8824-4f76-b597-f4956d3ebb4b
+		isNameInferred
+		sourceColumn: [MotivoID]
+
+	column Quantidade
+		isHidden
+		formatString: #,0
+		lineageTag: 33c1c7c5-20cf-4f6c-82a3-4f38b60a216d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quantidade]
+
+	partition fInsucessos = calculated
+		mode: import
+		source =
+				VAR Base =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fEntregas, fEntregas[Data], fEntregas[HubID] ),
+				        "@Total", CALCULATE ( SUM ( fEntregas[Insucessos] ) ),
+				        "@Den",
+				            VAR d = fEntregas[Data]
+				            VAR h = VALUE ( RIGHT ( fEntregas[HubID], 2 ) )
+				            RETURN
+				                SUMX (
+				                    dMotivo,
+				                    VAR x = ABS ( SIN ( INT ( d ) * 1.7 + h * 3.3 + dMotivo[Ordem] * 5.1 ) * 43758.5453 )
+				                    RETURN dMotivo[PesoBase] * ( 0.75 + 0.5 * ( x - INT ( x ) ) )
+				                        * IF ( dMotivo[Ordem] = 4 && d >= DATE ( 2026, 11, 20 ), 1.8, 1 )
+				                )
+				    )
+				VAR Combo =
+				    GENERATE (
+				        Base,
+				        SELECTCOLUMNS ( dMotivo, "MotivoID", dMotivo[MotivoID], "@Ordem", dMotivo[Ordem], "@Peso", dMotivo[PesoBase] )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        Combo,
+				        "Data", fEntregas[Data],
+				        "HubID", fEntregas[HubID],
+				        "MotivoID", [MotivoID],
+				        "Quantidade",
+				            VAR x = ABS ( SIN ( INT ( fEntregas[Data] ) * 1.7 + VALUE ( RIGHT ( fEntregas[HubID], 2 ) ) * 3.3 + [@Ordem] * 5.1 ) * 43758.5453 )
+				            VAR w = [@Peso] * ( 0.75 + 0.5 * ( x - INT ( x ) ) )
+				                * IF ( [@Ordem] = 4 && fEntregas[Data] >= DATE ( 2026, 11, 20 ), 1.8, 1 )
+				            RETURN ROUND ( DIVIDE ( [@Total] * w, [@Den] ), 0 )
+				    )
+

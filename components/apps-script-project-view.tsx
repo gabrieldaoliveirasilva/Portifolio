@@ -3,11 +3,11 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PerformanceMonitorView from "./performance-monitor-view";
+import { ExecutiveSummary, PitchBox, StepList } from "@/components/case-presentation";
+import type { CaseStep } from "@/components/case-presentation";
 
 interface AppsScriptProjectViewProps {
   onBackToCapa?: () => void;
-  initialSubProject?: "leftover" | "performance-monitor";
 }
 
 // ======================================================================================
@@ -208,29 +208,59 @@ const INITIAL_DESTINATIONS: DestinationMonitor[] = [
   }
 ];
 
-export default function AppsScriptProjectView({ onBackToCapa, initialSubProject }: AppsScriptProjectViewProps = {}) {
+// Resumo executivo e passo a passo (formato de apresentação gerencial).
+// Números vêm da própria página (LEFTOVER_CONFIG e textos de arquitetura), sem métricas novas.
+const resumoExecutivo = [
+  {
+    label: "Problema",
+    text: "Sem visão consolidada, a sobra por falta de capacidade do veículo só aparecia perto do corte de CPT, quando já era tarde para reforçar a frota."
+  },
+  {
+    label: "Solução",
+    text: "Web App que cruza TOs embaladas com viagens programadas, projeta a sobra por destino e sugere ação antes do corte."
+  },
+  {
+    label: "Resultado",
+    text: "Horizonte de 12 h com 2 h de antecedência, para mais de 50 usuários simultâneos, com resposta de 4 s para 180 ms via cache."
+  },
+  { label: "Ferramentas", text: "Google Apps Script (V8), HtmlService, CacheService, LockService e Google Sheets." }
+];
+
+const etapasWebApp: CaseStep[] = [
+  {
+    title: "Abrir o Web App",
+    detail: "doGet monta a página com HtmlService. O navegador chama o servidor com google.script.run, tratando sucesso e falha, sem recarregar a tela.",
+    tools: ["HtmlService", "google.script.run"]
+  },
+  {
+    title: "Responder do cache",
+    detail: "Se há dados dos últimos 10 minutos, a resposta sai do CacheService, remontada a partir de blocos de 70 KB.",
+    tools: ["CacheService", "Particionamento em blocos"]
+  },
+  {
+    title: "Evitar recálculo duplicado",
+    detail: "Sem cache, só uma execução recalcula por vez. As outras esperam até 8 s e reaproveitam o resultado.",
+    tools: ["LockService"]
+  },
+  {
+    title: "Ler as planilhas em bloco",
+    detail: "Viagens (db_all) e TOs embaladas (tos_packed) são lidas numa única chamada cada e cruzadas em memória.",
+    tools: ["getValues", "Runtime V8"]
+  },
+  {
+    title: "Projetar a sobra",
+    detail: "Compara as TOs embaladas de cada destino com a capacidade do veículo programado (de HR a Carreta) no horizonte de 12 h.",
+    tools: ["Regras de capacidade", "America/Sao_Paulo"]
+  },
+  {
+    title: "Alertar e registrar",
+    detail: "O painel destaca destinos em risco com a ação sugerida, e a justificativa de cada sobra fica registrada para o histórico.",
+    tools: ["Alertas", "Histórico de justificativas"]
+  }
+];
+
+export default function AppsScriptProjectView({ onBackToCapa }: AppsScriptProjectViewProps = {}) {
   const router = useRouter();
-
-  // Ramificação entre Casos Apps Script (Leftover Control vs Performance Monitor)
-  const [activeSubProject, setActiveSubProject] = useState<"leftover" | "performance-monitor">(
-    initialSubProject || "leftover"
-  );
-
-  useEffect(() => {
-    if (initialSubProject) {
-      setActiveSubProject(initialSubProject);
-    }
-  }, [initialSubProject]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const proj = params.get("case") || params.get("project") || params.get("ramificacao");
-      if (proj === "performance-monitor" || proj === "perf" || proj === "monitor") {
-        setActiveSubProject("performance-monitor");
-      }
-    }
-  }, []);
 
   // Navigation Tabs
   const [activeMainTab, setActiveMainTab] = useState<"demo" | "architecture" | "code">("demo");
@@ -553,80 +583,6 @@ function writeDashboardCache_(baseKey, payload) {
         </Link>
       </div>
 
-      {/* SELETOR DE RAMIFICAÇÃO DE PROJETOS APPS SCRIPT */}
-      <div
-        style={{
-          background: "#0f172a",
-          borderRadius: "12px",
-          padding: "10px 16px",
-          marginBottom: "24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px",
-          boxShadow: "0 4px 14px rgba(0,0,0,0.12)"
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <span style={{ fontSize: "16px" }}>📂</span>
-          <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-            Ramificação de Casos Apps Script:
-          </span>
-        </div>
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          <button
-            type="button"
-            onClick={() => setActiveSubProject("leftover")}
-            style={{
-              padding: "8px 18px",
-              borderRadius: "8px",
-              border: "none",
-              fontSize: "13px",
-              fontWeight: 700,
-              cursor: "pointer",
-              background: activeSubProject === "leftover" ? "#0284c7" : "#1e293b",
-              color: activeSubProject === "leftover" ? "#ffffff" : "#94a3b8",
-              boxShadow: activeSubProject === "leftover" ? "0 2px 8px rgba(2, 132, 199, 0.4)" : "none",
-              transition: "all 0.2s",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px"
-            }}
-          >
-            <span>🚚</span>
-            <span>Caso 1: Leftover Control &amp; Pátio</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubProject("performance-monitor")}
-            style={{
-              padding: "8px 18px",
-              borderRadius: "8px",
-              border: "none",
-              fontSize: "13px",
-              fontWeight: 700,
-              cursor: "pointer",
-              background: activeSubProject === "performance-monitor" ? "#0284c7" : "#1e293b",
-              color: activeSubProject === "performance-monitor" ? "#ffffff" : "#94a3b8",
-              boxShadow: activeSubProject === "performance-monitor" ? "0 2px 8px rgba(2, 132, 199, 0.4)" : "none",
-              transition: "all 0.2s",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px"
-            }}
-          >
-            <span>⚡</span>
-            <span>Caso 2: Performance Monitor (Telemetria)</span>
-            <span style={{ fontSize: "10px", background: "#f59e0b", color: "#000000", fontWeight: 800, padding: "1px 6px", borderRadius: "4px" }}>NOVO</span>
-          </button>
-        </div>
-      </div>
-
-      {activeSubProject === "performance-monitor" ? (
-        <PerformanceMonitorView onBackToLeftover={() => setActiveSubProject("leftover")} />
-      ) : (
-        <>
           {/* Hero Header do Projeto Apps Script */}
       <div
         className="card"
@@ -650,7 +606,7 @@ function writeDashboardCache_(baseKey, payload) {
               borderRadius: "999px"
             }}
           >
-            GOOGLE APPS SCRIPT &amp; HTMLSERVICE
+            Google Apps Script · Web App
           </span>
           <span
             style={{
@@ -662,7 +618,7 @@ function writeDashboardCache_(baseKey, payload) {
               borderRadius: "999px"
             }}
           >
-            ✓ 100% Mock Data &amp; Paleta Fria Pastel
+            ✓ Demonstração com dados sintéticos
           </span>
           <span
             style={{
@@ -688,14 +644,13 @@ function writeDashboardCache_(baseKey, payload) {
             lineHeight: 1.2
           }}
         >
-          Leftover Control: Gestão de Sobras Operacionais &amp; Pátio em Tempo Real
+          Leftover Control: sobras e pátio sob controle antes do corte de CPT
         </h1>
 
         <p style={{ fontSize: "15px", color: "#475569", lineHeight: 1.65, margin: "0 0 24px", maxWidth: "1000px" }}>
-          Aplicação Web App corporativa de missão crítica construída sobre Google Apps Script e HtmlService.
-          Conecta o estoque em tempo real de Ordens de Transporte embaladas (<code>tos_packed</code>) com a programação de viagens
-          de carretas (<code>db_all</code>), calculando sobras projetadas (*Leftovers*), alertando estouros de capacidade física do veículo
-          e sugerindo reforços de frota antes do corte de <strong>CPT (Critical Pull Time)</strong>.
+          Web App em Google Apps Script que cruza as Ordens de Transporte embaladas com as viagens programadas, projeta sobras
+          (<em>leftovers</em>) por destino e alerta quando a carga passa da capacidade do veículo, a tempo de pedir reforço de frota antes do
+          corte de <strong>CPT</strong> (horário-limite de saída).
         </p>
 
         {/* Live Web App & Editor Action Banner */}
@@ -714,21 +669,20 @@ function writeDashboardCache_(baseKey, payload) {
           }}
         >
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span style={{ fontSize: "16px" }}>⚡</span>
-              <strong style={{ fontSize: "14px", color: "#0f172a" }}>Projeto Publicado no Google Apps Script</strong>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px", flexWrap: "wrap" }}>
+              <strong style={{ fontSize: "14px", color: "#0f172a" }}>Publicado no Google Apps Script</strong>
               <span style={{ fontSize: "11px", background: "#dcfce7", color: "#166534", fontWeight: 700, padding: "2px 8px", borderRadius: "999px" }}>
                 Versão 2 Ativa
               </span>
             </div>
             <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
-              Script ID: <code>133S8BWJlEwSanyC4WAvxXpkuxt05PLsWWC7dZBkjPEOdpzrjg8MVX82P</code> • Runtime V8
+              Script ID: <code style={{ wordBreak: "break-all" }}>1GKxq-QjHHibSR5LNTy7mNXOai8e5OtUTGzR3rq_XrCB5oH3ukcuXMrYN</code> • Runtime V8
             </p>
           </div>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             <a
-              href="https://script.google.com/macros/s/AKfycbzUoFyU1UaATi1BCclPUinVSBSNsyj07oSYQ2yFXnzKiVosRR8snRTyKanmFN3c5mosUg/exec"
+              href="https://script.google.com/macros/s/AKfycbyrcswEphxWkkH3qaoh5BD6pWqUZz26RqMbSLWaOQTgiLNAyHnBu8vTNjB_C-51-FMiWA/exec"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -745,10 +699,10 @@ function writeDashboardCache_(baseKey, payload) {
                 boxShadow: "0 2px 6px rgba(2, 132, 199, 0.25)"
               }}
             >
-              🚀 Abrir Web App (Execução) ↗
+              Abrir Web App ↗
             </a>
             <a
-              href="https://script.google.com/d/133S8BWJlEwSanyC4WAvxXpkuxt05PLsWWC7dZBkjPEOdpzrjg8MVX82P/edit"
+              href="https://script.google.com/d/1GKxq-QjHHibSR5LNTy7mNXOai8e5OtUTGzR3rq_XrCB5oH3ukcuXMrYN/edit"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -765,7 +719,7 @@ function writeDashboardCache_(baseKey, payload) {
                 textDecoration: "none"
               }}
             >
-              🛠️ Editor Apps Script ↗
+              Ver no editor do Apps Script ↗
             </a>
           </div>
         </div>
@@ -820,10 +774,36 @@ function writeDashboardCache_(baseKey, payload) {
         </div>
       </div>
 
+      {/* 1. Resumo executivo */}
+      <section className="card" style={{ padding: "32px", marginBottom: "28px" }} aria-labelledby="gas-resumo">
+        <h2 id="gas-resumo" style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 16px", fontWeight: 800 }}>
+          1. Resumo executivo
+        </h2>
+        <ExecutiveSummary accent="#0284c7" items={resumoExecutivo} />
+      </section>
+
+      {/* 2. Passo a passo de uma consulta ao Web App */}
+      <section className="card" style={{ padding: "32px", marginBottom: "28px" }} aria-labelledby="gas-passos">
+        <h2 id="gas-passos" style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 6px", fontWeight: 800 }}>
+          2. Passo a passo: do clique ao alerta de sobra
+        </h2>
+        <p style={{ fontSize: "13px", color: "#64748b", margin: "0 0 18px", lineHeight: 1.6 }}>
+          O que acontece quando um supervisor abre ou atualiza o painel.
+        </p>
+        <StepList accent="#0284c7" steps={etapasWebApp} />
+        <PitchBox>
+          &quot;Criei um Web App em Apps Script que antecipa sobras por destino antes do corte de CPT. Para aguentar dezenas de usuários ao
+          mesmo tempo, usei cache particionado e LockService, e a leitura das planilhas é feita em bloco.&quot;
+        </PitchBox>
+      </section>
+
+      <h2 style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 12px", fontWeight: 800 }}>3. Explore o projeto</h2>
+
       {/* Main Mode Navigation Tabs (Demonstração vs Arquitetura vs Código) */}
       <div
         style={{
           display: "flex",
+          flexWrap: "wrap",
           gap: "10px",
           marginBottom: "24px",
           background: "#f1f5f9",
@@ -852,8 +832,7 @@ function writeDashboardCache_(baseKey, payload) {
           }}
           type="button"
         >
-          <span>🖥️</span>
-          <span>Demonstração Interativa (Web App Leftover)</span>
+          <span>Demonstração interativa</span>
         </button>
 
         <button
@@ -876,8 +855,7 @@ function writeDashboardCache_(baseKey, payload) {
           }}
           type="button"
         >
-          <span>⚙️</span>
-          <span>Arquitetura Google Apps Script &amp; Funções</span>
+          <span>Arquitetura técnica</span>
         </button>
 
         <button
@@ -900,8 +878,7 @@ function writeDashboardCache_(baseKey, payload) {
           }}
           type="button"
         >
-          <span>📄</span>
-          <span>Código Sanitizado (Código.gs &amp; Index.html)</span>
+          <span>Código (Código.gs e Index.html)</span>
         </button>
       </div>
 
@@ -942,7 +919,7 @@ function writeDashboardCache_(baseKey, payload) {
               <div>
                 <strong style={{ fontSize: "15px", letterSpacing: "0.03em" }}>LEFTOVER CONTROL</strong>
                 <span style={{ display: "block", fontSize: "10px", color: "#94a3b8" }}>
-                  Monitoramento Operacional por Destino &amp; CPT • Paleta Fria Pastel
+                  Monitoramento por destino e CPT
                 </span>
               </div>
             </div>
@@ -1427,7 +1404,7 @@ function writeDashboardCache_(baseKey, payload) {
           {/* Card Visão Geral de Arquitetura */}
           <div className="card" style={{ padding: "32px", marginBottom: "28px" }}>
             <h2 style={{ fontSize: "22px", color: "#0f172a", margin: "0 0 16px", fontWeight: 800 }}>
-              Arquitetura de Engenharia em Google Apps Script &amp; Web Apps
+              Arquitetura técnica
             </h2>
             <p style={{ fontSize: "14px", color: "#475569", lineHeight: 1.65, margin: "0 0 24px" }}>
               O <strong>Leftover Control</strong> foi concebido para resolver um dos desafios mais severos do Google Apps Script:
@@ -1440,9 +1417,8 @@ function writeDashboardCache_(baseKey, payload) {
               {/* Pilar 1: HtmlService & google.script.run */}
               <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0", borderTop: "4px solid #2563eb" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "20px" }}>🌐</span>
                   <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                    HtmlService &amp; RPC Assíncrono
+                    HtmlService e chamadas assíncronas
                   </h3>
                 </div>
                 <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
@@ -1455,9 +1431,8 @@ function writeDashboardCache_(baseKey, payload) {
               {/* Pilar 2: LockService */}
               <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0", borderTop: "4px solid #10b981" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "20px" }}>🔐</span>
                   <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                    LockService (Zero Race Condition)
+                    LockService: sem conflito de gravação
                   </h3>
                 </div>
                 <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
@@ -1470,9 +1445,8 @@ function writeDashboardCache_(baseKey, payload) {
               {/* Pilar 3: CacheService com Chunking */}
               <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0", borderTop: "4px solid #8b5cf6" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "20px" }}>⚡</span>
                   <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                    CacheService com Chunking (70KB)
+                    CacheService em blocos de 70 KB
                   </h3>
                 </div>
                 <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
@@ -1485,9 +1459,8 @@ function writeDashboardCache_(baseKey, payload) {
               {/* Pilar 4: Leitura em Bloco */}
               <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0", borderTop: "4px solid #f59e0b" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "20px" }}>📊</span>
                   <h3 style={{ fontSize: "15px", color: "#0f172a", margin: 0, fontWeight: 700 }}>
-                    Batch Operations (getValues)
+                    Leitura em bloco (getValues)
                   </h3>
                 </div>
                 <p style={{ fontSize: "12.5px", color: "#475569", lineHeight: 1.6, margin: 0 }}>
@@ -1556,7 +1529,7 @@ function writeDashboardCache_(baseKey, payload) {
                 }}
                 type="button"
               >
-                📜 Código.gs (Backend Server)
+                Código.gs (servidor)
               </button>
               <button
                 onClick={() => setActiveCodeFile("index")}
@@ -1572,7 +1545,7 @@ function writeDashboardCache_(baseKey, payload) {
                 }}
                 type="button"
               >
-                🌐 Index.html (Frontend Web App)
+                Index.html (interface)
               </button>
             </div>
 
@@ -1594,7 +1567,7 @@ function writeDashboardCache_(baseKey, payload) {
               }}
               type="button"
             >
-              {copiedCode ? "✓ Código Copiado!" : "📋 Copiar Arquivo"}
+              {copiedCode ? "✓ Código copiado" : "Copiar arquivo"}
             </button>
           </div>
 
@@ -1921,8 +1894,6 @@ function writeDashboardCache_(baseKey, payload) {
             )}
           </div>
         </div>
-      )}
-        </>
       )}
     </div>
   );

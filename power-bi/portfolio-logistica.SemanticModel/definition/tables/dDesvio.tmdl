@@ -1,0 +1,62 @@
+/// Motivos de desvio de OT (prazo) e IF (completude). Dados sintéticos.
+table dDesvio
+	lineageTag: 92822fde-f185-41a3-9a3e-5887d47094ca
+
+	column DesvioID
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: dd6743b9-71d6-42a5-93de-d553edd3f19e
+		sourceColumn: DesvioID
+
+	column Desvio
+		dataType: string
+		lineageTag: 84f75544-75ae-4faa-9da2-da3710b66f3a
+		sourceColumn: Desvio
+		sortByColumn: Ordem
+
+	/// OT = desvio de prazo; IF = desvio de completude.
+	column Tipo
+		dataType: string
+		lineageTag: 74a7b311-ae1a-4727-a38c-3d99a46e33c3
+		sourceColumn: Tipo
+
+	column Responsabilidade
+		dataType: string
+		lineageTag: 60e8ce9f-e49a-42a2-b480-645609448192
+		sourceColumn: Responsabilidade
+
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: f6db36fa-aab5-49f7-bd3f-a3e846665949
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	column PesoBase
+		dataType: double
+		isHidden
+		lineageTag: e71388b4-6491-469b-a26a-f4bd440a8725
+		summarizeBy: none
+		sourceColumn: PesoBase
+
+	partition dDesvio = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [DesvioID = text, Desvio = text, Tipo = text, Responsabilidade = text, Ordem = Int64.Type, PesoBase = number],
+				        {
+				            {"D01", "Saída tardia do hub", "OT", "Hub", 1, 0.30},
+				            {"D02", "Roteirização ineficiente", "OT", "Hub", 2, 0.22},
+				            {"D03", "Atraso em trânsito", "OT", "Transportadora", 3, 0.33},
+				            {"D04", "Janela do cliente perdida", "OT", "Cliente", 4, 0.15},
+				            {"D05", "Avaria no transporte", "IF", "Transportadora", 5, 0.30},
+				            {"D06", "Volume faltante", "IF", "Hub", 6, 0.32},
+				            {"D07", "Entrega parcial", "IF", "Transportadora", 7, 0.23},
+				            {"D08", "Troca de pacote", "IF", "Hub", 8, 0.15}
+				        }
+				    )
+				in
+				    Fonte
+

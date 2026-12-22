@@ -8,13 +8,13 @@ Conecta o estoque em tempo real de Ordens de Transporte embaladas (`tos_packed`)
 ## 🔗 Links Oficiais do Projeto
 
 - **Web App (Execução Direta):**  
-  [https://script.google.com/macros/s/AKfycbzUoFyU1UaATi1BCclPUinVSBSNsyj07oSYQ2yFXnzKiVosRR8snRTyKanmFN3c5mosUg/exec](https://script.google.com/macros/s/AKfycbzUoFyU1UaATi1BCclPUinVSBSNsyj07oSYQ2yFXnzKiVosRR8snRTyKanmFN3c5mosUg/exec)
+  [https://script.google.com/macros/s/AKfycbyrcswEphxWkkH3qaoh5BD6pWqUZz26RqMbSLWaOQTgiLNAyHnBu8vTNjB_C-51-FMiWA/exec](https://script.google.com/macros/s/AKfycbyrcswEphxWkkH3qaoh5BD6pWqUZz26RqMbSLWaOQTgiLNAyHnBu8vTNjB_C-51-FMiWA/exec)
 
 - **Editor do Google Apps Script:**  
-  [https://script.google.com/d/133S8BWJlEwSanyC4WAvxXpkuxt05PLsWWC7dZBkjPEOdpzrjg8MVX82P/edit](https://script.google.com/d/133S8BWJlEwSanyC4WAvxXpkuxt05PLsWWC7dZBkjPEOdpzrjg8MVX82P/edit)
+  [https://script.google.com/d/1GKxq-QjHHibSR5LNTy7mNXOai8e5OtUTGzR3rq_XrCB5oH3ukcuXMrYN/edit](https://script.google.com/d/1GKxq-QjHHibSR5LNTy7mNXOai8e5OtUTGzR3rq_XrCB5oH3ukcuXMrYN/edit)
 
-- **Script ID:** `133S8BWJlEwSanyC4WAvxXpkuxt05PLsWWC7dZBkjPEOdpzrjg8MVX82P`
-- **Deployment ID (V2):** `AKfycbzUoFyU1UaATi1BCclPUinVSBSNsyj07oSYQ2yFXnzKiVosRR8snRTyKanmFN3c5mosUg`
+- **Script ID:** `1GKxq-QjHHibSR5LNTy7mNXOai8e5OtUTGzR3rq_XrCB5oH3ukcuXMrYN`
+- **Deployment ID (versão 1, acesso público):** `AKfycbyrcswEphxWkkH3qaoh5BD6pWqUZz26RqMbSLWaOQTgiLNAyHnBu8vTNjB_C-51-FMiWA`
 - **Conta Proprietária:** `gabrieldaoliveirasilva@gmail.com`
 
 ---

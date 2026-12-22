@@ -12,12 +12,15 @@ interface KpiPerformanceMatrixProps {
   initialTab?: "kpi" | "gerot" | "analise";
   initialCategory?: string;
   initialKpiSearch?: string;
+  /** "weekly" abre só os consolidados semanais; "all" mostra dias + semanas. */
+  initialView?: "all" | "weekly";
 }
 
 export default function KpiPerformanceMatrix({
   initialTab = "kpi",
   initialCategory = "",
-  initialKpiSearch = ""
+  initialKpiSearch = "",
+  initialView = "all"
 }: KpiPerformanceMatrixProps) {
   // Navigation tabs
   const [activeTab, setActiveTab] = useState<"kpi" | "gerot" | "analise">(initialTab);
@@ -25,7 +28,7 @@ export default function KpiPerformanceMatrix({
   // Filters state
   const [categoryFilter, setCategoryFilter] = useState(initialCategory);
   const [weekFilter, setWeekFilter] = useState("");
-  const [viewFilter, setViewFilter] = useState<"all" | "weekly">("all");
+  const [viewFilter, setViewFilter] = useState<"all" | "weekly">(initialView);
   const [dataFilter, setDataFilter] = useState<"all" | "with-data">("all");
   const [searchQuery, setSearchQuery] = useState(initialKpiSearch);
   const [detailFilter, setDetailFilter] = useState<"expandable" | "all" | "details">("expandable");
