@@ -10,10 +10,12 @@ import PythonAbsReportView from "@/components/python-abs-report-view";
 import AppsScriptProjectView from "@/components/apps-script-project-view";
 import AppsScriptDashGerencialView, { DASH_GERENCIAL_WEB_APP_URL } from "@/components/apps-script-dash-gerencial-view";
 import PowerBiProjectView, { POWER_BI_REPORT_URL } from "@/components/power-bi-project-view";
+import LookerStudioProjectView, { LOOKER_REPORT_URL } from "@/components/looker-studio-project-view";
 
 export default function PortfolioHome() {
-  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script" | "power-bi">("capa");
+  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script" | "power-bi" | "looker-studio">("capa");
   const [isPowerBiExpanded, setIsPowerBiExpanded] = useState(true);
+  const [isLookerExpanded, setIsLookerExpanded] = useState(true);
   const [isProjectsExpanded, setIsProjectsExpanded] = useState(true);
   const [isAppsScriptExpanded, setIsAppsScriptExpanded] = useState(true);
   const [isPythonExpanded, setIsPythonExpanded] = useState(true);
@@ -395,6 +397,62 @@ export default function PortfolioHome() {
               </div>
             )}
           </div>
+
+          {/* 8. Projeto Looker Studio com link do relatório publicado */}
+          <div className="portfolio-nav-group">
+            <button
+              aria-expanded={isLookerExpanded}
+              className={`portfolio-nav-item ${activeTab === "looker-studio" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("looker-studio");
+                setIsLookerExpanded(!isLookerExpanded);
+              }}
+              type="button"
+            >
+              <span>
+                <span className="portfolio-item-icon">📈</span>
+                Projeto Looker Studio
+              </span>
+              <span className={`portfolio-accordion-arrow ${isLookerExpanded ? "open" : ""}`}>
+                ▶
+              </span>
+            </button>
+
+            {isLookerExpanded && (
+              <div className="portfolio-submenu">
+                <button
+                  className={`portfolio-subitem ${activeTab === "looker-studio" ? "active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("looker-studio");
+                    setIsSidebarOpen(false);
+                  }}
+                  type="button"
+                  style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" />
+                    Logística: Performance de Entregas
+                  </span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
+                </button>
+
+                <a
+                  className="portfolio-subitem"
+                  href={LOOKER_REPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsSidebarOpen(false)}
+                  title="Abrir o relatório publicado no Looker Studio"
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" style={{ background: "#3b82f6" }} />
+                    Relatório publicado
+                  </span>
+                  <span style={{ fontSize: "9px", color: "#1d4ed8", fontWeight: 800, background: "rgba(59, 130, 246, 0.15)", padding: "1px 5px", borderRadius: "4px" }}>LIVE ↗</span>
+                </a>
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Sidebar Footer */}
@@ -568,6 +626,27 @@ export default function PortfolioHome() {
                   <h3>Projeto Power BI: Last Mile e OTIF</h3>
                   <p>
                     Relatório publicado e interativo: entregas, insucessos e OTIF por hub e transportadora, com metas e desvios.
+                  </p>
+                </div>
+                <span className="portfolio-launch-action">Ver relatório →</span>
+              </button>
+
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("looker-studio")}
+                style={{ textAlign: "left", cursor: "pointer" }}
+                type="button"
+              >
+                <div>
+                  <div className="portfolio-launch-top">
+                    <span className="portfolio-launch-badge" style={{ background: "#dbeafe", color: "#1e3a8a" }}>
+                      Business Intelligence
+                    </span>
+                    <span style={{ fontSize: "18px" }}>📈</span>
+                  </div>
+                  <h3>Projeto Looker Studio: Logística</h3>
+                  <p>
+                    Relatório publicado e interativo: volume, custo de frete e prazo por transportadora e estado, com taxa de atraso.
                   </p>
                 </div>
                 <span className="portfolio-launch-action">Ver relatório →</span>
@@ -1057,6 +1136,22 @@ export default function PortfolioHome() {
                   >
                     Projeto Power BI ↗
                   </button>
+                  <button
+                    onClick={() => setActiveTab("looker-studio")}
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "6px",
+                      background: "#f1f5f9",
+                      color: "#0f172a",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      border: "1px solid #cbd5e1",
+                      cursor: "pointer"
+                    }}
+                    type="button"
+                  >
+                    Projeto Looker Studio ↗
+                  </button>
                 </div>
               </div>
             </div>
@@ -1278,6 +1373,43 @@ export default function PortfolioHome() {
                   </span>
                 </div>
               </button>
+
+              {/* Card Projeto Looker Studio */}
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("looker-studio")}
+                style={{
+                  textAlign: "left",
+                  cursor: "pointer",
+                  padding: "32px",
+                  borderLeft: "5px solid #3b82f6",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between"
+                }}
+                type="button"
+              >
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 800, color: "#1e3a8a", textTransform: "uppercase", background: "#dbeafe", padding: "4px 10px", borderRadius: "999px" }}>
+                      Looker Studio &amp; Sheets
+                    </span>
+                    <span style={{ fontSize: "24px" }}>📈</span>
+                  </div>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Looker Studio: Logística</h3>
+                  <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
+                    Dashboard de 2 páginas sobre Google Sheets: 7 KPIs conferidos contra gabarito, taxa de atraso em campo calculado e paleta de status acessível.
+                  </p>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#1e3a8a", background: "#dbeafe", padding: "4px 8px", borderRadius: "4px" }}>
+                    ✓ Relatório interativo
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#1d4ed8", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    Ver projeto →
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
         )}
@@ -1311,6 +1443,11 @@ export default function PortfolioHome() {
         {/* VIEW 7: PROJETO POWER BI */}
         {activeTab === "power-bi" && (
           <PowerBiProjectView onBackToCapa={() => setActiveTab("capa")} />
+        )}
+
+        {/* VIEW 8: PROJETO LOOKER STUDIO */}
+        {activeTab === "looker-studio" && (
+          <LookerStudioProjectView onBackToCapa={() => setActiveTab("capa")} />
         )}
       </main>
 
