@@ -5943,7 +5943,7 @@ body {
 
 /* AI maintenance map: canonical global design system for Gerencial, GEROT,
    People and authentication. Search the component class before editing a
-   shared rule; ownership is documented in AI_EDITING_GUIDE.md. */
+   shared rule. */
 :root {
   --bg: #f0f4f8;
   --card: #ffffff;

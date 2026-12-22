@@ -111,9 +111,7 @@ export default function GerotLayout({ children }: { children: ReactNode }) {
                                   const childHref = gerotPath(child.slug);
                                   return (
                                     <Link
-                                      className={`gerot-subitem side-item side-subitem gerot-nested-item ${
-                                        child.hasData ? "has-data" : ""
-                                      } ${pathname === childHref ? "active" : ""}`}
+                                      className={`gerot-subitem side-item side-subitem gerot-nested-item has-data ${pathname === childHref ? "active" : ""}`}
                                       href={childHref}
                                       key={child.slug}
                                       onClick={collapseSidebar}
@@ -133,7 +131,7 @@ export default function GerotLayout({ children }: { children: ReactNode }) {
                       const href = gerotPath(item.slug);
                       return (
                         <Link
-                          className={`gerot-subitem side-item side-subitem ${item.hasData ? "has-data" : ""} ${pathname === href ? "active" : ""}`}
+                          className={`gerot-subitem side-item side-subitem has-data ${pathname === href ? "active" : ""}`}
                           href={href}
                           key={item.slug}
                           onClick={collapseSidebar}

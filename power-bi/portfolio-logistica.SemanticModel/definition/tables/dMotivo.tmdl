@@ -1,0 +1,54 @@
+/// Motivos de insucesso na entrega. Dados sintéticos.
+table dMotivo
+	lineageTag: 8fd7d97c-0356-4367-a79a-a95379f923c3
+
+	column MotivoID
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: a2f932ec-7c24-4464-ad70-78ea98076eb2
+		sourceColumn: MotivoID
+
+	column Motivo
+		dataType: string
+		lineageTag: f49cb75a-a073-4d02-ba1c-4009fedcaf0b
+		sourceColumn: Motivo
+		sortByColumn: Ordem
+
+	column Responsabilidade
+		dataType: string
+		lineageTag: 782f98b7-81b1-49b5-97db-07127c9106c2
+		sourceColumn: Responsabilidade
+
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: b414c728-8010-4659-a62f-c0f7798e863b
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	column PesoBase
+		dataType: double
+		isHidden
+		lineageTag: 6ad14d7a-5287-460b-8a99-d6018581d06c
+		summarizeBy: none
+		sourceColumn: PesoBase
+
+	partition dMotivo = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [MotivoID = text, Motivo = text, Responsabilidade = text, Ordem = Int64.Type, PesoBase = number],
+				        {
+				            {"M01", "Cliente ausente", "Cliente", 1, 0.38},
+				            {"M02", "Endereço incorreto ou incompleto", "Cliente", 2, 0.19},
+				            {"M03", "Recusa do destinatário", "Cliente", 3, 0.09},
+				            {"M04", "Rota não concluída no dia", "Operação", 4, 0.17},
+				            {"M05", "Avaria ou extravio", "Operação", 5, 0.05},
+				            {"M06", "Área de restrição de acesso", "Externo", 6, 0.12}
+				        }
+				    )
+				in
+				    Fonte
+

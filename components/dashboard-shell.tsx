@@ -2,7 +2,7 @@
 
 // AI maintenance map: canonical Gerencial shell, sidebar and page UI.
 // routeByTab/tabLabels define navigation; data comes from app/dashboard-route.tsx.
-// Do not edit the legacy copy under lib/components. See AI_EDITING_GUIDE.md.
+// Do not edit the legacy copy under lib/components.
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,7 +15,6 @@ import { useAutoCollapseSidebar } from "@/components/use-auto-collapse-sidebar";
 import type { HistoricoInboundData } from "@/lib/historico-inbound";
 import type { HistoricoOutboundData } from "@/lib/historico-outbound";
 import type { HistoricoPackingData } from "@/lib/historico-packing";
-import type { TesteData } from "@/lib/teste";
 import type { Doca, InboundDashboard, InboundVehicle, Insight, ProductivityDashboard, ProductivityRawRow, ProgramacaoRow, StageRow } from "@/lib/types";
 
 const HistoricoOutboundPage = dynamic(() => import("@/components/historico-outbound-page"), {
@@ -24,10 +23,6 @@ const HistoricoOutboundPage = dynamic(() => import("@/components/historico-outbo
 const HistoricoPackingPage = dynamic(() => import("@/components/historico-packing-page"), {
   loading: () => <InlineLoadingPanel label="Carregando historico..." />
 });
-const TestePage = dynamic(() => import("@/components/teste-page"), {
-  loading: () => <InlineLoadingPanel label="Carregando pagina..." />
-});
-
 type Props = {
   painel: {
     kpis: {
@@ -74,12 +69,11 @@ type Props = {
   historicoOutbound: HistoricoOutboundData;
   historicoInbound: HistoricoInboundData;
   historicoPacking: HistoricoPackingData;
-  teste: TesteData;
   initialTab?: Tab;
   cacheWarnings?: string[];
 };
 
-const tabs = ["stageIn", "historicoInbound", "nova", "historico", "produtividade", "historicoOutbound", "programacao", "inbound", "geral", "inteligencia", "stage", "docas", "contagem", "teste"] as const;
+const tabs = ["stageIn", "historicoInbound", "nova", "historico", "produtividade", "historicoOutbound", "programacao", "geral", "inteligencia", "stage", "docas", "contagem"] as const;
 type Tab = (typeof tabs)[number];
 export type DashboardTab = Tab;
 const oldTabs: Tab[] = [];
@@ -94,13 +88,11 @@ const routeByTab: Record<Tab, string> = {
   produtividade: "/live-prod-hc",
   historicoOutbound: "/historico-lh-outbound",
   programacao: "/programacao",
-  inbound: "/inbound-live",
   geral: "/geral",
   inteligencia: "/inteligencia",
   stage: "/stage-out",
   docas: "/docas",
-  contagem: "/contagem",
-  teste: "/teste"
+  contagem: "/contagem"
 };
 
 const tabLabels: Record<Tab, string> = {
@@ -111,13 +103,11 @@ const tabLabels: Record<Tab, string> = {
   produtividade: "Live Prod HC",
   historicoOutbound: "Histórico LH Outbound",
   programacao: "Programa\u00e7\u00e3o",
-  inbound: "Inbound live",
   geral: "Geral",
   inteligencia: "Intelig\u00eancia",
   stage: "Stage Out",
   docas: "Docas",
-  contagem: "Contagem",
-  teste: "Teste"
+  contagem: "Contagem"
 };
 
 function uniq(values: string[]) {
@@ -316,14 +306,6 @@ type InboundRuntimeRow = InboundVehicle & ReturnType<typeof inboundRuntime>;
 
 function inboundSacas(row: InboundVehicle) {
   return row.mixCounts.sacasNaoTransbordo + row.mixCounts.sacasTransbordo;
-}
-
-function inboundScuttlePallet(row: InboundVehicle) {
-  return row.mixCounts.scuttleOuPalletNaoTransbordo + row.mixCounts.scuttleOuPalletTransbordo;
-}
-
-function inboundTotalPackages(row: InboundVehicle) {
-  return inboundSacas(row) + inboundScuttlePallet(row);
 }
 
 function inboundToSaca(row: InboundVehicle) {
@@ -538,11 +520,6 @@ function SideLink({
   );
 }
 
-function inboundCardTone(real: number, meta: number) {
-  if (!meta) return "";
-  return real > meta ? "red" : "green";
-}
-
 function productivityEfficiency(real: number, meta: number) {
   return meta > 0 ? Math.round((real / meta) * 1000) / 10 : 0;
 }
@@ -752,20 +729,6 @@ function defaultProductivityBelt(esteiras: string[]) {
   return esteiras.find((esteira) => esteira.toUpperCase() === "HUB 2") ?? esteiras[0] ?? "";
 }
 
-function visibleProductivityHours(turno: string, dateKey: string) {
-  const baseHours =
-    PRODUCTIVITY_TURN_HOURS[turno as keyof typeof PRODUCTIVITY_TURN_HOURS] ?? currentProductivityTurnHours();
-  const current = currentProductivityCycle();
-  const activeTurn = activeProductivityTurn();
-
-  if (turno !== activeTurn || normalizeDateKey(dateKey) !== current.dateKey) return baseHours;
-
-  return baseHours.filter((hour) => {
-    const index = productivityHourIndex(hour);
-    return index >= 0 && index <= current.hourIndex;
-  });
-}
-
 function productivityTurnHours(turno: string) {
   return PRODUCTIVITY_TURN_HOURS[turno as keyof typeof PRODUCTIVITY_TURN_HOURS] ?? PRODUCTIVITY_OPERATION_HOURS;
 }
@@ -855,7 +818,6 @@ export default function DashboardShell({
   historicoOutbound,
   historicoInbound,
   historicoPacking,
-  teste,
   initialTab = "nova",
   cacheWarnings = []
 }: Props) {
@@ -876,7 +838,7 @@ export default function DashboardShell({
     outbound: true
   });
   const [nowMs, setNowMs] = useState(inbound.serverNowMs || Date.now());
-  const [inboundFilters, setInboundFilters] = useState({
+  const [inboundFilters] = useState({
     processo: "Todos",
     tipos: { Transbordo: true, Mista: true, Comum: true }
   });
@@ -886,8 +848,7 @@ export default function DashboardShell({
     unsealLt: "",
     unsealOrigem: ""
   });
-  const [inboundSort, setInboundSort] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "tTotalMs", dir: "desc" });
-  const [expandedInboundLt, setExpandedInboundLt] = useState("");
+  const [inboundSort] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "tTotalMs", dir: "desc" });
   const [progFilters, setProgFilters] = useState({
     query: "",
     data: todayPtBr(),
@@ -924,7 +885,7 @@ export default function DashboardShell({
     operador: ""
   });
   const [selectedStageRua, setSelectedStageRua] = useState("");
-  const isInboundTab = tab === "stageIn" || tab === "inbound";
+  const isInboundTab = tab === "stageIn";
   const isProgramacaoTab = tab === "programacao";
   const isGeralTab = tab === "geral";
   const isStageTab = tab === "stage";
@@ -1378,10 +1339,6 @@ export default function DashboardShell({
       ),
     [inboundRows, stageInFilters.unsealLt, stageInFilters.unsealOrigem]
   );
-  const setInboundSortKey = (key: string) =>
-    setInboundSort((current) => ({ key, dir: current.key === key && current.dir === "desc" ? "asc" : "desc" }));
-  const toggleInboundTipo = (tipo: keyof typeof inboundFilters.tipos) =>
-    setInboundFilters((current) => ({ ...current, tipos: { ...current.tipos, [tipo]: !current.tipos[tipo] } }));
   const limparFiltrosProgramacao = () =>
     setProgFilters({
       query: "",
@@ -1522,8 +1479,6 @@ export default function DashboardShell({
       {tab === "historicoOutbound" && <HistoricoOutboundPage initialData={historicoOutbound} />}
 
       {tab === "historicoInbound" && <HistoricoOutboundPage initialData={historicoInbound} variant="inbound" />}
-
-      {tab === "teste" && <TestePage data={teste} />}
 
       {tab === "nova" && (
         <>
@@ -1738,191 +1693,6 @@ export default function DashboardShell({
                   {!productivityPage.leaderboard.length && (
                     <tr>
                       <td colSpan={4 + productivityPage.hours.length}>Sem dados na aba raw para os filtros selecionados.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
-      )}
-
-      {tab === "inbound" && (
-        <>
-          <section className="grid inbound-kpis">
-            <InboundMetric label="Turno atual" value={inbound.resumo.turno} />
-            <InboundMetric
-              label="Descarregados"
-              sub={`Sendo ${numberFormat(inbound.resumo.transbordo.desc)} Transbordos`}
-              value={numberFormat(inbound.resumo.descarregados)}
-            />
-            <InboundMetric
-              label="Veiculos na fila"
-              sub={`Sendo ${numberFormat(inbound.resumo.transbordo.fila)} Transbordos`}
-              value={numberFormat(inbound.resumo.emFila)}
-            />
-            <InboundMetric
-              label="Veiculos na doca"
-              sub={`Sendo ${numberFormat(inbound.resumo.transbordo.doca)} Transbordos`}
-              value={numberFormat(inbound.resumo.emDoca)}
-            />
-          </section>
-
-          <section className="grid inbound-performance">
-            <InboundMetric
-              label="Media fila"
-              sub={`Transbordo: ${formatDuration(inbound.resumo.fila.tReal)}`}
-              tone={inboundCardTone(inbound.resumo.fila.real, inbound.resumo.fila.meta)}
-              value={formatDuration(inbound.resumo.fila.real)}
-              meta={`Meta: ${formatDuration(inbound.resumo.fila.meta)}`}
-            />
-            <InboundMetric
-              label="Media doca"
-              sub={`Transbordo: ${formatDuration(inbound.resumo.doca.tReal)}`}
-              tone={inboundCardTone(inbound.resumo.doca.real, inbound.resumo.doca.meta)}
-              value={formatDuration(inbound.resumo.doca.real)}
-              meta={`Meta: ${formatDuration(inbound.resumo.doca.meta)}`}
-            />
-            <InboundMetric
-              label="AWT medio"
-              sub={`Transbordo: ${formatDuration(inbound.resumo.total.tReal)}`}
-              tone={inboundCardTone(inbound.resumo.total.real, inbound.resumo.total.meta)}
-              value={formatDuration(inbound.resumo.total.real)}
-              meta={`Meta: ${formatDuration(inbound.resumo.total.meta)}`}
-            />
-          </section>
-
-          <section className="card panel inbound-live-panel">
-            <div className="panel-head inbound-head">
-              <div>
-                <div className="panel-title">Live Inbound</div>
-                <div className="item-meta">{numberFormat(inboundRows.length)} veiculos em monitoramento</div>
-              </div>
-              <div className="inbound-controls">
-                <div className="inbound-checks">
-                  <strong>Tipos:</strong>
-                  {(["Transbordo", "Mista", "Comum"] as const).map((tipo) => (
-                    <label key={tipo}>
-                      <input checked={inboundFilters.tipos[tipo]} onChange={() => toggleInboundTipo(tipo)} type="checkbox" />
-                      {tipo}
-                    </label>
-                  ))}
-                </div>
-                <select
-                  className="inbound-select"
-                  onChange={(event) => setInboundFilters({ ...inboundFilters, processo: event.target.value })}
-                  value={inboundFilters.processo}
-                >
-                  <option value="Todos">Todos os processos</option>
-                  <option value="Em Fila">Em Fila</option>
-                  <option value="Em Doca">Em Doca</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="table-wrap inbound-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th onClick={() => setInboundSortKey("lt")}>LT</th>
-                    <th onClick={() => setInboundSortKey("processo")}>Processo</th>
-                    <th onClick={() => setInboundSortKey("tipoCarga")}>Tipo</th>
-                    <th onClick={() => setInboundSortKey("placa")}>Placa</th>
-                    <th onClick={() => setInboundSortKey("origem")}>Origem</th>
-                    <th onClick={() => setInboundSortKey("doca")}>Doca</th>
-                    <th onClick={() => setInboundSortKey("driver")}>Driver</th>
-                    <th onClick={() => setInboundSortKey("turno")}>Turno</th>
-                    <th onClick={() => setInboundSortKey("pendingInboundToPackType")}>Pending Pack Type</th>
-                    <th onClick={() => setInboundSortKey("toTotal")}>TO Total</th>
-                    <th onClick={() => setInboundSortKey("pendingInboundTo")}>Pending Inbound TO</th>
-                    <th className="col-fila" onClick={() => setInboundSortKey("tFilaMs")}>Tempo fila</th>
-                    <th className="col-fila" onClick={() => setInboundSortKey("metaFilaMs")}>Meta fila</th>
-                    <th className="col-doca" onClick={() => setInboundSortKey("tDocaMs")}>Tempo doca</th>
-                    <th className="col-doca" onClick={() => setInboundSortKey("metaDocaMs")}>Meta doca</th>
-                    <th className="col-total" onClick={() => setInboundSortKey("tTotalMs")}>Tempo total</th>
-                    <th className="col-total" onClick={() => setInboundSortKey("metaAwtMs")}>Meta AWT</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inboundRows.map((row) => {
-                    const isMista = row.tipoCarga === "Mista";
-                    const isExpanded = isMista && expandedInboundLt === row.lt;
-
-                    return (
-                      <Fragment key={`${row.lt}-${row.status}-${row.doca}`}>
-                        <tr
-                          className={isMista ? "inbound-expandable-row" : undefined}
-                          role={isMista ? "button" : undefined}
-                          aria-expanded={isMista ? isExpanded : undefined}
-                          tabIndex={isMista ? 0 : undefined}
-                          onClick={() => {
-                            if (isMista) setExpandedInboundLt((current) => (current === row.lt ? "" : row.lt));
-                          }}
-                          onKeyDown={(event) => {
-                            if (!isMista || (event.key !== "Enter" && event.key !== " ")) return;
-                            event.preventDefault();
-                            setExpandedInboundLt((current) => (current === row.lt ? "" : row.lt));
-                          }}
-                        >
-                          <td>
-                            <span className="inbound-lt-cell">
-                              {isMista && <span className="inbound-expand-icon">{isExpanded ? "-" : "+"}</span>}
-                              {row.lt}
-                            </span>
-                          </td>
-                          <td><span className={`status-cell ${row.processo === "Em Doca" ? "loading" : "arrived"}`}>{row.processo}</span></td>
-                          <td><span className={`inbound-type ${row.tipoCarga.toLowerCase()}`}>{row.tipoCarga}</span></td>
-                          <td>{row.placa}</td>
-                          <td>{row.origem}</td>
-                          <td>{row.doca}</td>
-                          <td>{row.driver}</td>
-                          <td>{row.turno}</td>
-                          <td>{row.pendingInboundToPackType}</td>
-                          <td>{row.toTotal}</td>
-                          <td>{row.pendingInboundTo}</td>
-                          <td className={row.tFilaMs > row.metaFilaMs ? "estouro-red col-fila" : "col-fila"}>{formatDuration(row.tFilaMs)}</td>
-                          <td className="col-fila">{row.metaFilaFmt}</td>
-                          <td className={row.tDocaMs > row.metaDocaMs ? "estouro-red col-doca" : "col-doca"}>{formatDuration(row.tDocaMs)}</td>
-                          <td className="col-doca">{row.metaDocaFmt}</td>
-                          <td className={row.tTotalMs > row.metaAwtMs ? "estouro-red col-total" : "col-total"}>{formatDuration(row.tTotalMs)}</td>
-                          <td className="col-total">{row.metaAwtFmt}</td>
-                        </tr>
-                        {isExpanded && (
-                          <tr className="inbound-detail-row">
-                            <td colSpan={17}>
-                              <div className="inbound-mix-card">
-                                <div className="inbound-mix-grid">
-                                  <span>
-                                    <small>TO Total</small>
-                                    <b>{row.toTotal || "-"}</b>
-                                  </span>
-                                  <span>
-                                    <small>Saca N/T</small>
-                                    <b>{numberFormat(row.mixCounts.sacasNaoTransbordo)}</b>
-                                  </span>
-                                  <span>
-                                    <small>Scut/Pall N/T</small>
-                                    <b>{numberFormat(row.mixCounts.scuttleOuPalletNaoTransbordo)}</b>
-                                  </span>
-                                  <span>
-                                    <small>Saca T</small>
-                                    <b>{numberFormat(row.mixCounts.sacasTransbordo)}</b>
-                                  </span>
-                                  <span>
-                                    <small>Scut/Pall T</small>
-                                    <b>{numberFormat(row.mixCounts.scuttleOuPalletTransbordo)}</b>
-                                  </span>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                  {!inboundRows.length && (
-                    <tr>
-                      <td colSpan={17}>Nenhum veiculo encontrado no Live Inbound.</td>
                     </tr>
                   )}
                 </tbody>
@@ -2572,29 +2342,6 @@ function ProductivityBeltCard({
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function InboundMetric({
-  label,
-  value,
-  meta,
-  sub,
-  tone
-}: {
-  label: string;
-  value: string;
-  meta?: string;
-  sub?: string;
-  tone?: string;
-}) {
-  return (
-    <div className={`card inbound-metric ${tone ?? ""}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {meta && <small>{meta}</small>}
-      {sub && <em>{sub}</em>}
     </div>
   );
 }

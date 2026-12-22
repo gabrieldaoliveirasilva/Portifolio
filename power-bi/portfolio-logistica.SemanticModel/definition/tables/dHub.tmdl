@@ -1,0 +1,90 @@
+/// Hubs de Last Mile (LMH). Dados sintéticos.
+table dHub
+	lineageTag: edd902ed-0a21-46b1-812e-fbc66a708e1b
+
+	column HubID
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 2d21822b-051c-4eca-ada0-0cd13ed473de
+		sourceColumn: HubID
+
+	column Hub
+		dataType: string
+		lineageTag: 0ebc1ea1-4a53-4680-a660-59b900d29510
+		sourceColumn: Hub
+
+	/// Região de atendimento
+	column Regiao
+		dataType: string
+		lineageTag: 0ef8b77e-f8d7-4de4-882b-25fb0411e218
+		sourceColumn: Regiao
+
+	column CapacidadeDia
+		dataType: int64
+		formatString: #,0
+		lineageTag: f7205915-60b2-4308-a48a-8cae4832912e
+		summarizeBy: none
+		sourceColumn: CapacidadeDia
+
+	column KmBaseRota
+		dataType: double
+		isHidden
+		lineageTag: 19f42a60-6cb9-4146-a099-c052f08ae314
+		summarizeBy: none
+		sourceColumn: KmBaseRota
+
+	column MetaDS
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 3428eb29-6aa2-44c8-b42b-5cd2929b563d
+		summarizeBy: none
+		sourceColumn: MetaDS
+
+	column MetaOTD
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 34dcffb5-5bdd-48e5-9d3e-8ca073283452
+		summarizeBy: none
+		sourceColumn: MetaOTD
+
+	/// Meta de IF (In Full) do hub.
+	column MetaIF
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 67a8da69-5836-4c0a-905d-4d627eb1006f
+		summarizeBy: none
+		sourceColumn: MetaIF
+
+	/// Meta de OTIF do hub.
+	column MetaOTIF
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 48a98614-a7fd-43bc-bf70-b9a835f2f2fd
+		summarizeBy: none
+		sourceColumn: MetaOTIF
+
+	partition dHub = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [HubID = text, Hub = text, Regiao = text, CapacidadeDia = Int64.Type, KmBaseRota = number, MetaDS = number, MetaOTD = number, MetaIF = number, MetaOTIF = number],
+				        {
+				            {"LMH-01", "Hub Capital Centro", "Capital", 5200, 38, 0.97, 0.95, 0.98, 0.94},
+				            {"LMH-02", "Hub Capital Norte", "Capital", 4600, 42, 0.97, 0.95, 0.98, 0.94},
+				            {"LMH-03", "Hub Capital Sul", "Capital", 4900, 40, 0.97, 0.95, 0.98, 0.94},
+				            {"LMH-04", "Hub Metropolitano Leste", "Região Metropolitana", 3800, 63, 0.96, 0.94, 0.98, 0.94},
+				            {"LMH-05", "Hub Metropolitano Oeste", "Região Metropolitana", 3500, 68, 0.96, 0.94, 0.98, 0.94},
+				            {"LMH-06", "Hub Interior Norte", "Interior", 2400, 118, 0.95, 0.92, 0.98, 0.94},
+				            {"LMH-07", "Hub Interior Sul", "Interior", 2100, 126, 0.95, 0.92, 0.98, 0.94},
+				            {"LMH-08", "Hub Litoral", "Litoral", 1800, 94, 0.95, 0.92, 0.98, 0.94}
+				        }
+				    )
+				in
+				    Fonte
+

@@ -1,0 +1,40 @@
+relationship fEntregas_Data_dCalendario_Data
+	fromColumn: fEntregas.Data
+	toColumn: dCalendario.Data
+
+relationship fEntregas_HubID_dHub_HubID
+	fromColumn: fEntregas.HubID
+	toColumn: dHub.HubID
+
+relationship fEntregas_TransportadoraID_dTransportadora_TransportadoraID
+	fromColumn: fEntregas.TransportadoraID
+	toColumn: dTransportadora.TransportadoraID
+
+relationship fInsucessos_Data_dCalendario_Data
+	fromColumn: fInsucessos.Data
+	toColumn: dCalendario.Data
+
+relationship fInsucessos_HubID_dHub_HubID
+	fromColumn: fInsucessos.HubID
+	toColumn: dHub.HubID
+
+relationship fInsucessos_MotivoID_dMotivo_MotivoID
+	fromColumn: fInsucessos.MotivoID
+	toColumn: dMotivo.MotivoID
+
+relationship fDesvios_Data_dCalendario_Data
+	fromColumn: fDesvios.Data
+	toColumn: dCalendario.Data
+
+relationship fDesvios_HubID_dHub_HubID
+	fromColumn: fDesvios.HubID
+	toColumn: dHub.HubID
+
+relationship fDesvios_TransportadoraID_dTransportadora_TransportadoraID
+	fromColumn: fDesvios.TransportadoraID
+	toColumn: dTransportadora.TransportadoraID
+
+relationship fDesvios_DesvioID_dDesvio_DesvioID
+	fromColumn: fDesvios.DesvioID
+	toColumn: dDesvio.DesvioID
+

@@ -1,0 +1,57 @@
+/// Transportadoras e modais. Dados sintéticos.
+table dTransportadora
+	lineageTag: 5e2b1ef8-d2c7-4ad7-8b76-8e03ddc15356
+
+	column TransportadoraID
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: adabe297-7137-4bfa-ac55-69b52cb2b90c
+		sourceColumn: TransportadoraID
+
+	column Transportadora
+		dataType: string
+		lineageTag: f6747c6b-d7a3-4bca-8753-80ee016ed417
+		sourceColumn: Transportadora
+
+	/// Própria ou terceirizada
+	column Modelo
+		dataType: string
+		lineageTag: 0a0b598c-ce93-48a5-8a7b-7c09fdcc411d
+		sourceColumn: Modelo
+
+	column Modal
+		dataType: string
+		lineageTag: 1d96a252-0a75-4b09-b1f9-445fe9741645
+		sourceColumn: Modal
+
+	column CustoKm
+		dataType: double
+		isHidden
+		lineageTag: 74fbd2f5-f97c-413c-9eab-18845db740f4
+		summarizeBy: none
+		sourceColumn: CustoKm
+
+	column CustoFixoRota
+		dataType: double
+		isHidden
+		lineageTag: e8085af8-e8b3-4973-9152-ceddd6bced90
+		summarizeBy: none
+		sourceColumn: CustoFixoRota
+
+	partition dTransportadora = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [TransportadoraID = text, Transportadora = text, Modelo = text, Modal = text, CustoKm = number, CustoFixoRota = number],
+				        {
+				            {"TR-01", "Frota Própria", "Própria", "Van", 2.35, 180},
+				            {"TR-02", "Parceiro Alfa", "Terceirizada", "Van", 2.10, 165},
+				            {"TR-03", "Parceiro Beta", "Terceirizada", "Moto", 0.95, 70},
+				            {"TR-04", "Parceiro Gama", "Terceirizada", "Carro de passeio", 1.40, 105}
+				        }
+				    )
+				in
+				    Fonte
+
