@@ -10,13 +10,11 @@ const items = [
     description: "Acompanhamento e controle de ativos operacionais e desvios.",
     id: "controle-ativos-desvios",
     title: "Controle de Ativos e Desvios",
-    url: ""
   },
   {
     description: "Ferramenta IOP para alinhamento e planejamento de produção.",
     id: "iop",
     title: "IOP",
-    url: ""
   }
 ] as const satisfies readonly AppsScriptHubItem[];
 
