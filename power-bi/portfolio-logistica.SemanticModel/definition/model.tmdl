@@ -1,0 +1,26 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table dHub
+ref table dTransportadora
+ref table dMotivo
+ref table fEntregas
+ref table dCalendario
+ref table _Medidas
+ref table fInsucessos
+ref table dDesvio
+ref table dComposicaoOTIF
+ref table fDesvios
+
+ref cultureInfo pt-BR
+

@@ -1,0 +1,33 @@
+/// Tabela auxiliar desconectada para a rosca de composição OTIF.
+table dComposicaoOTIF
+	lineageTag: bf620069-3ff3-4b1d-978c-c8aca713465c
+
+	column Composicao
+		dataType: string
+		lineageTag: 39bb0e6e-5e51-4d4a-881b-91f1357bc9b8
+		sourceColumn: Composicao
+		sortByColumn: Ordem
+
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: a903337b-d9d7-4ee4-8b48-f09bb84ec73c
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	partition dComposicaoOTIF = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [Composicao = text, Ordem = Int64.Type],
+				        {
+				            {"OTIF (no prazo e completo)", 1},
+				            {"Falha só OT", 2},
+				            {"Falha só IF", 3},
+				            {"Falha OT e IF", 4}
+				        }
+				    )
+				in
+				    Fonte
+

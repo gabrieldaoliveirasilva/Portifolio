@@ -5,13 +5,20 @@ import Link from "next/link";
 import { profileData } from "@/lib/profile-data";
 import PythonProjectView from "@/components/python-project-view";
 import SqlProjectView from "@/components/sql-project-view";
+import PythonSocColetaView from "@/components/python-soc-coleta-view";
+import PythonAbsReportView from "@/components/python-abs-report-view";
 import AppsScriptProjectView from "@/components/apps-script-project-view";
+import AppsScriptDashGerencialView, { DASH_GERENCIAL_WEB_APP_URL } from "@/components/apps-script-dash-gerencial-view";
+import PowerBiProjectView, { POWER_BI_REPORT_URL } from "@/components/power-bi-project-view";
 
 export default function PortfolioHome() {
-  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script">("capa");
+  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script" | "power-bi">("capa");
+  const [isPowerBiExpanded, setIsPowerBiExpanded] = useState(true);
   const [isProjectsExpanded, setIsProjectsExpanded] = useState(true);
   const [isAppsScriptExpanded, setIsAppsScriptExpanded] = useState(true);
-  const [appsScriptSubCase, setAppsScriptSubCase] = useState<"leftover" | "performance-monitor">("leftover");
+  const [isPythonExpanded, setIsPythonExpanded] = useState(true);
+  const [pythonSubCase, setPythonSubCase] = useState<"robo-tos" | "coleta-soc" | "relatorio-abs">("robo-tos");
+  const [appsScriptSubCase, setAppsScriptSubCase] = useState<"leftover" | "dash-gerencial">("leftover");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
@@ -153,13 +160,14 @@ export default function PortfolioHome() {
               )}
             </div>
 
-          {/* 4. Projeto Python */}
+          {/* 4. Projeto Python com Ramificação de Casos */}
           <div className="portfolio-nav-group">
             <button
+              aria-expanded={isPythonExpanded}
               className={`portfolio-nav-item ${activeTab === "python" ? "active" : ""}`}
               onClick={() => {
                 setActiveTab("python");
-                setIsSidebarOpen(false);
+                setIsPythonExpanded(!isPythonExpanded);
               }}
               type="button"
             >
@@ -167,8 +175,63 @@ export default function PortfolioHome() {
                 <span className="portfolio-item-icon">🐍</span>
                 Projeto Python
               </span>
-              <span className="portfolio-item-arrow">→</span>
+              <span className={`portfolio-accordion-arrow ${isPythonExpanded ? "open" : ""}`}>
+                ▶
+              </span>
             </button>
+
+            {isPythonExpanded && (
+              <div className="portfolio-submenu">
+                <button
+                  className={`portfolio-subitem ${activeTab === "python" && pythonSubCase === "robo-tos" ? "active" : ""}`}
+                  onClick={() => {
+                    setPythonSubCase("robo-tos");
+                    setActiveTab("python");
+                    setIsSidebarOpen(false);
+                  }}
+                  type="button"
+                  style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" />
+                    Caso 1: Robô de TOs
+                  </span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
+                </button>
+                <button
+                  className={`portfolio-subitem ${activeTab === "python" && pythonSubCase === "coleta-soc" ? "active" : ""}`}
+                  onClick={() => {
+                    setPythonSubCase("coleta-soc");
+                    setActiveTab("python");
+                    setIsSidebarOpen(false);
+                  }}
+                  type="button"
+                  style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" />
+                    Caso 2: Coleta SOC
+                  </span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
+                </button>
+                <button
+                  className={`portfolio-subitem ${activeTab === "python" && pythonSubCase === "relatorio-abs" ? "active" : ""}`}
+                  onClick={() => {
+                    setPythonSubCase("relatorio-abs");
+                    setActiveTab("python");
+                    setIsSidebarOpen(false);
+                  }}
+                  type="button"
+                  style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" />
+                    Caso 3: Relatório ABS
+                  </span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 5. Projeto SQL */}
@@ -227,11 +290,10 @@ export default function PortfolioHome() {
                   </span>
                   <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
                 </button>
-
                 <button
-                  className={`portfolio-subitem ${activeTab === "apps-script" && appsScriptSubCase === "performance-monitor" ? "active" : ""}`}
+                  className={`portfolio-subitem ${activeTab === "apps-script" && appsScriptSubCase === "dash-gerencial" ? "active" : ""}`}
                   onClick={() => {
-                    setAppsScriptSubCase("performance-monitor");
+                    setAppsScriptSubCase("dash-gerencial");
                     setActiveTab("apps-script");
                     setIsSidebarOpen(false);
                   }}
@@ -239,25 +301,96 @@ export default function PortfolioHome() {
                   style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
                 >
                   <span style={{ display: "inline-flex", alignItems: "center" }}>
-                    <span className="portfolio-subitem-dot" style={{ background: "#38bdf8" }} />
-                    Caso 2: Performance Monitor
+                    <span className="portfolio-subitem-dot" />
+                    Caso 2: Dash Gerencial
                   </span>
-                  <span style={{ fontSize: "10px", color: "#38bdf8" }}>→</span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
                 </button>
 
                 <a
                   className="portfolio-subitem"
-                  href="https://script.google.com/macros/s/AKfycbw1fhV5-rLf041oVNMSZOllk_Zx3gP6bGaftLhMLlfhrtCpvLi3DOwrSx8ZHuUBeL8sFA/exec"
+                  href={DASH_GERENCIAL_WEB_APP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsSidebarOpen(false)}
-                  title="Abrir Web App no Google Apps Script"
+                  title="Abrir o Web App do Dash Gerencial no Google Apps Script"
                 >
                   <span style={{ display: "inline-flex", alignItems: "center" }}>
                     <span className="portfolio-subitem-dot" style={{ background: "#10b981" }} />
-                    Execução Google Apps Script
+                    Web App: Dash Gerencial
                   </span>
                   <span style={{ fontSize: "9px", color: "#10b981", fontWeight: 800, background: "rgba(16, 185, 129, 0.15)", padding: "1px 5px", borderRadius: "4px" }}>LIVE ↗</span>
+                </a>
+
+                <a
+                  className="portfolio-subitem"
+                  href="https://script.google.com/macros/s/AKfycbyrcswEphxWkkH3qaoh5BD6pWqUZz26RqMbSLWaOQTgiLNAyHnBu8vTNjB_C-51-FMiWA/exec"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsSidebarOpen(false)}
+                  title="Abrir o Web App do Leftover Control no Google Apps Script"
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" style={{ background: "#10b981" }} />
+                    Web App: Leftover Control
+                  </span>
+                  <span style={{ fontSize: "9px", color: "#10b981", fontWeight: 800, background: "rgba(16, 185, 129, 0.15)", padding: "1px 5px", borderRadius: "4px" }}>LIVE ↗</span>
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* 7. Projeto Power BI com link do relatório publicado */}
+          <div className="portfolio-nav-group">
+            <button
+              aria-expanded={isPowerBiExpanded}
+              className={`portfolio-nav-item ${activeTab === "power-bi" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("power-bi");
+                setIsPowerBiExpanded(!isPowerBiExpanded);
+              }}
+              type="button"
+            >
+              <span>
+                <span className="portfolio-item-icon">📊</span>
+                Projeto Power BI
+              </span>
+              <span className={`portfolio-accordion-arrow ${isPowerBiExpanded ? "open" : ""}`}>
+                ▶
+              </span>
+            </button>
+
+            {isPowerBiExpanded && (
+              <div className="portfolio-submenu">
+                <button
+                  className={`portfolio-subitem ${activeTab === "power-bi" ? "active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("power-bi");
+                    setIsSidebarOpen(false);
+                  }}
+                  type="button"
+                  style={{ background: "transparent", border: "none", width: "100%", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" />
+                    Last Mile: Entregas e OTIF
+                  </span>
+                  <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
+                </button>
+
+                <a
+                  className="portfolio-subitem"
+                  href={POWER_BI_REPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsSidebarOpen(false)}
+                  title="Abrir o relatório publicado no Power BI"
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    <span className="portfolio-subitem-dot" style={{ background: "#f59e0b" }} />
+                    Relatório publicado
+                  </span>
+                  <span style={{ fontSize: "9px", color: "#b45309", fontWeight: 800, background: "rgba(245, 158, 11, 0.15)", padding: "1px 5px", borderRadius: "4px" }}>LIVE ↗</span>
                 </a>
               </div>
             )}
@@ -329,13 +462,12 @@ export default function PortfolioHome() {
                     <span className="portfolio-launch-badge">Portal de Indicadores</span>
                     <span style={{ fontSize: "18px" }}>🏛️</span>
                   </div>
-                  <h3>Portal Completo (Hub)</h3>
+                  <h3>Portal de Indicadores</h3>
                   <p>
-                    Acesse o hub central de indicadores com todos os dashboards operacionais em tempo real,
-                    esteiras, pátio e matriz de KPIs GEROT.
+                    Painéis operacionais em tempo real (esteiras, pátio, inbound e outbound) e a matriz de KPIs GEROT em um só lugar.
                   </p>
                 </div>
-                <span className="portfolio-launch-action">Acessar Portal Completo (Hub) →</span>
+                <span className="portfolio-launch-action">Abrir portal →</span>
               </Link>
 
               <button
@@ -349,12 +481,12 @@ export default function PortfolioHome() {
                     <span className="portfolio-launch-badge">Stack &amp; Engenharia</span>
                     <span style={{ fontSize: "18px" }}>🛠️</span>
                   </div>
-                  <h3>Skills &amp; Bastidores Técnicos</h3>
+                  <h3>Competências e bastidores</h3>
                   <p>
-                    Matriz de competências técnicas em dados e logística, e o detalhamento aprofundado da arquitetura deste dashboard.
+                    Competências técnicas em dados e logística e como este portfólio foi construído.
                   </p>
                 </div>
-                <span className="portfolio-launch-action">Ver Skills &amp; Bastidores Técnicos →</span>
+                <span className="portfolio-launch-action">Ver competências →</span>
               </button>
 
               <button
@@ -366,16 +498,16 @@ export default function PortfolioHome() {
                 <div>
                   <div className="portfolio-launch-top">
                     <span className="portfolio-launch-badge" style={{ background: "#fef3c7", color: "#92400e" }}>
-                      Automação & RPA
+                      Automação
                     </span>
                     <span style={{ fontSize: "18px" }}>🐍</span>
                   </div>
-                  <h3>Projeto Python (Robô TOs)</h3>
+                  <h3>Projeto Python: 3 automações</h3>
                   <p>
-                    Pipeline em Python com Requests (SSO/CSRF), Pandas e Google Sheets API v4 para coleta e ingestão autônoma.
+                    Coleta de TOs, relatório semanal de SOCs e envio seguro do relatório de absenteísmo, sem trabalho manual.
                   </p>
                 </div>
-                <span className="portfolio-launch-action">Ver Documentação & Código →</span>
+                <span className="portfolio-launch-action">Ver os 3 casos →</span>
               </button>
 
               <button
@@ -387,16 +519,16 @@ export default function PortfolioHome() {
                 <div>
                   <div className="portfolio-launch-top">
                     <span className="portfolio-launch-badge" style={{ background: "#ede9fe", color: "#6d28d9" }}>
-                      Analytics Engineering
+                      Análise de dados
                     </span>
                     <span style={{ fontSize: "18px" }}>🗄️</span>
                   </div>
-                  <h3>Projeto SQL (Data Analytics)</h3>
+                  <h3>Projeto SQL: 2 consultas</h3>
                   <p>
-                    Query analítica avançada com CTE, Regex para desduplicação de operadores, Partition Pruning e correlação com esteiras.
+                    Produtividade por operador nas esteiras e histórico de expedição da malha, com regras de negócio explícitas.
                   </p>
                 </div>
-                <span className="portfolio-launch-action">Ver Análise & Consulta SQL →</span>
+                <span className="portfolio-launch-action">Ver consultas →</span>
               </button>
 
               <button
@@ -408,16 +540,37 @@ export default function PortfolioHome() {
                 <div>
                   <div className="portfolio-launch-top">
                     <span className="portfolio-launch-badge" style={{ background: "#ecfdf5", color: "#065f46" }}>
-                      Google Cloud & Apps Script
+                      Web App
                     </span>
                     <span style={{ fontSize: "18px" }}>⚡</span>
                   </div>
-                  <h3>Projeto Apps Script (Leftover Control)</h3>
+                  <h3>Projeto Apps Script: 2 Web Apps</h3>
                   <p>
-                    Web App operacional de sobras e pátio: HtmlService templating, LockService de concorrência e chunking de CacheService.
+                    Leftover Control antecipa sobras antes do CPT; o Dash Gerencial reúne descarga, AWT e capacidade. Ambos com demonstração interativa.
                   </p>
                 </div>
-                <span className="portfolio-launch-action">Ver Web App & Arquitetura GAS →</span>
+                <span className="portfolio-launch-action">Ver demonstração →</span>
+              </button>
+
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("power-bi")}
+                style={{ textAlign: "left", cursor: "pointer" }}
+                type="button"
+              >
+                <div>
+                  <div className="portfolio-launch-top">
+                    <span className="portfolio-launch-badge" style={{ background: "#fef3c7", color: "#92400e" }}>
+                      Business Intelligence
+                    </span>
+                    <span style={{ fontSize: "18px" }}>📊</span>
+                  </div>
+                  <h3>Projeto Power BI: Last Mile e OTIF</h3>
+                  <p>
+                    Relatório publicado e interativo: entregas, insucessos e OTIF por hub e transportadora, com metas e desvios.
+                  </p>
+                </div>
+                <span className="portfolio-launch-action">Ver relatório →</span>
               </button>
             </div>
 
@@ -425,6 +578,7 @@ export default function PortfolioHome() {
                 SEÇÃO: BIOGRAFIA & TRAJETÓRIA PROFISSIONAL (APENAS NA PÁGINA INICIAL)
                 =================================================================== */}
             <section
+              className="portfolio-bio-section"
               id="biografia"
               style={{
                 padding: "0 48px 60px",
@@ -560,7 +714,8 @@ export default function PortfolioHome() {
               </div>
 
               {/* Formação Acadêmica & Licenças/Certificados */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
+              {/* min(320px, 100%): no celular a coluna não passa da largura da tela */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: "24px" }}>
                 {/* Formação Acadêmica */}
                 <div className="card" style={{ padding: "32px" }}>
                   <h3 style={{ fontSize: "20px", margin: "0 0 16px", color: "#0f172a", display: "flex", alignItems: "center", gap: "8px", fontWeight: 800 }}>
@@ -583,12 +738,12 @@ export default function PortfolioHome() {
                   </h3>
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {profileData.certifications.map((cert, idx) => (
-                      <div key={idx} style={{ background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div>
+                      <div key={idx} style={{ background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                        <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: "13px", fontWeight: 600, color: "#1e3048" }}>{cert.title}</div>
                           <div style={{ fontSize: "12px", color: "#64748b" }}>{cert.issuer}</div>
                         </div>
-                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563eb", background: "#eff6ff", padding: "3px 8px", borderRadius: "4px" }}>
+                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563eb", background: "#eff6ff", padding: "3px 8px", borderRadius: "4px", flexShrink: 0 }}>
                           {cert.year}
                         </span>
                       </div>
@@ -886,6 +1041,22 @@ export default function PortfolioHome() {
                   >
                     Projeto Apps Script ↗
                   </button>
+                  <button
+                    onClick={() => setActiveTab("power-bi")}
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "6px",
+                      background: "#f1f5f9",
+                      color: "#0f172a",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      border: "1px solid #cbd5e1",
+                      cursor: "pointer"
+                    }}
+                    type="button"
+                  >
+                    Projeto Power BI ↗
+                  </button>
                 </div>
               </div>
             </div>
@@ -922,8 +1093,7 @@ export default function PortfolioHome() {
               </div>
               <h2>Projetos & Soluções</h2>
               <p>
-                Acesse o ambiente analítico unificado contendo todos os indicadores operacionais,
-                painéis em tempo real e matrizes de governança.
+                Cada projeto mostra o problema, a solução, o passo a passo e o código. Todos com dados sintéticos.
               </p>
             </header>
 
@@ -942,21 +1112,21 @@ export default function PortfolioHome() {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 800, color: "#2563eb", textTransform: "uppercase", background: "#eff6ff", padding: "4px 10px", borderRadius: "999px" }}>
-                      Hub Central
+                      Hub central
                     </span>
                     <span style={{ fontSize: "24px" }}>🏛️</span>
                   </div>
-                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Portal Completo (Hub)</h3>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Portal de Indicadores</h3>
                   <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
-                    Plataforma completa agregando todos os módulos de inteligência: Operação em Tempo Real (Esteiras, HC, Inbound, Packing, Outbound), Matriz Executiva GEROT & KPIs Performance (Cost, Quality, Speed), People Track e One Pages Operacionais.
+                    Painéis em tempo real (esteiras, HC, inbound, packing e outbound), matriz de KPIs GEROT (custo, qualidade e velocidade), People e One Pages operacionais.
                   </p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "#166534", background: "#f0fdf4", padding: "4px 8px", borderRadius: "4px" }}>
-                    ✓ Todos os Indicadores Integrados
+                    ✓ Indicadores integrados
                   </span>
                   <span style={{ fontSize: "14px", fontWeight: 700, color: "#2563eb", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    Abrir Portal Completo (Hub) →
+                    Abrir portal →
                   </span>
                 </div>
               </Link>
@@ -979,21 +1149,21 @@ export default function PortfolioHome() {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 800, color: "#065f46", textTransform: "uppercase", background: "#d1fae5", padding: "4px 10px", borderRadius: "999px" }}>
-                      Pipeline & Automação
+                      Automação
                     </span>
                     <span style={{ fontSize: "24px" }}>🐍</span>
                   </div>
-                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Python (Robô de TOs)</h3>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Python: 3 automações</h3>
                   <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
-                    Pipeline autônomo em Python para extração de dezenas de milhares de Ordens de Transporte (TOs), autenticação segura SSO/CSRF, deduplicação em memória com Pandas e ingestão em lote no Google Sheets API v4.
+                    Robô de TOs (coleta e carga no Google Sheets em menos de 15 s), Coleta SOC (relatório semanal automático) e Relatório ABS (envio seguro por e-mail).
                   </p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "#166534", background: "#f0fdf4", padding: "4px 8px", borderRadius: "4px" }}>
-                    ✓ Código Sanitizado & Arquitetura
+                    ✓ 3 casos com passo a passo
                   </span>
                   <span style={{ fontSize: "14px", fontWeight: 700, color: "#10b981", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    Explorar Projeto Python →
+                    Ver projeto →
                   </span>
                 </div>
               </button>
@@ -1016,21 +1186,21 @@ export default function PortfolioHome() {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 800, color: "#6d28d9", textTransform: "uppercase", background: "#ede9fe", padding: "4px 10px", borderRadius: "999px" }}>
-                      Modelagem &amp; Otimização
+                      Análise de dados
                     </span>
                     <span style={{ fontSize: "24px" }}>🗄️</span>
                   </div>
-                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto SQL (Produtividade em Esteiras)</h3>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto SQL: produtividade e expedição</h3>
                   <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
-                    Engenharia analítica de alto desempenho: CTE com Regex para normalização de chaves de operadores, poda de partições com -95% de varredura no Data Lake e cruzamento resiliente com telemetria horária de postos físicos.
+                    Duas consultas em Trino/Presto: produtividade por operador nas esteiras, com 95% menos leitura de dados, e histórico de expedição da malha Linehaul em 8 etapas.
                   </p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "#6d28d9", background: "#f5f3ff", padding: "4px 8px", borderRadius: "4px" }}>
-                    ✓ Destrinchamento Completo &amp; Cláusulas
+                    ✓ Regras de negócio e código
                   </span>
                   <span style={{ fontSize: "14px", fontWeight: 700, color: "#8b5cf6", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    Explorar Projeto SQL →
+                    Ver projeto →
                   </span>
                 </div>
               </button>
@@ -1057,17 +1227,54 @@ export default function PortfolioHome() {
                     </span>
                     <span style={{ fontSize: "24px" }}>⚡</span>
                   </div>
-                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Apps Script (Leftover Control &amp; Pátio)</h3>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Apps Script: 2 Web Apps</h3>
                   <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
-                    Aplicação web operacional completa: HtmlService com micro-componentes, LockService contra race conditions, particionamento de CacheService (70KB) e leitura atômica em lote no Google Sheets.
+                    Leftover Control projeta sobras por destino antes do corte de CPT. Dash Gerencial Inbound cruza programação, fila e stage-in para mostrar aderência, AWT e backlog contra a capacidade.
                   </p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "#065f46", background: "#d1fae5", padding: "4px 8px", borderRadius: "4px" }}>
-                    ✓ Web App Interativo &amp; Código Completo
+                    ✓ Demonstração interativa
                   </span>
                   <span style={{ fontSize: "14px", fontWeight: 700, color: "#059669", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    Explorar Projeto Apps Script →
+                    Ver projeto →
+                  </span>
+                </div>
+              </button>
+
+              {/* Card Projeto Power BI */}
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("power-bi")}
+                style={{
+                  textAlign: "left",
+                  cursor: "pointer",
+                  padding: "32px",
+                  borderLeft: "5px solid #f59e0b",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between"
+                }}
+                type="button"
+              >
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 800, color: "#92400e", textTransform: "uppercase", background: "#fef3c7", padding: "4px 10px", borderRadius: "999px" }}>
+                      Power BI &amp; DAX
+                    </span>
+                    <span style={{ fontSize: "24px" }}>📊</span>
+                  </div>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Power BI: Last Mile e OTIF</h3>
+                  <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
+                    Modelo em estrela com 55 medidas DAX e relatório de 4 páginas publicado: metas por hub, inteligência de tempo e OTIF separado em prazo e completude.
+                  </p>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: "4px" }}>
+                    ✓ Relatório interativo
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#b45309", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    Ver projeto →
                   </span>
                 </div>
               </button>
@@ -1076,8 +1283,14 @@ export default function PortfolioHome() {
         )}
 
         {/* VIEW 4: PROJETO PYTHON */}
-        {activeTab === "python" && (
+        {activeTab === "python" && pythonSubCase === "robo-tos" && (
           <PythonProjectView onBackToCapa={() => setActiveTab("capa")} />
+        )}
+        {activeTab === "python" && pythonSubCase === "coleta-soc" && (
+          <PythonSocColetaView onBackToCapa={() => setActiveTab("capa")} />
+        )}
+        {activeTab === "python" && pythonSubCase === "relatorio-abs" && (
+          <PythonAbsReportView onBackToCapa={() => setActiveTab("capa")} />
         )}
 
         {/* VIEW 5: PROJETO SQL */}
@@ -1086,11 +1299,18 @@ export default function PortfolioHome() {
         )}
 
         {/* VIEW 6: PROJETO APPS SCRIPT */}
-        {activeTab === "apps-script" && (
+        {activeTab === "apps-script" && appsScriptSubCase === "leftover" && (
           <AppsScriptProjectView
-            initialSubProject={appsScriptSubCase}
             onBackToCapa={() => setActiveTab("capa")}
           />
+        )}
+        {activeTab === "apps-script" && appsScriptSubCase === "dash-gerencial" && (
+          <AppsScriptDashGerencialView onBackToCapa={() => setActiveTab("capa")} />
+        )}
+
+        {/* VIEW 7: PROJETO POWER BI */}
+        {activeTab === "power-bi" && (
+          <PowerBiProjectView onBackToCapa={() => setActiveTab("capa")} />
         )}
       </main>
 

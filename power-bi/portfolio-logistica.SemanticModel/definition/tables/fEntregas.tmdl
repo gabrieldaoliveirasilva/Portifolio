@@ -1,0 +1,172 @@
+/// Fato diária de entregas Last Mile no grão Data x Hub x Transportadora. Dados sintéticos e determinísticos (sem Number.Random), estáveis entre atualizações.
+table fEntregas
+	lineageTag: 938d57ce-8044-49c0-b467-2fbf7f191882
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 3795cd49-7361-4904-92ab-cbaf0e680bfb
+		sourceColumn: Data
+
+	column HubID
+		dataType: string
+		isHidden
+		lineageTag: 41c3595e-6201-40d5-8e7d-b071074375a3
+		sourceColumn: HubID
+
+	column TransportadoraID
+		dataType: string
+		isHidden
+		lineageTag: 22289a14-c3b3-4a48-9188-19e303043951
+		sourceColumn: TransportadoraID
+
+	column Despachados
+		dataType: int64
+		isHidden
+		lineageTag: 14d26b53-d89a-4108-80e2-12de8b9bb43b
+		summarizeBy: sum
+		sourceColumn: Despachados
+
+	column Entregues
+		dataType: int64
+		isHidden
+		lineageTag: 5280387a-56d3-49fa-9042-cd0551057f6f
+		summarizeBy: sum
+		sourceColumn: Entregues
+
+	column EntreguesNoPrazo
+		dataType: int64
+		isHidden
+		lineageTag: 7b6aebaf-2f03-4a69-a1b3-0a80e9d39108
+		summarizeBy: sum
+		sourceColumn: EntreguesNoPrazo
+
+	column Insucessos
+		dataType: int64
+		isHidden
+		lineageTag: 601282be-2c4b-4a8c-adb1-36843bfa7a4c
+		summarizeBy: sum
+		sourceColumn: Insucessos
+
+	column Devolvidos
+		dataType: int64
+		isHidden
+		lineageTag: cb1b633a-4826-4021-bd28-275a498e516b
+		summarizeBy: sum
+		sourceColumn: Devolvidos
+
+	column Rotas
+		dataType: int64
+		isHidden
+		lineageTag: eb0f5628-ebcd-4f27-b305-d2dce831c139
+		summarizeBy: sum
+		sourceColumn: Rotas
+
+	column KmRodados
+		dataType: double
+		isHidden
+		lineageTag: f2099cd7-c179-4f50-80e9-7976df542623
+		summarizeBy: sum
+		sourceColumn: KmRodados
+
+	column CustoTotal
+		dataType: double
+		isHidden
+		lineageTag: 82b7912a-65d2-4674-b04e-361441480d03
+		summarizeBy: sum
+		sourceColumn: CustoTotal
+
+	/// Pacotes entregues com todos os volumes e sem avaria (In Full).
+	column EntreguesCompletos
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0e254e41-912c-4ec6-86dd-c60871b953a6
+		summarizeBy: sum
+		sourceColumn: EntreguesCompletos
+
+	/// Pacotes entregues no prazo e completos ao mesmo tempo (OTIF).
+	column EntreguesOTIF
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b5efc963-6ce9-4b0d-b43a-0be1399659d5
+		summarizeBy: sum
+		sourceColumn: EntreguesOTIF
+
+	partition fEntregas = m
+		mode: import
+		source =
+				let
+				    Inicio = #date(2026, 7, 1),
+				    Fim = #date(2026, 12, 20),
+				    Datas = List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)),
+				
+				    // HubID, capacidade/dia, qualidade base, índice, km base por rota, IF base (entrega completa)
+				    Hubs = {
+				        {"LMH-01", 5200, 0.986, 1, 38, 0.990},
+				        {"LMH-02", 4600, 0.972, 2, 42, 0.978},
+				        {"LMH-03", 4900, 0.983, 3, 40, 0.987},
+				        {"LMH-04", 3800, 0.974, 4, 63, 0.984},
+				        {"LMH-05", 3500, 0.954, 5, 68, 0.971},
+				        {"LMH-06", 2400, 0.962, 6, 118, 0.983},
+				        {"LMH-07", 2100, 0.946, 7, 126, 0.966},
+				        {"LMH-08", 1800, 0.952, 8, 94, 0.975}
+				    },
+				
+				    // TransportadoraID, participação no volume, fator de qualidade, índice, custo/km, custo fixo/rota, pacotes/rota, OTD base, ajuste de IF
+				    Transp = {
+				        {"TR-01", 0.40, 1.000, 1, 2.35, 180, 96, 0.955, 0.002},
+				        {"TR-02", 0.30, 0.995, 2, 2.10, 165, 92, 0.945, 0.000},
+				        {"TR-03", 0.18, 0.986, 3, 0.95, 70, 38, 0.935, -0.007},
+				        {"TR-04", 0.12, 0.982, 4, 1.40, 105, 55, 0.925, -0.004}
+				    },
+				
+				    // Pseudoaleatório determinístico em [0, 1)
+				    Rnd = (s as number) as number =>
+				        let x = Number.Sin(s * 12.9898) * 43758.5453 in x - Number.RoundDown(x),
+				
+				    Linhas = List.Combine(List.Transform(Datas, (d) =>
+				        let
+				            n = Duration.Days(d - Inicio),
+				            dow = Date.DayOfWeek(d, Day.Monday),
+				            fatorDia = if dow = 6 then 0.45 else if dow = 5 then 0.80 else 1.0,
+				            pico = if Date.Month(d) = 11 and Date.Day(d) >= 20 then 1.30 else if Date.Month(d) = 12 then 1.22 else 1.0,
+				            tendencia = 1 + n * 0.0011
+				        in
+				            List.Combine(List.Transform(Hubs, (h) =>
+				                List.Transform(Transp, (t) =>
+				                    let
+				                        seed = (n + 1) * 97 + h{3} * 13 + t{3} * 7,
+				                        r1 = Rnd(seed), r2 = Rnd(seed + 0.37), r3 = Rnd(seed + 0.71), r4 = Rnd(seed + 0.13), r5 = Rnd(seed + 0.53), r6 = Rnd(seed + 0.89), r7 = Rnd(seed + 0.29),
+				                        despachados = Number.Round(h{1} * t{1} * fatorDia * pico * tendencia * (0.90 + 0.20 * r1)),
+				                        pctEntrega = List.Min({0.995, h{2} * t{2} + (r2 - 0.5) * 0.03 - (if pico > 1 then 0.012 else 0)}),
+				                        entregues = Number.Round(despachados * pctEntrega),
+				                        insucessos = despachados - entregues,
+				                        pctPrazo = List.Min({0.995, t{7} + (h{2} - 0.96) * 0.8 + (r3 - 0.5) * 0.04 - (if pico > 1 then 0.025 else 0)}),
+				                        noPrazo = Number.Round(entregues * pctPrazo),
+				                        // IF: entregue com todos os volumes e sem avaria
+				                        pctIF = List.Min({0.999, h{5} + t{8} + (r6 - 0.5) * 0.012 - (if pico > 1 then 0.006 else 0)}),
+				                        completos = Number.Round(entregues * pctIF),
+				                        // OTIF: parte das falhas de OT e IF ocorre no mesmo pacote (sobreposição de 25% a 45%)
+				                        falhaOT = entregues - noPrazo, falhaIF = entregues - completos,
+				                        falhaAmbos = Number.Round(List.Min({falhaOT, falhaIF}) * (0.25 + 0.20 * r7)),
+				                        otif = entregues - falhaOT - falhaIF + falhaAmbos,
+				                        devolvidos = Number.Round(insucessos * (0.22 + 0.18 * r4)),
+				                        rotas = if despachados = 0 then 0 else Number.RoundUp(despachados / (t{6} * (0.92 + 0.16 * r5))),
+				                        km = Number.Round(rotas * h{4} * (0.88 + 0.24 * r3), 1),
+				                        custo = Number.Round(km * t{4} + rotas * t{5}, 2)
+				                    in
+				                        {d, h{0}, t{0}, despachados, entregues, noPrazo, insucessos, devolvidos, rotas, km, custo, completos, otif}
+				                )
+				            ))
+				    )),
+				
+				    Tabela = #table(
+				        type table [Data = date, HubID = text, TransportadoraID = text, Despachados = Int64.Type, Entregues = Int64.Type, EntreguesNoPrazo = Int64.Type, Insucessos = Int64.Type, Devolvidos = Int64.Type, Rotas = Int64.Type, KmRodados = number, CustoTotal = number, EntreguesCompletos = Int64.Type, EntreguesOTIF = Int64.Type],
+				        Linhas
+				    )
+				in
+				    Tabela
+
