@@ -2,6 +2,7 @@
 // UI is rendered by components/historico-outbound-page.tsx.
 import { HISTORICO_CACHE_TTL_MS, getHistoricoOutboundSpreadsheetId, readSheetRows } from "./data-source";
 import { withComputedCache } from "./computed-cache";
+import { createMockRandom, mockClock, mockOperationalIndex, mockSaoPauloHour, mockWeekday } from "./mock-random";
 
 const OPERATION_HOURS = Array.from({ length: 24 }, (_, index) => (index + 6) % 24);
 const HISTORICO_OUTBOUND_RANGE = "A:BR";
@@ -356,8 +357,23 @@ export function generateMockHistoricoOutboundData(): HistoricoOutboundData {
     "HUB_VITORIA_01",
     "HUB_POUSO_ALEGRE_01"
   ];
-  const vehicleTypes = ["CARRETA", "TRUCK", "BITREM", "TOCO"];
+  // O tipo de veículo define a faixa de pedidos da viagem.
+  const vehicleProfiles = [
+    { tipo: "CARRETA", minOrders: 2400, maxOrders: 3800 },
+    { tipo: "TRUCK", minOrders: 1300, maxOrders: 2400 },
+    { tipo: "BITREM", minOrders: 3600, maxOrders: 5200 },
+    { tipo: "TOCO", minOrders: 700, maxOrders: 1300 }
+  ];
+  const vehicleWeights = [4.5, 3, 1.2, 1.3];
   const plates = ["TRK-4B11", "CAR-2C77", "BIT-9A32", "TRK-5E90", "CAR-7F43", "TOCO-1D20", "CAR-8H65"];
+  // Peso de expedições por hora do dia (índice 0 = 0h): picos antes dos cortes da
+  // manhã (5h-7h), do almoço (12h-13h) e da noite (19h-21h).
+  const departureWeights = [
+    0.8, 0.6, 0.5, 0.6, 0.9, 1.3, 1.5, 1.2, 0.8, 0.6, 0.7, 1.0,
+    1.3, 1.2, 0.9, 0.7, 0.8, 1.0, 1.2, 1.45, 1.6, 1.5, 1.2, 1.0
+  ];
+  // Volume por dia da semana (0 = domingo): terça a sexta concentram a expedição.
+  const weekdayFactor = [0.7, 1.05, 1.12, 1.08, 1.02, 1.1, 0.82];
 
   const today = new Intl.DateTimeFormat("en-CA", {
     day: "2-digit",
@@ -365,6 +381,7 @@ export function generateMockHistoricoOutboundData(): HistoricoOutboundData {
     timeZone: "America/Sao_Paulo",
     year: "numeric"
   }).format(new Date());
+  const currentIndex = mockOperationalIndex(mockSaoPauloHour());
 
   const dates: string[] = [];
   for (let i = 6; i >= 0; i--) {
@@ -377,45 +394,75 @@ export function generateMockHistoricoOutboundData(): HistoricoOutboundData {
   let tripSeq = 200;
 
   dates.forEach((dateStr) => {
-    const tripsPerDay = 12;
-    for (let t = 0; t < tripsPerDay; t++) {
+    // Uma semente por data: os dias passados não mudam quando um novo dia entra na janela.
+    const random = createMockRandom(`historico-outbound-${dateStr}`);
+    const isToday = dateStr === today;
+    const tripsPerDay = Math.max(6, Math.round(random.between(10, 14) * weekdayFactor[mockWeekday(dateStr)]));
+    const allTrips = Array.from({ length: tripsPerDay }, () => ({
+      hour: random.weightedIndex(departureWeights),
+      minute: random.int(0, 59)
+    })).sort((a, b) => mockOperationalIndex(a.hour) - mockOperationalIndex(b.hour) || a.minute - b.minute);
+    // Hoje só entram as viagens até a hora atual; as últimas ainda estão carregando ou aguardando.
+    const trips = isToday ? allTrips.filter((trip) => mockOperationalIndex(trip.hour) <= currentIndex) : allTrips;
+
+    trips.forEach((trip, index) => {
       tripSeq += 1;
-      const hour = (6 + t * 2) % 24;
+      const hour = trip.hour;
       const turno: "T1" | "T2" | "T3" = hour >= 6 && hour < 14 ? "T1" : hour >= 14 && hour < 22 ? "T2" : "T3";
-      const destino = destinations[(t + tripSeq) % destinations.length];
-      const vehicle = vehicleTypes[(t + tripSeq) % vehicleTypes.length];
-      const plate = plates[(t + tripSeq) % plates.length];
-      const isToday = dateStr === today;
-      const statusAgrupado = isToday && t >= 10 ? "Em Carregamento" : isToday && t >= 11 ? "Aguardando" : "Expedido";
+      const destino = random.pick(destinations);
+      const vehicle = vehicleProfiles[random.weightedIndex(vehicleWeights)];
+      const plate = random.pick(plates);
+      const remaining = trips.length - index;
+      const statusAgrupado = isToday && remaining === 1 ? "Aguardando" : isToday && remaining <= 3 ? "Em Carregamento" : "Expedido";
 
-      const ordersSaca = 500 + ((tripSeq * 83) % 2000);
-      const ordersScuttle = 300 + ((tripSeq * 53) % 1100);
-      const ordersPallet = 120 + ((tripSeq * 37) % 500);
-      const totalOrders = ordersSaca + ordersScuttle + ordersPallet;
+      const totalOrders = random.int(vehicle.minOrders, vehicle.maxOrders);
+      // Cerca de 5% das viagens vêm só com scuttle e pallet, sem sacas.
+      const semSaca = random.chance(0.05);
+      const ordersSaca = semSaca ? 0 : Math.round(totalOrders * random.between(0.5, 0.66));
+      const ordersScuttle = Math.round(totalOrders * (semSaca ? random.between(0.55, 0.7) : random.between(0.22, 0.32)));
+      const ordersPallet = totalOrders - ordersSaca - ordersScuttle;
 
-      const toSaca = Math.round(ordersSaca / 24);
-      const toScuttle = Math.round(ordersScuttle / 35);
-      const toPallet = Math.round(ordersPallet / 50);
+      const toSaca = semSaca ? 0 : Math.max(1, Math.round(ordersSaca / random.between(14, 28)));
+      const toScuttle = Math.max(1, Math.round(ordersScuttle / random.between(28, 40)));
+      const toPallet = Math.max(1, Math.round(ordersPallet / random.between(40, 60)));
       const toTotal = toSaca + toScuttle + toPallet;
 
-      const tempoCarregamentoMin = 35 + ((tripSeq * 15) % 50);
-      const hourStr = String(hour).padStart(2, "0");
-      const cptStatus = tripSeq % 11 === 0 ? "Atrasado" : tripSeq % 4 === 0 ? "Adiantado" : "No Prazo";
+      // Espera maior nos picos de expedição e alguns casos fora do padrão.
+      const isPeak = departureWeights[hour] >= 1.3;
+      let tempoFilaMin = random.between(6, 24) + (isPeak ? random.between(6, 22) : 0);
+      if (random.chance(0.06)) tempoFilaMin += random.between(35, 80);
+      tempoFilaMin = Math.round(tempoFilaMin);
+      // Carregamento proporcional ao volume, com algumas paradas longas.
+      let tempoCarregamentoMin = 22 + totalOrders / 65 + random.between(-8, 12);
+      if (random.chance(0.06)) tempoCarregamentoMin += random.between(20, 45);
+      tempoCarregamentoMin = Math.round(tempoCarregamentoMin);
+
+      const partidaMin = hour * 60 + trip.minute;
+      // A maior parte sai no horário; cerca de 15% das viagens saem com atraso.
+      const atrasoPartidaMin = random.chance(0.15) ? random.int(21, 60) : random.int(-20, 18);
+      const chegadaOrigemMin = partidaMin - tempoFilaMin - tempoCarregamentoMin;
+      const chegadaDestinoMin = partidaMin + random.int(240, 540);
+      const atrasoDestinoMin = random.int(-25, 40);
+      const unsealMin = chegadaDestinoMin + random.int(10, 40);
+      const cptStatus = atrasoPartidaMin > 20 ? "Atrasado" : atrasoPartidaMin < -10 ? "Adiantado" : "No Prazo";
+      const etaStatus = atrasoDestinoMin > 15 ? "Atrasado" : atrasoDestinoMin < -15 ? "Adiantado" : "No Prazo";
+
+      const tosMais200 = random.int(0, 4);
 
       linhas.push({
         dataExpedicao: dateStr,
         dataOperacional: dateStr,
         dataPlanejada: dateStr,
         horaExpedicao: hour,
-        horaLabel: `${hourStr}:00`,
+        horaLabel: `${String(hour).padStart(2, "0")}:00`,
         turno,
         statusAgrupado,
-        solicitationBy: tripSeq % 3 === 0 ? "LH_FIELD" : "LH_PLANNING",
+        solicitationBy: random.chance(0.35) ? "LH_FIELD" : "LH_PLANNING",
         tripNumber: `LT-OUT-${dateStr.replace(/-/g, "").slice(2)}-${String(tripSeq).slice(-3)}`,
         origin: "HUB_CENTRAL_01",
         destino,
         vehicleNumber: plate,
-        usedVehicle: vehicle,
+        usedVehicle: vehicle.tipo,
         totalOrders,
         ordersSaca,
         ordersScuttle,
@@ -426,21 +473,21 @@ export function generateMockHistoricoOutboundData(): HistoricoOutboundData {
         toPallet,
         toOthers: 0,
         toTotal,
-        saidaOrigem: `${hourStr}:40`,
-        chegadaPlanejadaOrigem: `${hourStr}:00`,
-        partidaPlanejadaOrigem: `${hourStr}:45`,
-        chegadaRealizadaOrigem: `${hourStr}:05`,
-        partidaRealizadaOrigem: `${hourStr}:40`,
-        chegadaPlanejadaDestino: `${String((hour + 6) % 24).padStart(2, "0")}:00`,
-        chegadaRealizadaDestino: `${String((hour + 6) % 24).padStart(2, "0")}:10`,
-        unsealDatetime: `${String((hour + 6) % 24).padStart(2, "0")}:30`,
-        unloadedDatetime: `${String((hour + 7) % 24).padStart(2, "0")}:20`,
-        latestUpdate: `${hourStr}:50`,
+        saidaOrigem: mockClock(partidaMin),
+        chegadaPlanejadaOrigem: mockClock(chegadaOrigemMin - random.int(-10, 20)),
+        partidaPlanejadaOrigem: mockClock(partidaMin - atrasoPartidaMin),
+        chegadaRealizadaOrigem: mockClock(chegadaOrigemMin),
+        partidaRealizadaOrigem: mockClock(partidaMin),
+        chegadaPlanejadaDestino: mockClock(chegadaDestinoMin - atrasoDestinoMin),
+        chegadaRealizadaDestino: mockClock(chegadaDestinoMin),
+        unsealDatetime: mockClock(unsealMin),
+        unloadedDatetime: mockClock(unsealMin + random.int(40, 90)),
+        latestUpdate: mockClock(partidaMin + random.int(2, 15)),
         statusCpt: cptStatus,
-        statusEtaDestino: "No Prazo",
+        statusEtaDestino: etaStatus,
         tempoDescargaHoras: Math.round((tempoCarregamentoMin / 60) * 100) / 100,
         tempoDescargaAjustadoHoras: Math.round((tempoCarregamentoMin / 60) * 100) / 100,
-        classificacaoStatusViagem: "CONCLUIDO",
+        classificacaoStatusViagem: statusAgrupado === "Expedido" ? "CONCLUIDO" : "EM ANDAMENTO",
         contagemTosSacas: toSaca,
         contagemTosScuttleOrPallet: toScuttle + toPallet,
         contagemIdsSacas: ordersSaca,
@@ -453,23 +500,23 @@ export function generateMockHistoricoOutboundData(): HistoricoOutboundData {
         contagemTosScuttleOrPalletTransbordo: 0,
         contagemIdsSacasTransbordo: 0,
         contagemIdsScuttleOrPalletsTransbordo: 0,
-        contagemTosPOrPpNaoTransbordo: Math.round(toSaca * 0.4),
+        contagemTosPOrPpNaoTransbordo: Math.round(toSaca * random.between(0.34, 0.46)),
         contagemTosPOrPpTransbordo: 0,
-        contagemTosMNaoTransbordo: Math.round(toSaca * 0.35),
+        contagemTosMNaoTransbordo: Math.round(toSaca * random.between(0.28, 0.36)),
         contagemTosMTransbordo: 0,
-        contagemTosGNaoTransbordo: Math.round(toSaca * 0.25),
+        contagemTosGNaoTransbordo: Math.round(toSaca * random.between(0.18, 0.28)),
         contagemTosGTransbordo: 0,
         contagemTosBulkyOrUltrabulkyNaoTransbordo: toPallet,
         contagemTosBulkyOrUltrabulkyTransbordo: 0,
-        contagemTosMais200NaoTransbordo: 2,
+        contagemTosMais200NaoTransbordo: tosMais200,
         contagemTosMais200Transbordo: 0,
-        contagemIdsMais200NaoTransbordo: 28,
+        contagemIdsMais200NaoTransbordo: tosMais200 * random.int(10, 18),
         contagemIdsMais200Transbordo: 0,
-        tempoFilaMs: 15 * 60 * 1000,
+        tempoFilaMs: tempoFilaMin * 60 * 1000,
         tempoDocaMs: tempoCarregamentoMin * 60 * 1000,
-        tempoTotalMs: (15 + tempoCarregamentoMin) * 60 * 1000
+        tempoTotalMs: (tempoFilaMin + tempoCarregamentoMin) * 60 * 1000
       });
-    }
+    });
   });
 
   return {

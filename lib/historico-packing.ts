@@ -1,6 +1,7 @@
 // AI maintenance map: source mapping, filters and aggregations for Historico
 // Prod Esteiras. Its UI lives in components/historico-packing-page.tsx.
 import { HISTORICO_CACHE_TTL_MS, getHistoricoPackingSpreadsheetId, readSheetRows } from "./data-source";
+import { MOCK_HOUR_LOAD, createMockRandom, mockWeekday } from "./mock-random";
 
 const OPERATION_HOURS = Array.from({ length: 24 }, (_, index) => (index + 6) % 24);
 const FIFO_ORDER = ["0-1h", "1-2h", "2-6h", "6-12h", "12-24h", "24-48h", "48-72h", ">72h"];
@@ -405,44 +406,65 @@ export function emptyHistoricoPackingData(
 
 export function generateMockHistoricoPackingRawRows(): Record<string, string>[] {
   const rows: Record<string, string>[] = [];
-  const unitizadores = ["SACA", "SCUTTLE"];
+  // Cada esteira tem capacidade por hora e desempenho próprios, para que o ranking e a
+  // eficiência por esteira fiquem diferentes entre si.
+  const esteiras = [
+    { nome: "ESTEIRA 01", capacidade: 380, desempenho: 1.04 },
+    { nome: "ESTEIRA 02", capacidade: 360, desempenho: 0.95 },
+    { nome: "ESTEIRA 03", capacidade: 400, desempenho: 1.08 },
+    { nome: "ESTEIRA 04", capacidade: 340, desempenho: 0.88 },
+    { nome: "ESTEIRA 05", capacidade: 320, desempenho: 1.0 },
+    { nome: "ESTEIRA 06", capacidade: 300, desempenho: 0.93 }
+  ];
   const perfis = ["P", "M", "G", "BULKY"];
+  const perfilWeights = [38, 32, 22, 8];
   const fifos = ["0-1h", "1-2h", "2-6h", "6-12h", "12-24h", "24-48h"];
+  const fifoWeights = [34, 26, 20, 11, 6, 3];
+  // Volume por dia da semana (0 = domingo): a meta acompanha a previsão de volume do dia.
+  const weekdayFactor = [0.72, 1.12, 1.08, 1.0, 0.98, 1.05, 0.85];
+  // Ajuste de desempenho por turno: o T1 rende mais e a madrugada (T3) rende menos.
+  const ajusteTurno = { T1: 0.04, T2: -0.01, T3: -0.05 };
 
   for (let offset = 0; offset >= -6; offset--) {
     const dateStr = saoPauloDateKey(offset);
-    const [year, month, day] = dateStr.split("-").map(Number);
-    const dateObj = new Date(Date.UTC(year, month - 1, day));
-    const dayNumber = dateObj.getUTCDay() || 7;
-    dateObj.setUTCDate(dateObj.getUTCDate() + 4 - dayNumber);
-    const yearStart = new Date(Date.UTC(dateObj.getUTCFullYear(), 0, 1));
-    const semana = `W${String(Math.ceil(((dateObj.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)).padStart(2, "0")}`;
+    // Uma semente por data: os dias passados não mudam quando um novo dia entra na janela.
+    const random = createMockRandom(`historico-packing-${dateStr}`);
+    const semana = isoWeek(dateStr);
+    const volumeDia = weekdayFactor[mockWeekday(dateStr)] * random.between(0.95, 1.05);
 
-    for (let h = 0; h < 24; h += 2) {
-      const turno = turnFromHour(h);
-      for (let e = 1; e <= 6; e++) {
-        const esteira = `ESTEIRA 0${e}`;
-        const u = unitizadores[(h + e) % unitizadores.length];
-        const p = perfis[(h + e * 2) % perfis.length];
-        const f = fifos[(h + e * 3) % fifos.length];
-        const seed = (Math.abs(offset) * 100 + h * 10 + e) % 17;
-        const real = 240 + seed * 28 + e * 15;
-        const meta = 320 + e * 20;
+    esteiras.forEach((esteira) => {
+      const desempenhoDia = esteira.desempenho + random.between(-0.05, 0.05);
 
-        rows.push({
-          cutoff_data: dateStr,
-          Hora: `${h}h`,
-          TURNO: turno,
-          SEMANA: semana,
-          nome_esteira: esteira,
-          pack_name: u,
-          parcel_size: p,
-          range_bwt: f,
-          contagem_shipment_id: String(real),
-          Meta: String(meta)
+      for (let h = 0; h < 24; h++) {
+        const meta = Math.round((esteira.capacidade * volumeDia * MOCK_HOUR_LOAD[h]) / 10) * 10;
+        let real = meta * (desempenhoDia + ajusteTurno[turnFromHour(h)]) * (1 + random.between(-0.08, 0.08));
+        // Parada pontual de equipamento derruba a produção da hora.
+        if (random.chance(0.04)) real *= random.between(0.45, 0.7);
+        real = Math.round(real);
+
+        // A produção da hora é dividida entre SACA e SCUTTLE, com perfil e FIFO sorteados.
+        const realSaca = Math.round(real * random.between(0.58, 0.72));
+        const partes = [
+          { unitizador: "SACA", real: realSaca },
+          { unitizador: "SCUTTLE", real: real - realSaca }
+        ];
+
+        partes.forEach((parte) => {
+          rows.push({
+            cutoff_data: dateStr,
+            Hora: `${h}h`,
+            TURNO: turnFromHour(h),
+            SEMANA: semana,
+            nome_esteira: esteira.nome,
+            pack_name: parte.unitizador,
+            parcel_size: perfis[random.weightedIndex(perfilWeights)],
+            range_bwt: fifos[random.weightedIndex(fifoWeights)],
+            contagem_shipment_id: String(parte.real),
+            Meta: String(meta)
+          });
         });
       }
-    }
+    });
   }
 
   return rows;
