@@ -2,7 +2,6 @@
  * ======================================================================================
  * PROJETO: PERFORMANCE MONITOR - DASHBOARD OPERACIONAL & TELEMETRIA
  * Ambiente: Google Apps Script (Runtime V8) • Web App via HtmlService
- * Padrão: Shopee Dash Framework & GAS Best Practices
  * Resiliência: 100% Mock Safe • Mapeamento Dinâmico de Cabeçalhos • CacheService Chunking
  * ======================================================================================
  */

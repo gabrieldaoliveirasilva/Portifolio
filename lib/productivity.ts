@@ -2,6 +2,7 @@
 // Live Prod Esteiras. Both pages read the raw sheet from the productivity ID.
 import { LIVE_CACHE_TTL_MS, getNewPageSpreadsheetId, readSheetRows } from "./data-source";
 import { withComputedCache } from "./computed-cache";
+import { MOCK_HOUR_LOAD, createMockRandom } from "./mock-random";
 import type { ProductivityBelt, ProductivityDashboard, ProductivityHour, ProductivityRawRow } from "./types";
 
 const PRODUCTIVITY_RAW_RANGE = "A:Q";
@@ -321,43 +322,88 @@ function buildProductivity(rows: ProductivityRawRow[]): ProductivityDashboard {
 
 function generateMockProductivityRows(): ProductivityRawRow[] {
   const today = saoPauloTodayKey();
-  const esteiras = ["ESTEIRA 01", "ESTEIRA 02", "ESTEIRA 03", "ESTEIRA 04", "PACKING MANUAL A", "PACKING MANUAL B"];
-  const operators = [
-    { id: "OP101", nome: "CARLOS MENDES" },
-    { id: "OP102", nome: "MARIANA ROCHA" },
-    { id: "OP103", nome: "LUCAS BARRETO" },
-    { id: "OP104", nome: "FERNANDO SOUZA" },
-    { id: "OP105", nome: "JULIANA PRADO" },
-    { id: "OP106", nome: "RODRIGO RAMOS" },
-    { id: "OP107", nome: "BEATRIZ LIMA" },
-    { id: "OP108", nome: "ALEXANDRE NEVES" }
+  const random = createMockRandom(`live-prod-${today}`);
+  // Cada esteira tem capacidade por hora, desempenho e equipe próprios, para que os
+  // velocímetros, os gaps e o ranking de colaboradores fiquem diferentes entre si.
+  const esteiras = [
+    { nome: "ESTEIRA 01", capacidade: 400, desempenho: 1.05, equipe: 4 },
+    { nome: "ESTEIRA 02", capacidade: 380, desempenho: 0.96, equipe: 4 },
+    { nome: "ESTEIRA 03", capacidade: 420, desempenho: 1.09, equipe: 4 },
+    { nome: "ESTEIRA 04", capacidade: 360, desempenho: 0.87, equipe: 3 },
+    { nome: "PACKING MANUAL A", capacidade: 300, desempenho: 1.01, equipe: 3 },
+    { nome: "PACKING MANUAL B", capacidade: 280, desempenho: 0.92, equipe: 3 }
   ];
+  const turnos = [
+    { turno: "T1", horas: [6, 7, 8, 9, 10, 11, 12, 13], ajuste: 0.05 },
+    { turno: "T2", horas: [14, 15, 16, 17, 18, 19, 20, 21], ajuste: -0.01 },
+    { turno: "T3", horas: [22, 23, 0, 1, 2, 3, 4, 5], ajuste: -0.06 }
+  ];
+  const firstNames = [
+    "CARLOS", "MARIANA", "LUCAS", "FERNANDA", "RODRIGO", "JULIANA", "BRUNO", "BEATRIZ", "ALEXANDRE", "CAMILA", "DIEGO",
+    "LETICIA", "RAFAEL", "PATRICIA", "THIAGO", "AMANDA", "GUSTAVO", "LARISSA", "FELIPE", "VANESSA", "EDUARDO"
+  ];
+  const lastNames = [
+    "MENDES", "ROCHA", "BARRETO", "SOUZA", "PRADO", "RAMOS", "LIMA", "NEVES", "CARDOSO",
+    "TEIXEIRA", "MOREIRA", "FREITAS", "ARAUJO", "PEREIRA", "CAMPOS", "MARTINS", "GOMES", "RIBEIRO"
+  ];
+  // Nome único para cada um dos 63 colaboradores (21 por turno): a cada volta na lista
+  // de nomes o sobrenome é deslocado em 8 posições, então nenhuma combinação se repete.
+  const operatorName = (index: number) =>
+    `${firstNames[index % firstNames.length]} ${lastNames[(index + Math.floor(index / firstNames.length) * 8) % lastNames.length]}`;
 
   const rows: ProductivityRawRow[] = [];
-  const hours = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+  let operatorSeq = 0;
 
-  esteiras.forEach((esteira, eIdx) => {
-    const metaBase = esteira.includes("PACKING") ? 280 : 380;
-    hours.forEach((h) => {
-      const turno = h < 14 ? "T1" : "T2";
-      const op = operators[(eIdx + h) % operators.length];
-      const shipments = Math.round(metaBase * (0.92 + ((eIdx * 7 + h * 13) % 22) / 100));
+  turnos.forEach((turno) => {
+    esteiras.forEach((esteira, eIdx) => {
+      const desempenhoTurno = esteira.desempenho + turno.ajuste + random.between(-0.04, 0.04);
+      const equipe = Array.from({ length: esteira.equipe }, (_, slot) => {
+        const index = operatorSeq++;
+        return {
+          id: `OP${101 + index}`,
+          nome: operatorName(index),
+          estacao: `STA-${String(eIdx * 4 + slot + 1).padStart(2, "0")}`,
+          atividade: esteira.nome.includes("PACKING") ? "Packing" : slot === 0 ? "Indução" : "Sorting",
+          habilidade: random.between(0.82, 1.18)
+        };
+      });
 
-      rows.push({
-        opsId: op.id,
-        nome: op.nome,
-        estacao: `STA-0${eIdx + 1}`,
-        atividade: esteira.includes("PACKING") ? "Packing" : "Sorting",
-        horasTrabalhadas: 1,
-        hin: `${String(h).padStart(2, "0")}:00`,
-        hout: `${String(h + 1).padStart(2, "0")}:00`,
-        cutoffData: today,
-        hora: `${String(h).padStart(2, "0")}h`,
-        esteira,
-        shipments,
-        turno,
-        metaHora: metaBase,
-        key: `${esteira}-${h}`
+      turno.horas.forEach((h) => {
+        const metaHora = Math.round((esteira.capacidade * MOCK_HOUR_LOAD[h]) / 10) * 10;
+        let shipments = metaHora * desempenhoTurno * (1 + random.between(-0.07, 0.07));
+        // Parada pontual de equipamento derruba a produção da hora.
+        if (random.chance(0.05)) shipments *= random.between(0.45, 0.7);
+        shipments = Math.round(shipments);
+
+        // Divide a produção da hora entre a equipe; às vezes um colaborador (no máximo um
+        // por hora) está em pausa e não produz naquela hora.
+        const ausente = random.chance(0.12) ? random.int(0, equipe.length - 1) : -1;
+        const pesos = equipe.map((op, slot) => (slot === ausente ? 0 : op.habilidade * random.between(0.9, 1.1)));
+        const totalPeso = pesos.reduce((sum, peso) => sum + peso, 0);
+        const partes = pesos.map((peso) => Math.floor((shipments * peso) / totalPeso));
+        partes[pesos.indexOf(Math.max(...pesos))] += shipments - partes.reduce((sum, parte) => sum + parte, 0);
+
+        const hh = String(h).padStart(2, "0");
+        equipe.forEach((op, slot) => {
+          if (pesos[slot] === 0) return;
+          rows.push({
+            opsId: op.id,
+            nome: op.nome,
+            estacao: op.estacao,
+            atividade: op.atividade,
+            horasTrabalhadas: 1,
+            hin: `${hh}:00`,
+            hout: `${String((h + 1) % 24).padStart(2, "0")}:00`,
+            // As horas de 0h a 5h pertencem ao dia operacional que começou às 6h de hoje.
+            cutoffData: h < 6 ? addDays(today, 1) : today,
+            hora: `${hh}h`,
+            esteira: esteira.nome,
+            shipments: partes[slot],
+            turno: turno.turno,
+            metaHora,
+            key: `${esteira.nome}-${h}`
+          });
+        });
       });
     });
   });

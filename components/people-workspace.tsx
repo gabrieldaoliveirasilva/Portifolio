@@ -5,25 +5,14 @@ import { useEffect, useState } from "react";
 import AppHeader from "@/components/app-header";
 import { useAutoCollapseSidebar } from "@/components/use-auto-collapse-sidebar";
 
-const PEOPLE_TRACK_URL =
-  "https://script.google.com/a/macros/shopee.com/s/AKfycbz5JZEubKOxgKr4c5CQF61AwLu3ecUV8Ui5V9tfMhRo3ua0R8WgCsHc0yA8gqSKThxv/exec";
-const REGISTRO_PRESENCA_URL =
-  "https://script.google.com/a/macros/shopee.com/s/AKfycbyycDhG_lameR4_fqpoR4VDFsTWnJLKwpNP9ONRI1_AdKQ6V4g4kP04_XdS4YUw6PtY/exec";
-const ABS_URL =
-  "https://script.google.com/a/macros/shopee.com/s/AKfycby8SO2v8COQ0XKs8C3fulyZosnIA3b7INsZB_xafaBwjdegYF7rZHybq1D0iKjdHVFVVQ/exec";
-const SPAN_URL =
-  "https://script.google.com/a/macros/shopee.com/s/AKfycbyvG4PN2xolJ2tpliGmYn3Fx8valA_xmzX7WPArLcQA64ov6_ejdOXtfz7hr8Dwb8-7/exec";
 const LOAD_TIMEOUT_MS = 25000;
 
 const sections = ["People Track", "Registro de presença", "ABS", "SPAN"] as const;
 type PeopleSection = (typeof sections)[number];
 
-const embeddedApps: Partial<Record<PeopleSection, string>> = {
-  "People Track": PEOPLE_TRACK_URL,
-  "Registro de presença": REGISTRO_PRESENCA_URL,
-  "ABS": ABS_URL,
-  "SPAN": SPAN_URL
-};
+// Os Web Apps originais rodam no Google Workspace da empresa e não são publicados neste portfólio.
+// Uma seção só vira iframe se ganhar aqui um Web App público (conta própria, dados sintéticos).
+const embeddedApps: Partial<Record<PeopleSection, string>> = {};
 
 export default function PeopleWorkspace() {
   const [activeSection, setActiveSection] = useState<PeopleSection>("People Track");
@@ -136,7 +125,7 @@ export default function PeopleWorkspace() {
           <section className="card people-section-placeholder">
             <span className="oraculo-option-eyebrow">People</span>
             <h2>{activeSection}</h2>
-            <p>Em construção</p>
+            <p>Ferramenta interna da operação, sem acesso público neste portfólio.</p>
           </section>
         )}
       </section>
