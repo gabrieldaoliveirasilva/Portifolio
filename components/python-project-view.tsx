@@ -1,6 +1,6 @@
 "use client";
 
-// Caso 1 do Projeto Python: robô de coleta de TOs (Ordens de Transporte) e gravação no Google Sheets.
+// Caso 1 do Projeto Python: pipeline de coleta de TOs (Ordens de Transporte) e gravação no Google Sheets.
 // Formato de apresentação gerencial: resumo executivo, passo a passo, decisões, código e execução em produção.
 // Credenciais, IDs e endpoints do código de exemplo são fictícios.
 import { ExecutiveSummary, PitchBox, StepList } from "@/components/case-presentation";
@@ -274,7 +274,7 @@ const etapas: CaseStep[] = [
 const decisoes = [
   {
     title: "Fórmulas da planilha preservadas",
-    text: "A supervisão já usava fórmulas de produtividade e SLA a partir da coluna L. O robô só limpa e grava A:K."
+    text: "A supervisão já usava fórmulas de produtividade e SLA a partir da coluna L. O pipeline só limpa e grava A:K."
   },
   {
     title: "Coleta sem sobrecarregar o sistema",
@@ -306,7 +306,7 @@ export default function PythonProjectView({ onBackToCapa }: PythonProjectViewPro
         accent={ACCENT}
         description={
           <>
-            Robô em Python que faz login na plataforma operacional, coleta as Ordens de Transporte (TOs) em embalagem e embaladas e atualiza a
+            Pipeline em Python que faz login na plataforma operacional, coleta as Ordens de Transporte (TOs) em embalagem e embaladas e atualiza a
             planilha de acompanhamento do turno em segundos, sem exportação manual.
           </>
         }
@@ -317,7 +317,7 @@ export default function PythonProjectView({ onBackToCapa }: PythonProjectViewPro
           { label: "Economia", value: "+15h / semana", note: "Sem exportação manual" }
         ]}
         kicker="Caso 1 · Python · RPA e ingestão de dados"
-        title="Robô de TOs: da plataforma operacional à planilha, sem exportação manual"
+        title="Pipeline de TOs: da plataforma operacional à planilha, sem exportação manual"
       />
 
       <section className="card" style={pyStyles.card} aria-labelledby="tos-resumo">
@@ -333,7 +333,7 @@ export default function PythonProjectView({ onBackToCapa }: PythonProjectViewPro
             },
             {
               label: "Solução",
-              text: "Um robô Python agendado que faz login, coleta as TOs em embalagem e embaladas e grava na planilha sem tocar nas fórmulas."
+              text: "Um pipeline Python agendado que faz login, coleta as TOs em embalagem e embaladas e grava na planilha sem tocar nas fórmulas."
             },
             {
               label: "Resultado",
@@ -351,7 +351,7 @@ export default function PythonProjectView({ onBackToCapa }: PythonProjectViewPro
         <p style={pyStyles.lead}>Do disparo agendado à planilha atualizada.</p>
         <StepList accent={ACCENT} steps={etapas} />
         <PitchBox>
-          &quot;Substituí a exportação manual por um robô agendado que coleta as TOs, trata os dados e atualiza a planilha em menos de 15
+          &quot;Substituí a exportação manual por um pipeline agendado que coleta as TOs, trata os dados e atualiza a planilha em menos de 15
           segundos, sem quebrar as fórmulas que a supervisão já usava.&quot;
         </PitchBox>
       </section>
@@ -382,7 +382,7 @@ export default function PythonProjectView({ onBackToCapa }: PythonProjectViewPro
         <h2 id="tos-producao" style={pyStyles.h2}>
           5. Execução em produção
         </h2>
-        <p style={pyStyles.lead}>O robô roda fora da máquina local, com agendamento, segredos protegidos e log de cada ciclo.</p>
+        <p style={pyStyles.lead}>O pipeline roda fora da máquina local, com agendamento, segredos protegidos e log de cada ciclo.</p>
         <div style={pyStyles.grid(220)}>
           {producao.map((p) => (
             <div key={p.title} style={{ ...pyStyles.box, borderTop: `3px solid ${ACCENT}` }}>
