@@ -186,7 +186,7 @@ export default function SqlProdutividadeView() {
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "14px" }}>
           {[
-            { label: "Leitura de dados", value: "-95% de varredura", note: "Só partições dos últimos 20 dias" },
+            { label: "Leitura de dados", value: "20 dias", note: "Só as partições necessárias" },
             { label: "Junção", value: "1 linha por operador", note: "Sem duplicar a produção" },
             { label: "Chave do operador", value: "Regex + LOWER", note: "ID extraído do texto" },
             { label: "Período", value: "Últimos 15 dias", note: "Fuso America/Sao_Paulo" }
@@ -232,7 +232,7 @@ export default function SqlProdutividadeView() {
         <StepList accent={ACCENT} steps={etapas} />
         <PitchBox>
           &quot;Resolvi uma chave de operador inconsistente com Regex, garanti uma linha por operador para não inflar a produção e limitei a
-          leitura às partições necessárias, reduzindo a varredura em 95%.&quot;
+          leitura às partições dos últimos 20 dias, em vez de varrer todo o histórico.&quot;
         </PitchBox>
       </section>
 

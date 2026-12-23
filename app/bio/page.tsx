@@ -140,10 +140,10 @@ export default function BioPage() {
               <strong>Stack Tecnológica:</strong> Desenvolvido com <strong>Next.js 14 App Router</strong>, <strong>React 18</strong> e <strong>TypeScript em modo Strict</strong>, assegurando zero erros de tipagem e manutenibilidade contínua.
             </p>
             <p style={{ fontSize: "13.5px", color: "#475569", lineHeight: 1.7, margin: "0 0 12px" }}>
-              <strong>Micro-SVGs Matemáticos:</strong> Em vez de carregar bibliotecas gráficas pesadas de terceiros (como Chart.js ou Recharts, que inflam o bundle em centenas de KB), todos os gráficos foram programados em <strong>SVGs nativos puros</strong> (&lt;5KB por componente), gerando renderização vetorial cristalina com latência zero.
+              <strong>Micro-SVGs Matemáticos:</strong> Em vez de carregar bibliotecas gráficas pesadas de terceiros (como Chart.js ou Recharts, que inflam o bundle em centenas de KB), todos os gráficos foram programados com <strong>SVG e CSS próprios</strong> (&lt;5KB de código por componente), sem nenhuma biblioteca de gráficos no pacote.
             </p>
             <div style={{ background: "#eff6ff", padding: "10px 14px", borderRadius: "6px", fontSize: "12.5px", color: "#1e40af" }}>
-              <strong>Performance:</strong> First Contentful Paint (FCP) de &lt;150ms, operando fluidamente mesmo em conexões Wi-Fi instáveis de galpão e coletores móveis.
+              <strong>Performance:</strong> No site publicado, o servidor responde em cerca de 90ms e a primeira pintura da tela ocorre entre 0,5s e 1s (medição sem limitação de rede).
             </div>
           </div>
 
@@ -154,10 +154,10 @@ export default function BioPage() {
               <h3 style={{ fontSize: "17px", margin: 0, color: "#1e293b", fontWeight: 700 }}>3. Pipeline de Dados &amp; Estratégia de Cache</h3>
             </div>
             <p style={{ fontSize: "13.5px", color: "#475569", lineHeight: 1.7, margin: "0 0 12px" }}>
-              <strong>Cache Multicamada SWR:</strong> Utiliza o padrão <em>Stale-While-Revalidate</em>. O frontend renderiza instantaneamente os dados em cache e faz revalidações assíncronas em segundo plano, garantindo zero spinners intrusivos.
+              <strong>Cache no Servidor:</strong> As leituras do Google Sheets ficam em cache no servidor (60s nas telas ao vivo e 2h nos históricos), pedidos simultâneos à mesma planilha viram uma única leitura e, se a planilha falhar, a tela usa o último dado válido. Sem planilha configurada, como no site público, as telas usam os dados sintéticos.
             </p>
             <p style={{ fontSize: "13.5px", color: "#475569", lineHeight: 1.7, margin: "0 0 12px" }}>
-              <strong>Engenharia Apps Script V2:</strong> Implementação de <code>LockService.getScriptLock()</code> para gravação atômica sem race conditions; particionamento de <code>CacheService</code> em chunks (para contornar a cota de 100KB); e leitura atômica em bloco com <code>batchGet</code>.
+              <strong>Engenharia Apps Script V2:</strong> Implementação de <code>LockService.getScriptLock()</code> para gravação atômica sem race conditions; particionamento de <code>CacheService</code> em chunks (para contornar a cota de 100KB); e leitura em bloco com <code>getValues()</code>.
             </p>
             <div style={{ background: "#eff6ff", padding: "10px 14px", borderRadius: "6px", fontSize: "12.5px", color: "#1e40af" }}>
               <strong>Automação Python:</strong> Pipeline autônomo com autenticação SSO/CSRF, desduplicação vetorial em Pandas e ingestão em lote nas APIs do Google Cloud.
@@ -194,9 +194,9 @@ export default function BioPage() {
           gap: "20px"
         }}>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Tempo de Resposta UI</div>
-            <div style={{ fontSize: "28px", fontWeight: 800, color: "#38bdf8", marginTop: "4px" }}>&lt; 150ms</div>
-            <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>Micro-SVGs &amp; CSS puro</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Resposta do Servidor</div>
+            <div style={{ fontSize: "28px", fontWeight: 800, color: "#38bdf8", marginTop: "4px" }}>~90ms</div>
+            <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>Primeira pintura entre 0,5s e 1s</div>
           </div>
           <div>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Qualidade de Código</div>
@@ -204,9 +204,9 @@ export default function BioPage() {
             <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>TypeScript Strict (0 errors)</div>
           </div>
           <div>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Redução de Scan SQL</div>
-            <div style={{ fontSize: "28px", fontWeight: 800, color: "#a78bfa", marginTop: "4px" }}>-95%</div>
-            <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>Partition Pruning &amp; Regex CTE</div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Bibliotecas de Gráfico</div>
+            <div style={{ fontSize: "28px", fontWeight: 800, color: "#a78bfa", marginTop: "4px" }}>0</div>
+            <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>SVG e CSS próprios</div>
           </div>
           <div>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>Blindagem de Dados</div>
