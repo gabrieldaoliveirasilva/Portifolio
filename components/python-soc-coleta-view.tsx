@@ -8,6 +8,7 @@ import type { CaseStep } from "@/components/case-presentation";
 import { PyCaseTopBar, PyCodeTabs, PyHero, PyTerminal, pyStyles } from "@/components/python-case-ui";
 
 const ACCENT = "#0891b2";
+const WEEKLY_REPORT_URL = "https://docs.google.com/spreadsheets/d/1G6fEOgnpFFd1ZpFBfuFeshOUNRG6jMZQPisBovmDKKc/edit?gid=0#gid=0";
 
 const etapas: CaseStep[] = [
   {
@@ -447,7 +448,7 @@ export default function PythonSocColetaView({ onBackToCapa }: { onBackToCapa?: (
           { label: "Segurança da Base", value: "Backup a cada execução", note: "30 versões CSV mantidas" }
         ]}
         kicker="Caso 2 · Python · ETL no Google Sheets"
-        title="Coleta SOC: da planilha diária ao relatório semanal"
+        title="Pipeline SOC: da planilha diária ao relatório semanal"
       />
 
       <section className="card" style={pyStyles.card} aria-labelledby="soc-resumo">
@@ -555,6 +556,27 @@ export default function PythonSocColetaView({ onBackToCapa }: { onBackToCapa?: (
           Relatório semanal no Google Sheets construído sobre a Base: compara W-2 com W-1 por SOC e destaca os desvios. Réplica com dados
           sintéticos e os 6 indicadores da Base. Desvio relevante (ilustrativo): ADO ≥ 10%, produtividade ≥ 5%, ABS e %DW ≥ 1 p.p., lead
           time ≥ 1 h. Sem dado na Base, o Δ fica &quot;–&quot;.
+        </p>
+        <p style={{ margin: "0 0 14px" }}>
+          <a
+            href={WEEKLY_REPORT_URL}
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              background: ACCENT,
+              color: "#ffffff",
+              fontSize: "13px",
+              fontWeight: 700,
+              padding: "9px 16px",
+              borderRadius: "8px",
+              textDecoration: "none"
+            }}
+            target="_blank"
+          >
+            Abrir planilha do Weekly Report ↗
+          </a>
         </p>
         <WeeklyReportPreview />
       </section>

@@ -26,9 +26,9 @@ Cada página de projeto segue o mesmo roteiro de apresentação: **resumo execut
   4. *Governança & LGPD:* 100% de blindagem com dados sintéticos (*Mock-Safe*).
 
 ### 3. Projeto Python: 3 automações (`/projeto-python`)
-- **Caso 1 — Robô de TOs (`/projeto-python`):** pipeline autônomo com autenticação SSO/CSRF, desduplicação em memória via Pandas e ingestão em lote (*Batch Update*) na Google Sheets API v4.
+- **Caso 1 — Pipeline de TOs (`/projeto-python`):** pipeline autônomo com autenticação SSO/CSRF, desduplicação em memória via Pandas e ingestão em lote (*Batch Update*) na Google Sheets API v4.
 - Tratamento de exceções, paginação resiliente e arquitetura desacoplada pronta para execução em contêineres/cron jobs.
-- **Caso 2 — Coleta SOC (`/projeto-python-coleta-soc`):** ETL Sheets → Sheets com `gspread`; leitura em lote da planilha diária, janela móvel de 30 dias, fechamentos semanais, backup CSV com rotação e modo `--simular`.
+- **Caso 2 — Pipeline SOC (`/projeto-python-coleta-soc`):** ETL Sheets → Sheets com `gspread`; leitura em lote da planilha diária, janela móvel de 30 dias, fechamentos semanais, backup CSV com rotação e modo `--simular`.
 - **Caso 3 — Relatório ABS (`/projeto-python-relatorio-abs`):** orquestrador de envio automático com processo isolado, pacote de código verificado por SHA-256 e manifesto, lista fechada de chamadas externas e falha sem repetição automática.
 - No menu, os três casos ficam como sub-itens de "Projeto Python". Identificadores e credenciais dos scripts originais foram removidos.
 

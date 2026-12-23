@@ -197,7 +197,7 @@ export default function PortfolioHome() {
                 >
                   <span style={{ display: "inline-flex", alignItems: "center" }}>
                     <span className="portfolio-subitem-dot" />
-                    Caso 1: Robô de TOs
+                    Caso 1: Pipeline de TOs
                   </span>
                   <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
                 </button>
@@ -213,7 +213,7 @@ export default function PortfolioHome() {
                 >
                   <span style={{ display: "inline-flex", alignItems: "center" }}>
                     <span className="portfolio-subitem-dot" />
-                    Caso 2: Coleta SOC
+                    Caso 2: Pipeline SOC
                   </span>
                   <span style={{ fontSize: "10px", color: "#64748b" }}>→</span>
                 </button>
@@ -581,7 +581,7 @@ export default function PortfolioHome() {
                   </div>
                   <h3>Projeto Python: 3 automações</h3>
                   <p>
-                    Coleta de TOs, relatório semanal de SOCs e envio seguro do relatório de absenteísmo, sem trabalho manual.
+                    Pipeline de TOs, pipeline semanal de SOCs e envio seguro do relatório de absenteísmo, sem trabalho manual.
                   </p>
                 </div>
                 <span className="portfolio-launch-action">Ver os 3 casos →</span>
@@ -1305,7 +1305,7 @@ export default function PortfolioHome() {
                   </div>
                   <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Python: 3 automações</h3>
                   <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
-                    Robô de TOs (coleta e carga no Google Sheets em menos de 15 s), Coleta SOC (relatório semanal automático) e Relatório ABS (envio seguro por e-mail).
+                    Pipeline de TOs (coleta e carga no Google Sheets em menos de 15 s), Pipeline SOC (relatório semanal automático) e Relatório ABS (envio seguro por e-mail).
                   </p>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
