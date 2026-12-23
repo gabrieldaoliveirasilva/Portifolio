@@ -10,25 +10,21 @@ const items = [
     description: "Registro estruturado e acompanhamento de anomalias.",
     id: "registro-anomalia",
     title: "Registro de anomalia",
-    url: ""
   },
   {
     description: "Acesso a ferramenta ASP de qualidade e processos.",
     id: "asp",
     title: "ASP",
-    url: ""
   },
   {
     description: "Acompanhamento e controle operacional de estoque.",
     id: "controle-estoque",
     title: "Controle de estoque",
-    url: ""
   },
   {
     description: "Gestao de acessos e equipamentos operacionais.",
     id: "controle-acessos-equipamentos",
     title: "Controle de acessos e equipamentos",
-    url: ""
   }
 ] as const satisfies readonly AppsScriptHubItem[];
 

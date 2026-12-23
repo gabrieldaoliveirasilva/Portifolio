@@ -10,7 +10,6 @@ const items = [
     description: "Painel integrado para tratativas e gestão de pacotes em exceção.",
     id: "dash-eha",
     title: "DASH EHA",
-    url: ""
   }
 ] as const satisfies readonly AppsScriptHubItem[];
 

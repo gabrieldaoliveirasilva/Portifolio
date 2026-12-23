@@ -10,7 +10,6 @@ const items = [
     description: "Painel integrado de monitoramento e indicadores operacionais de Saúde, Segurança e Meio Ambiente (HSE).",
     id: "dash-hse",
     title: "Dash HSE",
-    url: ""
   }
 ] as const satisfies readonly AppsScriptHubItem[];
 

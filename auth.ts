@@ -1,7 +1,8 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
-const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN || "example.com";
+// Sem domínio padrão: sem ALLOWED_EMAIL_DOMAIN definido, nenhum login é aceito.
+const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN?.trim().toLowerCase() ?? "";
 const nextAuthSecret =
   process.env.NEXTAUTH_SECRET ||
   process.env.AUTH_SECRET ||
@@ -18,7 +19,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ profile }) {
       const email = profile?.email?.toLowerCase() ?? "";
-      return email.endsWith(`@${allowedDomain}`);
+      return allowedDomain !== "" && email.endsWith(`@${allowedDomain}`);
     },
     async session({ session, token }) {
       if (session.user && token.email) {

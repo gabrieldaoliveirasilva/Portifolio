@@ -10,19 +10,16 @@ const items = [
     description: "Visao operacional consolidada do fluxo Inbound.",
     id: "inbound",
     title: "Inbound",
-    url: ""
   },
   {
     description: "Acompanhamento operacional da produtividade das esteiras.",
     id: "produtividade-esteiras",
     title: "Produtividade Esteiras",
-    url: ""
   },
   {
     description: "Visao operacional consolidada do fluxo Outbound.",
     id: "outbound",
     title: "Outbound",
-    url: ""
   }
 ] as const satisfies readonly AppsScriptHubItem[];
 
