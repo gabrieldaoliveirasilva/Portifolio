@@ -19,12 +19,11 @@ Cada página de projeto segue o mesmo roteiro de apresentação: **resumo execut
 
 ### 2. Skills & Bastidores Técnicos Deste Dashboard (`/bio`)
 - **Matriz de Competências:** Indicadores de proficiência em *BI & Analytics*, *Bancos de Dados & Linguagens*, *Gestão & Supply Chain* e *Ferramentas & WMS*.
-- **Deep Dive Arquitetural (5 Pilares):**
+- **Deep Dive Arquitetural (4 Pilares):**
   1. *O Problema Logístico:* Por que planilhas tradicionais travam e a necessidade de sistemas analíticos dedicados.
-  2. *Arquitetura Frontend & Micro-SVGs:* Renderização nativa vetorial com FCP sub-150ms e zero bibliotecas gráficas pesadas.
-  3. *Pipeline de Dados & Cache SWR:* Padrão *Stale-While-Revalidate* e sincronização assíncrona.
-  4. *Concorrência & Apps Script:* `LockService` contra *race conditions* e particionamento em chunks do `CacheService`.
-  5. *Governança & LGPD:* 100% de blindagem com dados sintéticos (*Mock-Safe*).
+  2. *Arquitetura Frontend & Micro-SVGs:* Gráficos em SVG e CSS próprios, sem biblioteca de gráficos.
+  3. *Pipeline de Dados & Cache:* Cache das leituras no servidor, com o último dado válido como reserva; no Apps Script, `LockService` contra *race conditions* e particionamento em chunks do `CacheService`.
+  4. *Governança & LGPD:* 100% de blindagem com dados sintéticos (*Mock-Safe*).
 
 ### 3. Projeto Python: 3 automações (`/projeto-python`)
 - **Caso 1 — Robô de TOs (`/projeto-python`):** pipeline autônomo com autenticação SSO/CSRF, desduplicação em memória via Pandas e ingestão em lote (*Batch Update*) na Google Sheets API v4.
@@ -71,7 +70,7 @@ Este projeto foi concebido sob rigorosas diretrizes de compliance, ética corpor
 
 - **Frontend & Fullstack:** [Next.js 14](https://nextjs.org/) (App Router), React 18, TypeScript Estrito.
 - **Estilização:** CSS moderno com Design Tokens corporativos e variáveis CSS.
-- **Visualização de Dados:** Micro-componentes SVG matemáticos puros (zero bloatware).
+- **Visualização de Dados:** Gráficos em SVG e CSS próprios, sem biblioteca de gráficos.
 - **Linguagens & Dados:** SQL (Trino / Presto), Python 3.11 (Requests, Pandas, gspread), Google Apps Script (JavaScript ES6+, Chart.js nas telas).
 - **Business Intelligence:** Power BI (modelo em estrela, DAX, PBIP/PBIR).
 

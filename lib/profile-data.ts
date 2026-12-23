@@ -238,7 +238,7 @@ Principais frentes de atuação e entrega de valor:
       summary: "Plataforma operacional de alta velocidade com visão de esteiras, pátio, descarregamento, janelas de CPT e fechamento histórico de packing.",
       metrics: [
         { label: "Capacidade Diária", value: "180k pacotes" },
-        { label: "Tempo de Resposta", value: "<150ms" },
+        { label: "Resposta do Servidor", value: "~90ms" },
         { label: "SLA CPT", value: "96.4%" }
       ],
       status: "ready",
