@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leftover Control</title>
+  <style>
+    :root{--navy:#071d3b;--blue:#1769e0;--orange:#ee4d2d;--green:#159b67;--red:#d92d4f;--amber:#d98600;--ink:#0b2447;--muted:#6f7f95;--line:#dbe4ef;--bg:#edf2f7;--shadow:0 10px 28px rgba(7,29,59,.08)}
+    *{box-sizing:border-box}html{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}body{margin:0;min-width:320px}button,input{font:inherit}.hidden{display:none!important}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(23,105,224,.25);outline-offset:2px}
+    .app-header{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;box-shadow:0 4px 18px rgba(7,29,59,.18)}.header-inner{max-width:1720px;min-height:62px;margin:auto;padding:0 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand,.header-actions,.source-left,.source-right{display:flex;align-items:center;gap:12px}.brand-mark{width:38px;height:38px;border-radius:10px;background:var(--orange);display:grid;place-items:center;font-size:20px;font-weight:950}.brand-title{font-size:16px;font-weight:950;letter-spacing:.05em}.brand-subtitle{margin-top:2px;color:#aebbd0;font-size:9px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.update-box{text-align:right}.update-box span,.update-box strong{display:block}.update-box span{color:#92a4bf;font-size:8px;font-weight:900;letter-spacing:.12em}.update-box strong{margin-top:3px;font-size:10px}.refresh{height:36px;border:0;border-radius:8px;background:var(--orange);color:#fff;padding:0 15px;font-size:10px;font-weight:900;cursor:pointer}.refresh:disabled{opacity:.55}.refresh.failed{background:var(--red);animation:updateFailureGlow 1.05s ease-in-out infinite}
+    .page{max-width:1720px;margin:auto;padding:18px 26px 24px}.source-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:42px;margin-bottom:12px;padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #eaf8f2}.source-title{font-size:10px;font-weight:900}.source-detail{color:var(--muted);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.source-pill{padding:5px 8px;border-radius:6px;background:#f3f6fa;color:var(--muted);font-size:8px;font-weight:850;white-space:nowrap}
+    .unscheduled-overview{width:100%;margin:12px 0;padding:14px 16px;border:1px solid #f0d697;border-radius:12px;background:#fff8e7;color:var(--ink);display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;text-align:left;box-shadow:var(--shadow);cursor:pointer}.unscheduled-overview.no-alert{border-color:#bfe9d7;background:#eaf8f2}.alert-icon{width:38px;height:38px;border-radius:10px;background:var(--amber);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:950}.no-alert .alert-icon{background:var(--green)}.alert-copy strong{display:block;font-size:11px}.alert-copy span{display:block;margin-top:4px;color:#8c6a1f;font-size:9px}.alert-stats{display:flex;gap:24px}.alert-stat b{display:block;font-size:20px}.alert-stat small{display:block;color:var(--muted);font-size:7px}.alert-action{color:#9a6200;font-size:9px;font-weight:950}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.filter-panel{padding:15px 16px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.heading-main{display:flex;align-items:center;gap:9px}.heading-icon{width:28px;height:28px;border-radius:8px;background:#fff2ed;color:var(--orange);display:grid;place-items:center}.heading-text strong{display:block;font-size:11px;font-weight:950;letter-spacing:.08em}.heading-text span{display:block;margin-top:3px;color:var(--muted);font-size:9px}.filter-count,.sort-note{color:var(--muted);font-size:8px;font-weight:800}.filters{display:grid;grid-template-columns:.85fr 1.25fr .7fr .9fr .85fr 1.35fr auto;gap:10px;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.label{font-size:8px;color:var(--muted);font-weight:950;letter-spacing:.1em;text-transform:uppercase}.field input{width:100%;height:36px;border:1px solid #ced9e7;border-radius:8px;background:#f9fbfd;color:var(--ink);padding:0 10px;font-size:10px;outline:none}.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(238,77,45,.08)}.search-field{position:relative}.search-field input{padding-left:31px}.search-icon{position:absolute;left:11px;bottom:10px;color:var(--muted)}.clear-filters{height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 12px;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap}
+    .update-failure-signal{margin-top:12px;padding:13px 15px;border:2px solid var(--red);border-radius:12px;background:#fff0f3;color:#7f1730;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;box-shadow:0 0 0 4px rgba(217,45,79,.1),0 0 28px rgba(217,45,79,.32);animation:updateFailureGlow 1.05s ease-in-out infinite}.failure-light{width:18px;height:18px;border-radius:50%;background:#ff174b;box-shadow:0 0 0 6px rgba(255,23,75,.14),0 0 22px #ff174b}.failure-copy strong{display:block;font-size:11px;letter-spacing:.04em}.failure-copy span{display:block;margin-top:4px;font-size:9px;line-height:1.45}.failure-retry{height:34px;border:0;border-radius:8px;background:var(--red);color:#fff;padding:0 13px;font-size:8px;font-weight:950;cursor:pointer;white-space:nowrap}@keyframes updateFailureGlow{0%,100%{filter:brightness(1);box-shadow:0 0 0 3px rgba(217,45,79,.08),0 0 18px rgba(217,45,79,.22)}50%{filter:brightness(1.08);box-shadow:0 0 0 7px rgba(217,45,79,.16),0 0 34px rgba(255,23,75,.48)}}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}.kpi{position:relative;min-width:0;min-height:105px;padding:15px 14px 12px 17px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}.kpi.navy{--accent:var(--navy)}.kpi.blue{--accent:var(--blue)}.kpi.green{--accent:var(--green)}.kpi.red{--accent:var(--red)}.kpi.orange{--accent:var(--orange)}.kpi-action{cursor:pointer;transition:.16s}.kpi-action:hover{transform:translateY(-2px)}.kpi-label{color:var(--muted);font-size:8px;font-weight:950;letter-spacing:.1em}.kpi-value{display:block;margin:10px 0 6px;font-size:clamp(22px,2vw,31px);line-height:1;font-weight:950}.kpi small{color:var(--muted);font-size:8px}.kpi small b{color:var(--ink)}
+    .monitor-section{margin-top:18px}.card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.monitor-card{position:relative;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:.16s}.monitor-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(7,29,59,.12)}.monitor-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--risk-color)}.monitor-card.ok{--risk-color:var(--green)}.monitor-card.warning{--risk-color:var(--amber)}.monitor-card.critical,.monitor-card.overdue{--risk-color:var(--red)}.card-body{padding:14px 14px 11px}.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.eyebrow{display:block;color:var(--muted);font-size:7px;font-weight:950;letter-spacing:.1em}.destination-code{display:block;margin-top:4px;font-size:14px;font-weight:950}.minimum-ado{display:block;margin-top:3px;color:var(--muted);font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}.minimum-ado b{color:var(--blue);font-size:7px;letter-spacing:.04em}.cpt{text-align:right}.cpt strong{display:block;margin-top:4px;color:var(--blue);font-size:11px}.cpt small{display:block;margin-top:3px;color:var(--muted);font-size:7px}.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.tag{padding:4px 7px;border-radius:999px;background:#f2f6fa;color:var(--muted);font-size:7px;font-weight:900}.tag.risk{background:#fff0f3;color:var(--red)}.tag.warning{background:#fff8e7;color:var(--amber)}.tag.ok{background:#eaf8f2;color:var(--green)}.pack-title{margin:12px 0 7px;color:var(--muted);font-size:7px;font-weight:950}.pack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pack-chip{padding:7px 8px;border:1px solid #e9eef5;border-radius:8px;background:#f9fbfd}.pack-chip strong,.pack-chip small{display:flex;justify-content:space-between;gap:5px}.pack-chip strong{font-size:8px}.pack-chip b{font-size:10px}.pack-chip small{margin-top:4px;color:var(--muted);font-size:7px}.pack-risk{color:var(--red);font-weight:900}.card-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #e9eef5}.metric span{display:block;color:var(--muted);font-size:7px;font-weight:900}.metric strong{display:block;margin-top:4px;font-size:14px}.metric small{display:block;margin-top:2px;color:var(--muted);font-size:7px}.metric.risk strong{color:var(--red)}.metric.risk.ok strong{color:var(--green)}.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#fbfcfe;border-top:1px solid #e9eef5}.trip-count{color:var(--muted);font-size:8px}.details-button{color:var(--blue);font-size:8px;font-weight:950}.empty-state{grid-column:1/-1;padding:42px 20px;text-align:center;background:#fff;border:1px dashed #cbd6e4;border-radius:12px;color:var(--muted);font-size:10px}footer{display:flex;justify-content:space-between;gap:15px;padding-top:16px;color:var(--muted);font-size:8px}
+    .card-footer{flex-wrap:wrap}.card-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}.card-action-button{border:0;background:transparent;padding:2px 0;color:var(--blue);font-size:8px;font-weight:950;cursor:pointer;white-space:nowrap}.card-action-button.pallet{color:#9a6200}.card-action-button:hover{text-decoration:underline}.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,29,59,.62);backdrop-filter:blur(2px)}.modal.open{display:flex}.modal-dialog{width:min(1160px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:#f6f9fc;border-radius:14px;overflow:hidden}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:17px 20px;background:#153f77;color:#fff}.modal-head .eyebrow{color:#b8c9df}.modal-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}.modal-title strong{font-size:18px}.modal-title span{color:#c4d4e8;font-size:11px}.modal-close{width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}.modal-content{overflow:auto;padding:16px}.loaded-banner{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d7e3f2;border-radius:11px;overflow:hidden}.loaded-cell{padding:14px 17px;background:#eaf2ff}.loaded-cell:nth-child(2){text-align:right}.loaded-cell span{color:var(--muted);font-size:8px;font-weight:950}.loaded-cell strong{display:block;margin-top:5px;font-size:23px}.loaded-cell small{color:var(--muted);font-size:8px}.modal-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.modal-stat{padding:13px;background:#fff;border:1px solid var(--line);border-radius:10px}.modal-stat span{color:var(--muted);font-size:7px;font-weight:950}.modal-stat strong{display:block;margin-top:7px;font-size:22px}.modal-stat small{display:block;margin-top:3px;color:var(--muted);font-size:8px}.modal-stat.danger strong{color:var(--red)}.modal-section{margin-top:12px;padding:13px;background:#fff;border:1px solid var(--line);border-radius:10px}.modal-section-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.modal-section-head strong{font-size:10px}.modal-section-head span{color:var(--muted);font-size:8px}.trip-stack{display:grid;gap:8px}.trip-card{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f9fbfd}.trip-head{display:flex;justify-content:space-between;gap:10px}.trip-head strong{font-size:12px}.trip-head span{color:var(--muted);font-size:8px}.trip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.trip-field span{display:block;color:var(--muted);font-size:7px;font-weight:900}.trip-field b{display:block;margin-top:4px;font-size:9px}.distribution-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}.distribution-block{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f9fbfd}.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.type-button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px;text-align:left;color:var(--ink);cursor:pointer}.type-button:hover,.type-button.active{border-color:var(--blue);background:#f1f6ff}.type-button strong{display:block;font-size:14px}.type-button span{display:block;margin-top:3px;color:var(--muted);font-size:7px}.type-button.risk strong{color:var(--red)}.location-panel{margin-top:10px;padding:11px;border-radius:10px;background:#edf4ff}.location-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.location-head strong{font-size:10px}.location-head button{border:0;background:transparent;color:var(--blue);font-size:8px;font-weight:900}.location-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.location-card{width:100%;padding:9px;background:#fff;border:1px solid #d9e6f8;border-radius:8px;color:var(--ink);text-align:left;cursor:pointer;transition:.14s}.location-card:hover,.location-card:focus-visible{border-color:var(--blue);background:#f7faff;transform:translateY(-1px);box-shadow:0 7px 18px rgba(23,105,224,.12)}.location-card strong{display:block;font-size:13px}.location-card span{display:block;margin-top:3px;color:var(--muted);font-size:7px}.location-card em{display:block;margin-top:6px;color:var(--blue);font-size:7px;font-style:normal;font-weight:950}.location-tos-modal{z-index:120;background:rgba(7,29,59,.76)}.location-tos-dialog{width:min(720px,100%)}.location-tos-summary{padding:12px 14px;border:1px solid #d6e4f6;border-radius:10px;background:#edf4ff}.location-tos-summary strong{display:block;font-size:15px}.location-tos-summary span{display:block;margin-top:4px;color:var(--muted);font-size:9px}.to-number-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.to-number-card{padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff}.to-number-card span{display:block;color:var(--muted);font-size:7px;font-weight:950}.to-number-card strong{display:block;margin-top:5px;color:var(--navy);font-size:13px;overflow-wrap:anywhere}.risk-intro{padding:11px;border:1px solid #f0c0ca;border-radius:9px;background:#fff0f3;color:#8f1831;font-size:9px;line-height:1.5}.planning-summary{grid-template-columns:repeat(5,1fr)}.planning-table{min-width:680px}.planning-callout{margin-top:12px;padding:14px;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:10px;background:#fff}.planning-callout.warning{border-left-color:var(--amber);background:#fff8e7}.planning-callout.danger{border-left-color:var(--red);background:#fff0f3}.planning-callout.neutral{border-left-color:var(--muted);background:#f3f6fa}.planning-callout span{display:block;color:var(--muted);font-size:8px;font-weight:950}.planning-callout strong{display:block;margin-top:5px;font-size:15px}.planning-callout p{margin:5px 0 0;color:var(--muted);font-size:9px;line-height:1.5}.planning-note{padding:10px 12px;border-radius:9px;background:#edf4ff;color:#34557f;font-size:9px;line-height:1.5}.table-wrap{overflow:auto;border:1px solid #e9eef5;border-radius:8px}table{width:100%;border-collapse:collapse;min-width:980px;background:#fff}th,td{padding:8px 9px;border-bottom:1px solid #e9eef5;text-align:left;font-size:8px;white-space:nowrap}th{position:sticky;top:0;background:#f3f6fa;color:var(--muted);font-size:7px;font-weight:950}.table-empty{padding:18px;text-align:center;color:var(--muted);font-size:9px}
+    .processing{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;background:rgba(237,242,247,.8)}.processing.visible{display:flex}.processing-box{min-width:250px;padding:23px;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center}.spinner{width:34px;height:34px;margin:0 auto 12px;border:4px solid #dfe7f0;border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite}.processing-box strong,.processing-box span{display:block}.processing-box span{margin-top:5px;color:var(--muted);font-size:8px}@keyframes spin{to{transform:rotate(360deg)}}.fatal{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:20px;background:var(--bg)}.fatal.visible{display:flex}.fatal-box{max-width:600px;padding:25px;background:#fff;border:1px solid #efbdc8;border-radius:12px;text-align:center}.fatal-box strong{color:var(--red)}.fatal-box p{color:var(--muted);font-size:10px}.fatal-box button{height:35px;border:0;border-radius:7px;background:var(--orange);color:#fff;padding:0 15px;font-size:9px;font-weight:900}
+    @media(max-width:1380px){.filters{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.card-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:980px){.card-grid{grid-template-columns:repeat(2,1fr)}.distribution-wrap{grid-template-columns:1fr}.location-grid{grid-template-columns:repeat(2,1fr)}.planning-summary{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){.header-inner{padding:0 14px}.brand-subtitle,.update-box{display:none}.page{padding:13px}.filters{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.card-grid{grid-template-columns:1fr}.unscheduled-overview{grid-template-columns:auto 1fr}.alert-stats{grid-column:1/-1;justify-content:space-between}.alert-action{display:none}.update-failure-signal{grid-template-columns:auto 1fr}.failure-retry{grid-column:1/-1;width:100%}.modal{padding:0}.modal-dialog{height:100%;max-height:100%;border-radius:0}.modal-summary,.trip-grid,.planning-summary{grid-template-columns:1fr 1fr}.type-grid{grid-template-columns:1fr 1fr}.to-number-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-count{width:100%}.card-actions{width:100%;justify-content:space-between}footer{flex-direction:column}}@media(max-width:430px){.filters,.kpis,.modal-summary,.trip-grid,.location-grid,.to-number-grid,.planning-summary{grid-template-columns:1fr}.loaded-banner{grid-template-columns:1fr}.loaded-cell:nth-child(2){text-align:left}}
+    .destination-link{border:0;background:transparent;color:var(--blue);padding:2px 0;font:inherit;font-weight:950;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.destination-link:hover{color:var(--orange)}.unscheduled-tos-dialog{width:min(1080px,100%)}.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.profile-card{padding:11px;border:1px solid var(--line);border-radius:9px;background:#f9fbfd}.profile-card span{display:block;color:var(--muted);font-size:7px;font-weight:950}.profile-card strong{display:block;margin-top:5px;font-size:15px}.profile-card small{display:block;margin-top:3px;color:var(--muted);font-size:8px}.unscheduled-detail-table{min-width:1120px}
+    @media(max-width:720px){.profile-grid{grid-template-columns:1fr 1fr}}@media(max-width:430px){.profile-grid{grid-template-columns:1fr}}
+    .view-nav{display:flex;align-items:center;gap:5px;padding:4px;border-radius:9px;background:rgba(255,255,255,.08)}.view-nav a{padding:8px 11px;border-radius:7px;color:#b8c9df;text-decoration:none;font-size:8px;font-weight:950;letter-spacing:.05em;white-space:nowrap}.view-nav a:hover,.view-nav a.active{background:#fff;color:var(--navy)}.history-filters{display:grid;grid-template-columns:1.05fr 1fr 1fr .9fr .9fr 1fr 1.35fr auto;gap:9px;align-items:end}.field select{width:100%;height:36px;border:1px solid #ced9e7;border-radius:8px;background:#f9fbfd;color:var(--ink);padding:0 10px;font-size:10px;outline:none}.history-kpis{grid-template-columns:repeat(6,1fr)}.history-insight{margin-top:12px;padding:14px 16px;border-left:4px solid var(--blue)}.history-insight strong{display:block;font-size:10px;letter-spacing:.05em}.history-insight p{margin:6px 0 0;color:var(--muted);font-size:9px;line-height:1.55}.history-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.history-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.history-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--green)}.history-card.has-leftover:before{background:var(--red)}.history-card.justified:before{background:var(--blue)}.history-card-body{padding:15px}.history-card-top{display:flex;justify-content:space-between;gap:12px}.history-card-title{min-width:0}.history-card-title strong{display:block;margin-top:4px;font-size:15px;overflow-wrap:anywhere}.history-card-title span{display:block;margin-top:4px;color:var(--muted);font-size:8px}.history-date{min-width:145px;text-align:right}.history-date strong{display:block;margin-top:4px;color:var(--blue);font-size:11px}.history-date small{display:block;margin-top:4px;color:var(--muted);font-size:9px;font-weight:800}.history-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.history-metric{padding:9px;border:1px solid #e8eef5;border-radius:8px;background:#f9fbfd}.history-metric span{display:block;color:var(--muted);font-size:7px;font-weight:900}.history-metric strong{display:block;margin-top:5px;font-size:14px}.history-metric.danger strong{color:var(--red)}.history-next{margin-top:10px;padding:9px;border-radius:8px;background:#edf4ff;color:#34557f;font-size:8px;line-height:1.45}.history-next.missing{background:#fff8e7;color:#8b5a00}.history-justification{margin-top:8px;padding:8px;border-radius:8px;background:#eaf8f2;color:#147a52;font-size:8px}.history-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 15px;border-top:1px solid #e9eef5;background:#fbfcfe}.history-card-footer button{border:0;background:transparent;padding:2px 0;color:var(--blue);font-size:8px;font-weight:950;cursor:pointer}.history-card-footer .justify-action{color:var(--red)}.history-card-footer .justify-action.done{color:var(--green)}.history-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px}.history-pagination button{height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:0 13px;font-size:8px;font-weight:900;cursor:pointer}.history-pagination button:disabled{opacity:.4}.history-pagination span{color:var(--muted);font-size:8px}.justification-modal{z-index:125}.justification-dialog{width:min(720px,100%)}.justification-summary{padding:12px 14px;border:1px solid #f0c0ca;border-radius:10px;background:#fff0f3}.justification-summary strong{display:block;color:#8f1831;font-size:15px}.justification-summary span{display:block;margin-top:5px;color:#985366;font-size:9px;line-height:1.45}.justification-form{display:grid;gap:12px;margin-top:12px}.justification-form label{display:grid;gap:6px}.justification-form textarea{min-height:110px;resize:vertical;border:1px solid #ced9e7;border-radius:9px;background:#fff;padding:10px;color:var(--ink);font-size:10px}.form-error{padding:9px;border-radius:8px;background:#fff0f3;color:var(--red);font-size:9px}.form-actions{display:flex;justify-content:flex-end;gap:8px}.form-actions button{height:36px;border-radius:8px;padding:0 14px;font-size:9px;font-weight:950;cursor:pointer}.form-cancel{border:1px solid var(--line);background:#fff;color:var(--ink)}.form-save{border:0;background:var(--orange);color:#fff}.form-save:disabled{opacity:.55}.history-profile-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.history-profile-block{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f9fbfd}.history-profile-block h4{margin:0 0 9px;font-size:9px}.history-profile-list{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.history-profile-item{padding:8px;border-radius:7px;background:#fff;border:1px solid #e9eef5}.history-profile-item span{display:block;color:var(--muted);font-size:7px}.history-profile-item strong{display:block;margin-top:4px;font-size:12px}.history-leftover-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.history-summary-block{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f9fbfd}.history-summary-block h4{margin:0 0 9px;font-size:9px}.history-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.history-summary-card{width:100%;padding:9px;border:1px solid #e9eef5;border-radius:8px;background:#fff;color:var(--ink);text-align:left}.history-summary-card span{display:block;color:var(--muted);font-size:7px;font-weight:900;overflow-wrap:anywhere}.history-summary-card strong{display:block;margin-top:5px;font-size:12px}.history-summary-card small{display:block;margin-top:3px;color:var(--muted);font-size:7px}.history-summary-card.clickable{cursor:pointer;transition:.14s}.history-summary-card.clickable:hover,.history-summary-card.clickable:focus-visible{border-color:var(--blue);background:#f3f7ff;transform:translateY(-1px)}.history-summary-card em{display:block;margin-top:6px;color:var(--blue);font-size:7px;font-style:normal;font-weight:950}.history-time-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.history-time-range div{padding:9px;border:1px solid #d9e6f8;border-radius:8px;background:#edf4ff}.history-time-range span{display:block;color:var(--muted);font-size:7px;font-weight:900}.history-time-range strong{display:block;margin-top:4px;font-size:10px}
+    .history-date-picker{position:relative}.history-date-control{display:grid;grid-template-columns:minmax(0,1fr) 34px}.history-date-trigger,.history-date-clear{height:36px;border:1px solid #ced9e7;background:#f9fbfd;color:var(--ink);cursor:pointer}.history-date-trigger{display:flex;align-items:center;gap:8px;min-width:0;padding:0 10px;border-radius:8px 0 0 8px;text-align:left}.history-date-trigger span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-date-clear{border-left:0;border-radius:0 8px 8px 0;color:var(--muted);font-size:16px}.history-date-picker.open .history-date-trigger,.history-date-picker.open .history-date-clear{border-color:var(--blue)}.history-calendar{position:absolute;top:calc(100% + 7px);left:0;z-index:150;width:300px;max-width:calc(100vw - 32px);padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;box-shadow:0 18px 45px rgba(7,29,59,.22)}.history-calendar-head{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:6px}.history-calendar-head button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#f9fbfd;color:var(--ink);cursor:pointer}.history-calendar-head strong{text-align:center;font-size:10px;text-transform:capitalize}.history-calendar-weekdays,.history-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.history-calendar-weekdays{margin-top:10px}.history-calendar-weekdays span{text-align:center;color:var(--muted);font-size:7px;font-weight:950}.history-calendar-grid{margin-top:5px}.history-calendar-day{height:31px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:9px;cursor:pointer}.history-calendar-day.outside{color:#aeb9c8}.history-calendar-day.today{box-shadow:inset 0 0 0 1px var(--orange);color:var(--orange);font-weight:950}.history-calendar-day.selected{background:var(--blue);color:#fff;font-weight:950;box-shadow:none}.history-calendar-day:disabled{opacity:.28;cursor:not-allowed}.history-calendar-day:not(:disabled):hover{background:#edf4ff}.history-calendar-day.selected:hover{background:var(--blue)}.history-calendar-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid #edf1f6}.history-calendar-footer span{color:var(--muted);font-size:8px}.history-calendar-footer button{border:0;background:transparent;color:var(--blue);font-size:8px;font-weight:950;cursor:pointer}.history-tos-modal{z-index:124;background:rgba(7,29,59,.78)}.history-tos-dialog{width:min(760px,100%)}.to-number-card small{display:block;margin-top:5px;color:var(--muted);font-size:7px;line-height:1.4}
+  </style>
+
+<!-- Gerado por apps-script/leftover-control/gerar-demo.mjs. Não edite: altere Index.html ou Código.js e gere de novo. -->
+<script>
+/**
+ * Leftover Control · Monitoramento (Google Apps Script, V8)
+ *
+ * Réplica de portfólio da tela de Monitoramento do Leftover Control. A regra de negócio
+ * (buildDashboardFromTables_ em diante) é a mesma da versão em produção. A diferença está
+ * na leitura: em vez das abas db_all, tos_packed e code, buildMockTables_ gera tabelas
+ * sintéticas com os mesmos cabeçalhos, com horários relativos ao momento da leitura.
+ * Destinos, viagens, placas, motoristas e transportadoras são fictícios.
+ *
+ * O mesmo arquivo roda no navegador na demonstração do portfólio (gerar-demo.mjs): por isso
+ * só doGet, o cache e a trava usam serviços do Apps Script, e o cache e a trava são opcionais.
+ */
+
+const LEFTOVER_CONFIG = Object.freeze({
+  LEAD_TIME_HOURS: 1,
+  PLANNING_HORIZON_HOURS: 12,
+  TIMEZONE: 'America/Sao_Paulo',
+  CACHE_VERSION: 'leftover-v27-portfolio-sintetico',
+  CACHE_TTL_SECONDS: 600,
+  CACHE_CHUNK_SIZE: 70000,
+  MAX_CACHE_CHUNKS: 80,
+  MAX_DETAIL_TOS: 500,
+  CLOSED_STATUS_TERMS: Object.freeze([
+    'cancel', 'closed', 'completed', 'conclu', 'departed', 'encerr', 'finaliz', 'finished'
+  ]),
+  VEHICLE_CAPACITIES: Object.freeze([
+    Object.freeze({type: 'HR', capacity: 6}),
+    Object.freeze({type: '3/4', capacity: 8}),
+    Object.freeze({type: 'TOCO', capacity: 14}),
+    Object.freeze({type: 'TRUCK', capacity: 16}),
+    Object.freeze({type: 'CARRETA', capacity: 28})
+  ])
+});
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Leftover Control')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function getDashboardData(forceRefresh) {
+  const cacheKey = 'leftover-dashboard:' + LEFTOVER_CONFIG.CACHE_VERSION;
+  if (forceRefresh !== true) {
+    const cached = readDashboardCache_(cacheKey);
+    if (cached) return cached;
+  }
+
+  // LockService só existe no Apps Script; na demonstração do portfólio a leitura segue sem trava.
+  const lock = typeof LockService !== 'undefined' ? LockService.getScriptLock() : null;
+  const locked = lock ? lock.tryLock(8000) : false;
+  try {
+    if (forceRefresh !== true) {
+      const cachedAfterLock = readDashboardCache_(cacheKey);
+      if (cachedAfterLock) return cachedAfterLock;
+    }
+
+    // Na versão em produção, estas três tabelas são lidas das abas db_all, tos_packed e code.
+    const tables = buildMockTables_(Date.now());
+    const payload = buildDashboardFromTables_(
+      tables.trips,
+      tables.packed,
+      [],
+      tables.codes,
+      'Dados sintéticos · db_all + tos_packed + code'
+    );
+    writeDashboardCache_(cacheKey, payload);
+    return payload;
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+// ==========================================
+// DADOS SINTÉTICOS (substituem as abas db_all, tos_packed e code)
+// ==========================================
+// Cada destino tem um cenário fixo, com horários relativos à leitura. Assim a tela sempre
+// mostra risco crítico (CPT em menos de 1h), CPT vencido (TOs que ficaram de uma viagem que
+// já saiu), destinos sem risco, as recomendações de veículo e TOs sem viagem programada.
+//   next: minutos até o próximo STD · status: status da próxima viagem · veh: veículo dela
+//   juntos: outros veículos no mesmo STD · depois: [minutos, veículo] de viagens seguintes
+//   prev: minutos desde a partida de uma viagem anterior · risco: TOs que perdem o corte
+//   tipos: TOs prontas (Packed) por tipo · packing: TOs ainda em Packing por tipo
+const MOCK_LEFTOVER = Object.freeze({
+  DESTINOS: Object.freeze([
+    {code: 'LMH-CPS', name: 'Hub Campinas', next: 35, status: 'Loading', veh: 'Carreta', risco: 6,
+      tipos: {saca: 16, sorter: 6, pallet: 8, scuttle: 7, volumoso: 3}, packing: {pallet: 2, scuttle: 2}},
+    {code: 'LMH-SJC', name: 'Hub São José dos Campos', next: 45, status: 'Arrived', veh: 'Truck', risco: 4,
+      tipos: {saca: 12, sorter: 4, pallet: 10, scuttle: 9, volumoso: 4}, packing: {pallet: 3}},
+    {code: 'LMH-PPR', name: 'Hub Presidente Prudente', next: 22, status: 'Loading', veh: 'HR', risco: 2,
+      tipos: {saca: 5, pallet: 3, scuttle: 2}, packing: {pallet: 1}},
+    {code: 'LMH-RPO', name: 'Hub Ribeirão Preto', prev: 75, next: 190, status: 'Assigned', veh: 'Carreta', risco: 7,
+      tipos: {saca: 10, pallet: 6, scuttle: 5, volumoso: 2}, packing: {pallet: 2}},
+    {code: 'LMH-PIR', name: 'Hub Piracicaba', prev: 130, next: 300, status: 'Assigned', veh: 'Truck', risco: 3,
+      tipos: {saca: 11, sorter: 3, pallet: 8, scuttle: 5, volumoso: 2}, packing: {scuttle: 1}},
+    {code: 'LMH-SOR', name: 'Hub Sorocaba', next: 100, status: 'Assigned', veh: 'Toco',
+      tipos: {saca: 8, pallet: 4, scuttle: 3, volumoso: 1}, packing: {scuttle: 2}},
+    {code: 'LMH-SAN', name: 'Hub Santos', next: 150, status: 'Assigned', veh: 'Truck', juntos: ['Toco'],
+      tipos: {saca: 9, pallet: 5, scuttle: 4, volumoso: 2}},
+    {code: 'LMH-BAU', name: 'Hub Bauru', next: 240, status: 'Assigned', veh: 'Carreta',
+      tipos: {saca: 7, pallet: 2, scuttle: 2, volumoso: 1}, packing: {pallet: 1}},
+    {code: 'LMH-JND', name: 'Hub Jundiaí', next: 360, status: 'Assigned', veh: '3/4',
+      tipos: {saca: 9, sorter: 5, scuttle: 2}},
+    {code: 'LMH-ARQ', name: 'Hub Araraquara', next: 420, status: 'Assigned', veh: 'Utilitário',
+      tipos: {saca: 6, pallet: 3, scuttle: 2}},
+    {code: 'LMH-SJR', name: 'Hub São José do Rio Preto', next: 540, status: 'Assigned', veh: 'Carreta', depois: [[900, 'Truck']],
+      tipos: {saca: 14, pallet: 9, scuttle: 6, volumoso: 3}, packing: {pallet: 3, volumoso: 1}},
+    {code: 'LMH-MAR', name: 'Hub Marília', next: 660, status: 'Assigned', veh: 'Truck',
+      tipos: {saca: 8, pallet: 9, scuttle: 6, volumoso: 3}, packing: {pallet: 2}},
+    // Sem viagem programada: aparecem no alerta de TOs sem viagem.
+    {code: 'LMH-ITU', name: 'Hub Itu', tipos: {saca: 5, pallet: 2, scuttle: 2}},
+    {code: 'LMH-ATB', name: 'Hub Atibaia', prev: 95, tipos: {saca: 3, pallet: 1}}
+  ]),
+  // [nome no Pack_Name, pedidos mínimos, pedidos máximos, método de packing]
+  TIPOS: Object.freeze({
+    saca: ['Saca', 18, 42, 'Manual'],
+    sorter: ['Saca Sorter', 25, 55, 'Sorter'],
+    pallet: ['Pallet', 80, 160, 'Manual'],
+    scuttle: ['Scuttle', 35, 80, 'Manual'],
+    volumoso: ['Volumoso', 4, 14, 'Manual']
+  }),
+  MOTORISTAS: ['Ricardo Almeida', 'Paulo Henrique', 'Marcos Vieira', 'André Lopes', 'Sérgio Nunes', 'Fábio Rocha', 'Luís Carvalho', 'Rogério Pinto'],
+  TRANSPORTADORAS: ['Transportadora Alfa', 'Transportadora Beta', 'Rota Sul Logística', 'Frota própria'],
+  OPERADORES: ['Carlos M.', 'Juliana R.', 'Bruno T.', 'Patrícia L.', 'Diego S.', 'Fernanda A.']
+});
+
+function buildMockTables_(nowMs) {
+  // Âncora em blocos de 5 min: a mesma leitura repetida no bloco devolve os mesmos números.
+  const anchor = Math.floor(nowMs / 300000) * 300000;
+  const now = new Date(anchor);
+  const dayKey = now.getFullYear() + '-' + mockPad_(now.getMonth() + 1) + '-' + mockPad_(now.getDate());
+  const ymd = String(now.getFullYear()).slice(2) + mockPad_(now.getMonth() + 1) + mockPad_(now.getDate());
+  const minute = 60000;
+  const at = offsetMin => new Date(anchor + offsetMin * minute);
+
+  const trips = [[
+    'Trip', 'STD', 'Dest', 'destino', 'Minimo ado', 'Sts', 'Trn', 'Veh', 'Plt', 'STA', 'ATA', 'ATD', 'ETA', 'ETD',
+    'Dock', 'LoadT', 'Dr', 'Src', 'Cls', 'Ag', 'Upd', 'Op', 'Asg', 'TPck', 'OPck', 'TLd', 'OLd', 'Ont'
+  ]];
+  const packed = [[
+    'TO Number', 'TO Status', 'station_code', 'Receiver Name', 'Receiver Station Type', 'TO Order Quantity', 'Operator',
+    'Create Time', 'Complete Time', 'Journey Type', 'Staging Area ID', 'Packing Method', 'esteira_nome', 'ilha', 'Pack_Name', 'Rua'
+  ]];
+  const codes = [['station_name', 'station_code']];
+  let tripSeq = 100;
+  let toSeq = 10000;
+
+  MOCK_LEFTOVER.DESTINOS.forEach(dest => {
+    const rnd = mockRandom_(dayKey + '|' + dest.code);
+    codes.push([dest.name, dest.code]);
+
+    const addTrip = (stdMin, vehicle, status, departed) => {
+      tripSeq++;
+      const std = at(stdMin);
+      const arrived = status === 'Arrived' || status === 'Loading';
+      const loadedTos = status === 'Loading' ? mockInt_(rnd, 6, 14) : 0;
+      trips.push([
+        'LT' + ymd + tripSeq,
+        std,
+        dest.name,
+        dest.code,
+        mockClock_(new Date(std.getTime() + mockInt_(rnd, 240, 360) * minute)),
+        departed ? 'Departed' : status,
+        mockShift_(std),
+        vehicle,
+        mockPick_(rnd, ['TRK', 'CAR', 'BIT', 'VAN']) + '-' + mockInt_(rnd, 1, 9) + mockPick_(rnd, ['A', 'B', 'C', 'D', 'E', 'F']) + mockPad_(mockInt_(rnd, 10, 99)),
+        at(stdMin - 120),
+        arrived || departed ? at(Math.min(stdMin - 120 + mockInt_(rnd, -15, 30), -5)) : '',
+        departed ? at(stdMin + mockInt_(rnd, 3, 18)) : '',
+        at(stdMin - 120),
+        std,
+        arrived || departed ? 'DOCA ' + mockPad_(mockInt_(rnd, 1, 24)) : '',
+        status === 'Loading' ? at(-mockInt_(rnd, 10, 25)) : '',
+        mockPick_(rnd, MOCK_LEFTOVER.MOTORISTAS),
+        rnd() < 0.7 ? 'LH_PLANNING' : 'LH_FIELD',
+        'Linehaul',
+        mockPick_(rnd, MOCK_LEFTOVER.TRANSPORTADORAS),
+        at(-mockInt_(rnd, 1, 9)),
+        mockPick_(rnd, MOCK_LEFTOVER.OPERADORES),
+        at(stdMin - 360),
+        loadedTos ? loadedTos + mockInt_(rnd, 4, 12) : 0,
+        loadedTos ? loadedTos * mockInt_(rnd, 30, 45) + mockInt_(rnd, 80, 200) : 0,
+        loadedTos,
+        loadedTos * mockInt_(rnd, 30, 45),
+        departed ? 'Departed' : ''
+      ]);
+    };
+
+    if (dest.prev != null) addTrip(-dest.prev, dest.veh || 'Truck', 'Departed', true);
+    if (dest.next != null) {
+      addTrip(dest.next, dest.veh, dest.status, false);
+      (dest.juntos || []).forEach(vehicle => addTrip(dest.next, vehicle, 'Assigned', false));
+      (dest.depois || []).forEach(item => addTrip(item[0], item[1], 'Assigned', false));
+    }
+
+    // Corte de referência: 1h antes do próximo STD quando ele já está a menos de 1h (risco crítico),
+    // ou 1h antes da viagem que já saiu (CPT vencido). TOs prontas antes dele ficam em risco.
+    const leadMin = LEFTOVER_CONFIG.LEAD_TIME_HOURS * 60;
+    const cutoffMin = dest.next != null && dest.next <= leadMin ? dest.next - leadMin
+      : dest.prev != null ? -dest.prev - leadMin
+      : null;
+    let riskLeft = dest.risco || 0;
+
+    const addTo = (typeKey, status) => {
+      toSeq++;
+      const def = MOCK_LEFTOVER.TIPOS[typeKey];
+      let completeMin = null;
+      if (status === 'Packed') {
+        if (cutoffMin == null) completeMin = -mockInt_(rnd, 3, 240);
+        else if (riskLeft > 0) { riskLeft--; completeMin = cutoffMin - mockInt_(rnd, 3, 150); }
+        else completeMin = mockInt_(rnd, cutoffMin + 2, -1);
+      }
+      const createMin = status === 'Packed' ? completeMin - mockInt_(rnd, 10, 90) : -mockInt_(rnd, 5, 60);
+      const bulky = typeKey === 'pallet' || typeKey === 'volumoso';
+      const withStreet = rnd() < (bulky ? 0.7 : 0.2);
+      packed.push([
+        'TO' + ymd + toSeq,
+        status,
+        dest.code,
+        dest.name,
+        'LM Hub',
+        mockInt_(rnd, def[1], def[2]),
+        mockPick_(rnd, MOCK_LEFTOVER.OPERADORES),
+        at(createMin),
+        completeMin == null ? '' : at(completeMin),
+        'Linehaul',
+        'STG-' + mockPad_(mockInt_(rnd, 1, 18)),
+        def[3],
+        'Esteira ' + mockPad_(mockInt_(rnd, 1, 4)),
+        rnd() < 0.25 ? 'ALOCADO' : mockPad_(mockInt_(rnd, 1, 12)),
+        def[0],
+        withStreet ? 'RUA ' + mockPick_(rnd, ['A', 'B', 'C', 'D']) + '-' + mockPad_(mockInt_(rnd, 1, 12)) : ''
+      ]);
+    };
+
+    // TOs em risco primeiro (as mais antigas), depois as demais, sempre misturando os tipos.
+    const packedTypes = [];
+    Object.keys(dest.tipos || {}).forEach(typeKey => {
+      for (let i = 0; i < dest.tipos[typeKey]; i++) packedTypes.push(typeKey);
+    });
+    mockShuffle_(rnd, packedTypes).forEach(typeKey => addTo(typeKey, 'Packed'));
+    Object.keys(dest.packing || {}).forEach(typeKey => {
+      for (let i = 0; i < dest.packing[typeKey]; i++) addTo(typeKey, 'Packing');
+    });
+  });
+
+  return {trips: trips, packed: packed, codes: codes};
+}
+
+// Gerador pseudoaleatório (mulberry32) com semente em texto: mesma semente, mesmos números.
+function mockRandom_(seed) {
+  let state = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    state ^= seed.charCodeAt(i);
+    state = Math.imul(state, 16777619);
+  }
+  state >>>= 0;
+  return function () {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mockInt_(rnd, min, max) {
+  return min + Math.floor(rnd() * (max - min + 1));
+}
+
+function mockPick_(rnd, items) {
+  return items[Math.floor(rnd() * items.length)];
+}
+
+function mockShuffle_(rnd, items) {
+  const list = items.slice();
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+  }
+  return list;
+}
+
+function mockPad_(value) {
+  return String(value).padStart(2, '0');
+}
+
+function mockClock_(date) {
+  return mockPad_(date.getHours()) + ':' + mockPad_(date.getMinutes());
+}
+
+// Turno pelo horário do STD: T1 06h–14h, T2 14h–22h, T3 22h–06h.
+function mockShift_(date) {
+  const hour = date.getHours();
+  return hour >= 6 && hour < 14 ? 'T1' : hour >= 14 && hour < 22 ? 'T2' : 'T3';
+}
+
+// ==========================================
+// REGRA DE NEGÓCIO (igual à versão em produção)
+// ==========================================
+function buildDashboardFromTables_(tripValues, packedValues, historyValues, codeValues, sourceName) {
+  if (!tripValues || tripValues.length < 2) {
+    throw new Error('A aba db_all não possui viagens para processar.');
+  }
+  if (!packedValues || packedValues.length < 2) {
+    throw new Error('A aba tos_packed não possui registros para processar.');
+  }
+
+  const diagnostics = {
+    tripRowsRead: Math.max(0, tripValues.length - 1),
+    packedRowsRead: Math.max(0, packedValues.length - 1),
+    validTrips: 0,
+    duplicateTripsIgnored: 0,
+    activeTrips: 0,
+    closedTripsIgnored: 0,
+    tripsWithoutStd: 0,
+    tripsWithoutDestinationName: 0,
+    packedStatusIgnored: 0,
+    packedWithoutCompleteTime: 0,
+    packedWithoutReceiverName: 0,
+    packedAllocatedTos: 0,
+    packedNotAllocatedTos: 0,
+    packedWithIslandTos: 0,
+    packedWithoutIslandTos: 0,
+    packingWithoutReceiverName: 0,
+    validPackingTos: 0,
+    duplicateTosIgnored: 0,
+    validPackedTos: 0
+  };
+
+  const codeMap = buildStationCodeMap_(codeValues);
+  const trips = parseTrips_(tripValues, codeMap, diagnostics);
+  const toStock = parsePacked_(packedValues, codeMap, diagnostics);
+  const result = buildDestinationMonitors_(trips, toStock.packed, toStock.packing, diagnostics);
+
+  return {
+    version: LEFTOVER_CONFIG.CACHE_VERSION,
+    generatedAt: new Date().toISOString(),
+    source: sourceName || 'Google Sheets',
+    cacheHit: false,
+    leadTimeHours: LEFTOVER_CONFIG.LEAD_TIME_HOURS,
+    planningHorizonHours: LEFTOVER_CONFIG.PLANNING_HORIZON_HOURS,
+    monitors: result.monitors,
+    unscheduled: result.unscheduled,
+    summary: result.summary,
+    filters: result.filters,
+    diagnostics: diagnostics
+  };
+}
+
+function buildStationCodeMap_(codeValues) {
+  const map = Object.create(null);
+  if (!codeValues || codeValues.length < 2) return map;
+  const headers = codeValues[0] || [];
+  const nameIdx = findHeader_(headers, ['station_name', 'nome_estacao', 'estacao']);
+  const codeIdx = findHeader_(headers, ['station_code', 'codigo_estacao', 'codigo']);
+  if (nameIdx < 0 || codeIdx < 0) return map;
+
+  for (let i = 1; i < codeValues.length; i++) {
+    const row = codeValues[i] || [];
+    const name = validCalculatedText_(valueAt_(row, nameIdx));
+    const code = normalizeStationCode_(valueAt_(row, codeIdx));
+    if (name && code) {
+      map[normalizeLookupName_(name)] = code;
+      map[normalizeLookupName_(code)] = code;
+      map[normalizeStationCode_(code)] = code;
+    }
+  }
+  return map;
+}
+
+function parseTrips_(values, codeMap, diagnostics) {
+  const headers = values[0] || [];
+  const index = {
+    trip: requireHeader_(headers, ['Trip', 'LH Trip Number'], 'db_all.Trip'),
+    std: requireHeader_(headers, ['STD'], 'db_all.STD'),
+    destinationName: requireHeader_(headers, ['Dest', 'Destino Viagem'], 'db_all.Dest'),
+    destinationCode: findHeader_(headers, ['destino', 'station_code', 'COL_AK']),
+    minimumAdo: requireHeader_(headers, ['Minimo ado', 'Mínimo ADO'], 'db_all.Minimo ado'),
+    status: findHeader_(headers, ['Sts', 'Status']),
+    shift: findHeader_(headers, ['Trn', 'Turno']),
+    vehicle: findHeader_(headers, ['Veh', 'Vehicle']),
+    plate: findHeader_(headers, ['Plt', 'Vehicle Plate Number']),
+    sta: findHeader_(headers, ['STA']),
+    ata: findHeader_(headers, ['ATA']),
+    atd: findHeader_(headers, ['ATD']),
+    eta: findHeader_(headers, ['ETA']),
+    etd: findHeader_(headers, ['ETD']),
+    dock: findHeader_(headers, ['Dock', 'Outbound Dock']),
+    loadingTime: findHeader_(headers, ['LoadT', 'Loading Time']),
+    unloaded: findHeader_(headers, ['Unl', 'Inbound']),
+    loaded: findHeader_(headers, ['Ld', 'Outbound']),
+    driver: findHeader_(headers, ['Dr', 'Driver']),
+    secondDriver: findHeader_(headers, ['Dr2', 'Second Driver']),
+    source: findHeader_(headers, ['Src', 'Trip Source']),
+    classification: findHeader_(headers, ['Cls', 'Trip Classification']),
+    agency: findHeader_(headers, ['Ag', 'Agency']),
+    updateTime: findHeader_(headers, ['Upd', 'Time Update']),
+    operator: findHeader_(headers, ['Op', 'Operator']),
+    assignTime: findHeader_(headers, ['Asg', 'Assign Time']),
+    pendingInboundTo: findHeader_(headers, ['Inb', 'Pending Inbound TO']),
+    pendingInboundOrder: findHeader_(headers, ['OInb', 'Pending Inbound Order']),
+    pendingPackType: findHeader_(headers, ['Pck', 'Pending Inbound TO Pack Type']),
+    orderPacked: findHeader_(headers, ['OPck', 'Order packed']),
+    toPacked: findHeader_(headers, ['TPck', 'TO Packed']),
+    toLoaded: findHeader_(headers, ['TLd', 'TO Loaded']),
+    orderLoaded: findHeader_(headers, ['OLd', 'Order Loaded']),
+    mtbLoaded: findHeader_(headers, ['MTB', 'MTB Loaded']),
+    addingQueueTime: findHeader_(headers, ['AddQ', 'Adding Into Queue Time']),
+    unloadedTime: findHeader_(headers, ['UnloadedTime']),
+    baseStation: findHeader_(headers, ['Estacao_Base'])
+  };
+
+  const byTrip = new Map();
+  for (let rowIndex = 1; rowIndex < values.length; rowIndex++) {
+    const row = values[rowIndex] || [];
+    const tripNumber = cleanText_(valueAt_(row, index.trip));
+    if (!tripNumber) continue;
+
+    const std = parseDateTime_(valueAt_(row, index.std));
+    if (!std) {
+      diagnostics.tripsWithoutStd++;
+      continue;
+    }
+
+    const destinationName = validCalculatedText_(valueAt_(row, index.destinationName));
+    const rawDestCode = normalizeStationCode_(valueAt_(row, index.destinationCode));
+    const mappedCode = (codeMap && (codeMap[normalizeLookupName_(destinationName)] || codeMap[normalizeLookupName_(rawDestCode)])) || rawDestCode || '';
+    const destinationCode = mappedCode || destinationName;
+    const destinationKey = normalizeLookupName_(destinationCode);
+    if (!destinationKey) {
+      diagnostics.tripsWithoutDestinationName++;
+      continue;
+    }
+
+    const actualDeparture = parseDateTime_(valueAt_(row, index.atd));
+    const status = cleanText_(valueAt_(row, index.status)) || 'Não informado';
+    const ont = cleanText_(valueAt_(row, findHeader_(headers, ['Ont', 'Ontime Status', 'Ontime'])));
+    const closed = Boolean(actualDeparture) || isClosedStatus_(status) || /partida/i.test(ont) || /departed/i.test(ont) || /despachado/i.test(ont) || /expedido/i.test(ont);
+    const trip = {
+      tripNumber: tripNumber,
+      destinationKey: destinationKey,
+      destinationCode: destinationCode || destinationName,
+      destinationName: destinationName,
+      minimumAdo: validCalculatedText_(valueAt_(row, index.minimumAdo)) || 'Não informado',
+      status: status,
+      shift: cleanText_(valueAt_(row, index.shift)) || 'Sem turno',
+      vehicle: cleanText_(valueAt_(row, index.vehicle)) || 'Não informado',
+      plate: cleanText_(valueAt_(row, index.plate)) || 'Não informada',
+      stdMs: std.getTime(),
+      staMs: dateMs_(valueAt_(row, index.sta)),
+      ataMs: dateMs_(valueAt_(row, index.ata)),
+      atdMs: actualDeparture ? actualDeparture.getTime() : null,
+      etaMs: dateMs_(valueAt_(row, index.eta)),
+      etdMs: dateMs_(valueAt_(row, index.etd)),
+      loadingTimeMs: dateMs_(valueAt_(row, index.loadingTime)),
+      updateTimeMs: dateMs_(valueAt_(row, index.updateTime)),
+      assignTimeMs: dateMs_(valueAt_(row, index.assignTime)),
+      addingQueueTimeMs: dateMs_(valueAt_(row, index.addingQueueTime)),
+      unloadedTimeMs: dateMs_(valueAt_(row, index.unloadedTime)),
+      dock: cleanText_(valueAt_(row, index.dock)) || 'Não informada',
+      driver: cleanText_(valueAt_(row, index.driver)) || 'Não informado',
+      secondDriver: cleanText_(valueAt_(row, index.secondDriver)) || '',
+      source: cleanText_(valueAt_(row, index.source)) || 'Não informada',
+      classification: cleanText_(valueAt_(row, index.classification)) || 'Não informada',
+      agency: cleanText_(valueAt_(row, index.agency)) || 'Não informada',
+      operator: cleanText_(valueAt_(row, index.operator)) || 'Não informado',
+      baseStation: cleanText_(valueAt_(row, index.baseStation)) || 'Não informada',
+      pendingInboundTo: number_(valueAt_(row, index.pendingInboundTo)),
+      pendingInboundOrder: number_(valueAt_(row, index.pendingInboundOrder)),
+      pendingPackType: cleanText_(valueAt_(row, index.pendingPackType)) || 'Não informado',
+      orderPacked: number_(valueAt_(row, index.orderPacked)),
+      toPacked: number_(valueAt_(row, index.toPacked)),
+      toLoaded: number_(valueAt_(row, index.toLoaded)),
+      orderLoaded: number_(valueAt_(row, index.orderLoaded)),
+      mtbLoaded: number_(valueAt_(row, index.mtbLoaded)),
+      inbound: number_(valueAt_(row, index.unloaded)),
+      outbound: number_(valueAt_(row, index.loaded)),
+      closed: closed,
+      sourceRow: rowIndex + 1
+    };
+    const tripKey = normalizeLookupName_(tripNumber);
+    const existing = byTrip.get(tripKey);
+    if (existing) {
+      diagnostics.duplicateTripsIgnored++;
+      if (tripFreshness_(existing) > tripFreshness_(trip)) continue;
+    }
+    byTrip.set(tripKey, trip);
+  }
+  const trips = Array.from(byTrip.values());
+  diagnostics.validTrips = trips.length;
+  diagnostics.closedTripsIgnored = trips.filter(trip => trip.closed).length;
+  return trips;
+}
+
+function parsePacked_(values, codeMap, diagnostics) {
+  const headers = values[0] || [];
+  const index = {
+    toNumber: requireHeader_(headers, ['TO Number'], 'tos_packed.TO Number'),
+    status: requireHeader_(headers, ['TO Status'], 'tos_packed.TO Status'),
+    destinationCode: findHeader_(headers, ['station_code', 'destino']),
+    destinationName: requireHeader_(headers, ['Receiver Name'], 'tos_packed.Receiver Name'),
+    stationType: findHeader_(headers, ['Receiver Station Type']),
+    orders: requireHeader_(headers, ['TO Order Quantity'], 'tos_packed.TO Order Quantity'),
+    operator: findHeader_(headers, ['Operator']),
+    createTime: findHeader_(headers, ['Create Time']),
+    completeTime: requireHeader_(headers, ['Complete Time'], 'tos_packed.Complete Time'),
+    journeyType: findHeader_(headers, ['Journey Type']),
+    stagingArea: findHeader_(headers, ['Staging Area ID']),
+    packingMethod: findHeader_(headers, ['Packing Method']),
+    conveyorName: requireHeader_(headers, ['esteira_nome'], 'tos_packed.esteira_nome'),
+    island: requireHeader_(headers, ['ilha'], 'tos_packed.ilha'),
+    packName: requireHeader_(headers, ['Pack_Name', 'pack_name'], 'tos_packed.Pack_Name'),
+    street: findHeader_(headers, ['Rua'])
+  };
+
+  const byTo = new Map();
+  for (let rowIndex = 1; rowIndex < values.length; rowIndex++) {
+    const row = values[rowIndex] || [];
+    const toNumber = cleanText_(valueAt_(row, index.toNumber));
+    if (!toNumber) continue;
+
+    const status = cleanText_(valueAt_(row, index.status));
+    const statusKey = normalizeLookupName_(status);
+    if (statusKey !== 'packed' && statusKey !== 'packing') {
+      diagnostics.packedStatusIgnored++;
+      continue;
+    }
+
+    const completeTime = parseDateTime_(valueAt_(row, index.completeTime));
+    if (statusKey === 'packed' && !completeTime) {
+      diagnostics.packedWithoutCompleteTime++;
+      continue;
+    }
+
+    const destinationName = validCalculatedText_(valueAt_(row, index.destinationName));
+    const rawDestCode = normalizeStationCode_(valueAt_(row, index.destinationCode));
+    const mappedCode = (codeMap && (codeMap[normalizeLookupName_(destinationName)] || codeMap[normalizeLookupName_(rawDestCode)])) || rawDestCode || '';
+    const destinationCode = mappedCode || destinationName;
+    const destinationKey = normalizeLookupName_(destinationCode);
+    if (!destinationKey) {
+      if (statusKey === 'packed') diagnostics.packedWithoutReceiverName++;
+      else diagnostics.packingWithoutReceiverName++;
+      continue;
+    }
+
+    const calculatedIsland = validCalculatedText_(valueAt_(row, index.island));
+    const island = calculatedIsland || 'Não informada';
+    const item = {
+      toNumber: toNumber,
+      statusKey: statusKey,
+      destinationKey: destinationKey,
+      destinationCode: destinationCode || destinationName,
+      destinationName: destinationName,
+      stationType: cleanText_(valueAt_(row, index.stationType)) || 'Não informado',
+      orders: Math.max(0, number_(valueAt_(row, index.orders))),
+      operator: cleanText_(valueAt_(row, index.operator)) || 'Não informado',
+      createMs: dateMs_(valueAt_(row, index.createTime)),
+      completeMs: completeTime ? completeTime.getTime() : null,
+      journeyType: cleanText_(valueAt_(row, index.journeyType)) || 'Não informado',
+      stagingArea: cleanText_(valueAt_(row, index.stagingArea)) || 'Não informada',
+      packingMethod: cleanText_(valueAt_(row, index.packingMethod)) || 'Não informado',
+      conveyorName: validCalculatedText_(valueAt_(row, index.conveyorName)) || 'Não informada',
+      island: island,
+      hasIsland: Boolean(calculatedIsland),
+      isAllocated: normalizeLookupName_(island) === 'alocado',
+      packName: normalizePackName_(valueAt_(row, index.packName)),
+      street: cleanText_(valueAt_(row, index.street)) || 'Não informada',
+      sourceRow: rowIndex + 1
+    };
+    item.referenceMs = item.completeMs || item.createMs || 0;
+
+    const existing = byTo.get(toNumber);
+    if (existing) {
+      diagnostics.duplicateTosIgnored++;
+      if (toRecordPriority_(existing) > toRecordPriority_(item)) continue;
+    }
+    byTo.set(toNumber, item);
+  }
+
+  const packed = [];
+  const packing = [];
+  byTo.forEach(item => {
+    if (item.statusKey === 'packing') {
+      packing.push(item);
+      return;
+    }
+    packed.push(item);
+    if (item.isAllocated) diagnostics.packedAllocatedTos++;
+    else diagnostics.packedNotAllocatedTos++;
+    if (item.hasIsland) diagnostics.packedWithIslandTos++;
+    else diagnostics.packedWithoutIslandTos++;
+  });
+  diagnostics.validPackedTos = packed.length;
+  diagnostics.validPackingTos = packing.length;
+  return {packed: packed, packing: packing};
+}
+
+function buildDestinationMonitors_(trips, packed, packing, diagnostics) {
+  const activeTrips = trips.filter(trip => !trip.closed);
+  diagnostics.validTrips = trips.length;
+  diagnostics.activeTrips = activeTrips.length;
+
+  const tripsByDestination = groupBy_(trips, trip => trip.destinationKey);
+  const packedByDestination = groupBy_(packed, item => item.destinationKey);
+  const packingByDestination = groupBy_(packing, item => item.destinationKey);
+  const monitors = [];
+  const nowMs = Date.now();
+
+  const allDestinations = uniqueText_(Object.keys(tripsByDestination).concat(Object.keys(packedByDestination)));
+
+  allDestinations.sort(localeSort_).forEach(destinationKey => {
+    const destinationTrips = (tripsByDestination[destinationKey] || []).slice().sort((a, b) => a.stdMs - b.stdMs || a.tripNumber.localeCompare(b.tripNumber));
+    const packedItems = (packedByDestination[destinationKey] || []).slice().sort((a, b) => a.completeMs - b.completeMs || a.toNumber.localeCompare(b.toNumber));
+    const packingItems = (packingByDestination[destinationKey] || []).slice().sort((a, b) => a.referenceMs - b.referenceMs || a.toNumber.localeCompare(b.toNumber));
+
+    const destinationName = destinationTrips.find(trip => trip.destinationName)?.destinationName || packedItems[0]?.destinationName || destinationKey;
+    const destinationCode = destinationTrips.find(trip => trip.destinationCode)?.destinationCode || packedItems.find(item => item.destinationCode)?.destinationCode || destinationName;
+    const minimumAdo = uniqueText_(destinationTrips.map(trip => trip.minimumAdo).filter(value => normalizeLookupName_(value) !== 'nao informado')).join(' • ') || 'Não informado';
+
+    // 1. Verificar se há sobras de viagens anteriores que já passaram do horário ou fecharam hoje
+    const passedTrips = destinationTrips.filter(t => t.stdMs <= nowMs || t.closed).sort((a, b) => b.stdMs - a.stdMs);
+    const mostRecentPassedTrip = passedTrips.length > 0 ? passedTrips[0] : null;
+    const passedCutoffMs = mostRecentPassedTrip ? (mostRecentPassedTrip.stdMs - LEFTOVER_CONFIG.LEAD_TIME_HOURS * 3600000) : null;
+
+    // Itens que já perderam uma viagem passada hoje (leftover confirmado)
+    const overdueItems = passedCutoffMs != null
+      ? packedItems.filter(item => item.completeMs <= passedCutoffMs)
+      : [];
+
+    // 2. Próximos CPTs abertos (stdMs > nowMs e não fechados)
+    const upcomingTrips = destinationTrips.filter(t => t.stdMs > nowMs && !t.closed);
+    if (upcomingTrips.length > 0) {
+      const nextStdMs = upcomingTrips[0].stdMs;
+      const nextTrips = upcomingTrips.filter(trip => trip.stdMs === nextStdMs);
+      const cutoffMs = nextStdMs - LEFTOVER_CONFIG.LEAD_TIME_HOURS * 3600000;
+      const isCutoffReached = nowMs >= cutoffMs;
+
+      // Regra de Negócio: Faltando mais de 1h para o CPT (nowMs < cutoffMs), trata-se de carregamento futuro.
+      // O volume pronto é exibido como "Pacotes Prontos (Packed)", mas NÃO entra em Risco de Leftover.
+      // Somente entra em Risco quando atinge a janela operacional de 1h antes do CPT (nowMs >= cutoffMs),
+      // ou se o pacote já tiver perdido um CPT anterior que partiu/venceu hoje.
+      const upcomingRiskItems = isCutoffReached
+        ? packedItems.filter(item => item.completeMs <= cutoffMs)
+        : [];
+
+      const riskItems = isCutoffReached ? upcomingRiskItems : overdueItems;
+      const packedOrders = sumBy_(packedItems, item => item.orders);
+      const packedTos = packedItems.length;
+      const riskOrders = sumBy_(riskItems, item => item.orders);
+      const riskTos = riskItems.length;
+      const loadedOrders = sumBy_(nextTrips, trip => trip.orderLoaded);
+      const loadedTos = sumBy_(nextTrips, trip => trip.toLoaded);
+
+      let riskSeverity = 'ok';
+      if (riskOrders > 0) {
+        if (nowMs >= nextStdMs || (!isCutoffReached && overdueItems.length > 0)) {
+          riskSeverity = 'overdue';
+        } else if (isCutoffReached) {
+          riskSeverity = 'critical';
+        }
+      }
+      const palletPlanning = buildPalletPlanning_(packedItems, packingItems, destinationTrips, nowMs);
+
+      monitors.push({
+        id: destinationKey,
+        destinationCode: destinationCode,
+        destinationName: destinationName,
+        minimumAdo: minimumAdo,
+        nextStd: isoOrNull_(nextStdMs),
+        cutoff: isoOrNull_(cutoffMs),
+        minutesToCpt: Math.round((nextStdMs - nowMs) / 60000),
+        nextTripCount: nextTrips.length,
+        activeTripCount: destinationTrips.length,
+        status: resolveOperationalStatus_(nextTrips.map(trip => trip.status)),
+        statuses: uniqueText_(nextTrips.map(trip => trip.status)),
+        shifts: uniqueText_(nextTrips.map(trip => trip.shift)),
+        vehicles: uniqueText_(nextTrips.map(trip => trip.vehicle)),
+        plates: uniqueText_(nextTrips.map(trip => trip.plate)),
+        packedOrders: packedOrders,
+        packedTos: packedTos,
+        loadedOrders: loadedOrders,
+        loadedTos: loadedTos,
+        riskOrders: riskOrders,
+        riskTos: riskTos,
+        riskRate: packedOrders ? (riskOrders / packedOrders) * 100 : 0,
+        riskSeverity: riskSeverity,
+        palletPlanning: palletPlanning,
+        latestPackedAt: packedItems.length ? isoOrNull_(Math.max.apply(null, packedItems.map(item => item.completeMs))) : null,
+        packTypes: buildPackTypeSummary_(packedItems, riskItems),
+        riskDetails: riskItems.slice(0, LEFTOVER_CONFIG.MAX_DETAIL_TOS).map(serializePackedItem_),
+        trips: destinationTrips.map(serializeTrip_),
+        nextTripNumbers: nextTrips.map(trip => trip.tripNumber),
+        nextDocks: uniqueText_(nextTrips.map(trip => trip.dock)),
+        nextAgencies: uniqueText_(nextTrips.map(trip => trip.agency))
+      });
+    }
+  });
+
+  monitors.sort((a, b) => Date.parse(a.nextStd) - Date.parse(b.nextStd) || b.riskOrders - a.riskOrders || localeSort_(a.destinationName, b.destinationName));
+
+  const unscheduled = [];
+  Object.keys(packedByDestination).sort(localeSort_).forEach(destinationKey => {
+    const hasUpcoming = (tripsByDestination[destinationKey] || []).some(t => t.stdMs > nowMs && !t.closed);
+    if (hasUpcoming) return;
+    const items = packedByDestination[destinationKey].slice().sort((a, b) => a.completeMs - b.completeMs || a.toNumber.localeCompare(b.toNumber));
+    const destinationName = items[0]?.destinationName || destinationKey;
+    const destinationCode = items.find(item => item.destinationCode)?.destinationCode || destinationName;
+    unscheduled.push({
+      destinationCode: destinationCode,
+      destinationName: destinationName,
+      packedOrders: sumBy_(items, item => item.orders),
+      packedTos: items.length,
+      oldestPackedAt: items.length ? isoOrNull_(items[0].completeMs) : null,
+      latestPackedAt: items.length ? isoOrNull_(items[items.length - 1].completeMs) : null,
+      packTypes: buildPackTypeSummary_(items, []).map(function (type) {
+        return {name: type.name, orders: type.orders, tos: type.tos};
+      }),
+      details: items.slice(0, LEFTOVER_CONFIG.MAX_DETAIL_TOS).map(serializePackedItem_)
+    });
+  });
+  unscheduled.sort((a, b) => b.packedOrders - a.packedOrders || localeSort_(a.destinationName, b.destinationName));
+
+  const summary = {
+    monitoredDestinations: monitors.length,
+    activeTrips: activeTrips.length,
+    packedOrders: sumBy_(monitors, item => item.packedOrders),
+    packedTos: sumBy_(monitors, item => item.packedTos),
+    loadedOrders: sumBy_(monitors, item => item.loadedOrders),
+    loadedTos: sumBy_(monitors, item => item.loadedTos),
+    riskOrders: sumBy_(monitors, item => item.riskOrders),
+    riskTos: sumBy_(monitors, item => item.riskTos),
+    destinationsAtRisk: monitors.filter(item => item.riskOrders > 0).length,
+    stageOutPalletPositions: sumBy_(monitors, item => item.palletPlanning.packed.total),
+    packingPalletPositions: sumBy_(monitors, item => item.palletPlanning.packing.total),
+    projectedPalletPositions: sumBy_(monitors, item => item.palletPlanning.projected.total),
+    scheduledPalletCapacity: sumBy_(monitors, item => item.palletPlanning.scheduledCapacity),
+    destinationsRequestingCapacity: monitors.filter(item => item.palletPlanning.recommendation.code === 'request').length,
+    destinationsReviewingCancellation: monitors.filter(item => item.palletPlanning.recommendation.code === 'cancel').length,
+    unscheduledOrders: sumBy_(unscheduled, item => item.packedOrders),
+    unscheduledTos: sumBy_(unscheduled, item => item.packedTos),
+    unscheduledDestinations: unscheduled.length
+  };
+
+  const filters = {
+    statuses: uniqueText_(monitors.reduce((all, item) => all.concat(item.statuses), [])).sort(localeSort_),
+    destinations: monitors.map(item => ({code: item.destinationCode, name: item.destinationName})).sort((a, b) => localeSort_(a.code, b.code)),
+    shifts: uniqueText_(monitors.reduce((all, item) => all.concat(item.shifts), [])).sort(localeSort_),
+    vehicles: uniqueText_(monitors.reduce((all, item) => all.concat(item.vehicles), [])).sort(localeSort_)
+  };
+
+  return {monitors: monitors, unscheduled: unscheduled, summary: summary, filters: filters};
+}
+
+function tripFreshness_(trip) {
+  return trip.updateTimeMs || trip.sourceRow || 0;
+}
+
+function toRecordPriority_(item) {
+  const statusRank = item.statusKey === 'packed' ? 1 : 0;
+  return statusRank * 100000000000000 + Math.max(0, Number(item.referenceMs) || 0) + (Number(item.sourceRow) || 0) / 1000000;
+}
+
+function buildPalletPlanning_(packedItems, packingItems, destinationTrips, nowMs) {
+  const horizonEndMs = nowMs + LEFTOVER_CONFIG.PLANNING_HORIZON_HOURS * 60 * 60 * 1000;
+  const packedPositions = buildPalletPositionSummary_(packedItems);
+  const packingPositions = buildPalletPositionSummary_(packingItems);
+  const projectedPositions = combinePalletPositionSummaries_(packedPositions, packingPositions);
+  const planningTrips = destinationTrips
+    .filter(trip => trip.stdMs >= nowMs && trip.stdMs <= horizonEndMs)
+    .sort((a, b) => a.stdMs - b.stdMs || localeSort_(a.tripNumber, b.tripNumber));
+  const vehicles = planningTrips.map(serializePlanningVehicle_);
+  const knownCapacity = sumBy_(vehicles, vehicle => vehicle.capacity);
+  const unknownVehicles = vehicles.filter(vehicle => !vehicle.capacityKnown);
+  const recommendation = buildVehicleRecommendation_(projectedPositions.total, vehicles, knownCapacity, unknownVehicles);
+
+  return {
+    horizonHours: LEFTOVER_CONFIG.PLANNING_HORIZON_HOURS,
+    horizonStart: isoOrNull_(nowMs),
+    horizonEnd: isoOrNull_(horizonEndMs),
+    packed: packedPositions,
+    packing: packingPositions,
+    projected: projectedPositions,
+    scheduledVehicleCount: vehicles.length,
+    scheduledCapacity: knownCapacity,
+    capacityKnown: unknownVehicles.length === 0,
+    unknownVehicleCount: unknownVehicles.length,
+    unknownVehicleNames: uniqueText_(unknownVehicles.map(vehicle => vehicle.vehicle)),
+    occupancyRate: knownCapacity ? projectedPositions.total / knownCapacity * 100 : 0,
+    balance: knownCapacity - projectedPositions.total,
+    vehicles: vehicles,
+    recommendation: recommendation
+  };
+}
+
+function buildPalletPositionSummary_(items) {
+  const names = ['Pallet', 'Scuttle', 'Volumoso'];
+  const totals = {Pallet: 0, Scuttle: 0, Volumoso: 0};
+  items.forEach(item => {
+    if (Object.prototype.hasOwnProperty.call(totals, item.packName)) totals[item.packName]++;
+  });
+  return {
+    total: names.reduce((total, name) => total + totals[name], 0),
+    types: names.map(name => ({name: name, positions: totals[name]}))
+  };
+}
+
+function combinePalletPositionSummaries_(current, pipeline) {
+  const pipelineByName = {};
+  pipeline.types.forEach(type => { pipelineByName[type.name] = type.positions; });
+  const types = current.types.map(type => ({
+    name: type.name,
+    positions: type.positions + (pipelineByName[type.name] || 0)
+  }));
+  return {
+    total: current.total + pipeline.total,
+    types: types
+  };
+}
+
+function serializePlanningVehicle_(trip) {
+  const capacityInfo = vehicleCapacityInfo_(trip.vehicle);
+  return {
+    tripNumber: trip.tripNumber,
+    std: isoOrNull_(trip.stdMs),
+    vehicle: trip.vehicle,
+    vehicleType: capacityInfo.type,
+    capacity: capacityInfo.capacity,
+    capacityKnown: capacityInfo.known,
+    status: trip.status,
+    cancelable: isTripCancelableForPlanning_(trip)
+  };
+}
+
+function vehicleCapacityInfo_(vehicle) {
+  const original = cleanText_(vehicle) || 'Não informado';
+  const normalized = normalizeLookupName_(original);
+  let type = '';
+  if (/(^|[^0-9])3\s*\/\s*4([^0-9]|$)/.test(normalized) || normalized.indexOf('tres quartos') >= 0) type = '3/4';
+  else if (normalized.indexOf('carreta') >= 0) type = 'CARRETA';
+  else if (normalized.indexOf('truck') >= 0) type = 'TRUCK';
+  else if (normalized.indexOf('toco') >= 0) type = 'TOCO';
+  else if (/(^|\s)hr($|\s)/.test(normalized)) type = 'HR';
+
+  const definition = LEFTOVER_CONFIG.VEHICLE_CAPACITIES.find(item => item.type === type);
+  return definition
+    ? {type: definition.type, capacity: definition.capacity, known: true}
+    : {type: original, capacity: 0, known: false};
+}
+
+function isTripCancelableForPlanning_(trip) {
+  if (trip.ataMs || trip.loadingTimeMs) return false;
+  const status = normalizeLookupName_(trip.status);
+  return !/(loading|carregando|arrived|chegou|chegada|doca|dock)/.test(status);
+}
+
+function buildVehicleRecommendation_(projectedPositions, vehicles, knownCapacity, unknownVehicles) {
+  if (unknownVehicles.length) {
+    return {
+      code: 'unknown',
+      tone: 'neutral',
+      label: 'CAPACIDADE NÃO VALIDADA',
+      detail: 'Existe veículo sem capacidade reconhecida. Revise o tipo antes de solicitar ou cancelar.',
+      gap: Math.max(0, projectedPositions - knownCapacity),
+      capacityAfter: knownCapacity,
+      cancelTripNumbers: [],
+      suggestedVehicles: []
+    };
+  }
+
+  if (projectedPositions > knownCapacity) {
+    const gap = projectedPositions - knownCapacity;
+    return {
+      code: 'request',
+      tone: 'danger',
+      label: 'SOLICITAR CAPACIDADE ADICIONAL',
+      detail: 'Faltam ' + gap + ' posições para atender a projeção de Packed + Packing.',
+      gap: gap,
+      capacityAfter: knownCapacity,
+      cancelTripNumbers: [],
+      suggestedVehicles: suggestVehicleMix_(gap)
+    };
+  }
+
+  const cancellationPlan = findCancellationPlan_(vehicles, projectedPositions);
+  if (cancellationPlan.cancelled.length) {
+    return {
+      code: 'cancel',
+      tone: 'warning',
+      label: 'AVALIAR CANCELAMENTO',
+      detail: cancellationPlan.cancelled.length + ' viagem(ns) podem ser retiradas mantendo capacidade para a projeção.',
+      gap: 0,
+      capacityAfter: cancellationPlan.capacityAfter,
+      cancelTripNumbers: cancellationPlan.cancelled.map(vehicle => vehicle.tripNumber),
+      suggestedVehicles: []
+    };
+  }
+
+  const resize = findResizeSuggestion_(vehicles, projectedPositions);
+  if (resize) {
+    return {
+      code: 'resize',
+      tone: 'warning',
+      label: 'AVALIAR REDIMENSIONAMENTO',
+      detail: 'A projeção cabe em ' + resize.type + ' (' + resize.capacity + ' posições).',
+      gap: 0,
+      capacityAfter: resize.capacity,
+      cancelTripNumbers: [],
+      suggestedVehicles: [{type: resize.type, capacity: resize.capacity, count: 1}]
+    };
+  }
+
+  return {
+    code: projectedPositions ? 'adequate' : 'no-demand',
+    tone: 'success',
+    label: projectedPositions ? 'CAPACIDADE ADEQUADA' : 'SEM DEMANDA DE POSIÇÃO',
+    detail: projectedPositions ? 'A capacidade programada atende à projeção das próximas 12 horas.' : 'Não há Pallet, Scuttle ou Volumoso em Packed ou Packing.',
+    gap: 0,
+    capacityAfter: knownCapacity,
+    cancelTripNumbers: [],
+    suggestedVehicles: []
+  };
+}
+
+function findCancellationPlan_(vehicles, demand) {
+  const fixed = vehicles.filter(vehicle => !vehicle.cancelable);
+  const candidates = vehicles.filter(vehicle => vehicle.cancelable);
+  const fixedCapacity = sumBy_(fixed, vehicle => vehicle.capacity);
+  const requiredFromCandidates = Math.max(0, demand - fixedCapacity);
+  let states = new Map();
+  states.set(0, []);
+
+  candidates.forEach((vehicle, index) => {
+    const next = new Map(states);
+    states.forEach((kept, capacity) => {
+      const newCapacity = capacity + vehicle.capacity;
+      const option = kept.concat(index);
+      const existing = next.get(newCapacity);
+      if (!existing || option.length < existing.length) next.set(newCapacity, option);
+    });
+    states = next;
+  });
+
+  let bestCapacity = null;
+  let bestKept = [];
+  states.forEach((kept, capacity) => {
+    if (capacity < requiredFromCandidates) return;
+    if (bestCapacity == null || capacity < bestCapacity || (capacity === bestCapacity && kept.length < bestKept.length)) {
+      bestCapacity = capacity;
+      bestKept = kept;
+    }
+  });
+  const keptSet = new Set(bestKept);
+  const cancelled = candidates.filter((vehicle, index) => !keptSet.has(index));
+  return {
+    cancelled: cancelled,
+    capacityAfter: fixedCapacity + (bestCapacity == null ? sumBy_(candidates, vehicle => vehicle.capacity) : bestCapacity)
+  };
+}
+
+function findResizeSuggestion_(vehicles, demand) {
+  if (demand <= 0 || vehicles.length !== 1 || !vehicles[0].cancelable || !vehicles[0].capacityKnown) return null;
+  return LEFTOVER_CONFIG.VEHICLE_CAPACITIES
+    .filter(item => item.capacity >= demand && item.capacity < vehicles[0].capacity)
+    .sort((a, b) => a.capacity - b.capacity)[0] || null;
+}
+
+function suggestVehicleMix_(gap) {
+  if (gap <= 0) return [];
+  const definitions = LEFTOVER_CONFIG.VEHICLE_CAPACITIES;
+  const maxCapacity = Math.max.apply(null, definitions.map(item => item.capacity));
+  const vehicleCount = Math.ceil(gap / maxCapacity);
+  let states = new Map();
+  states.set(0, []);
+  for (let index = 0; index < vehicleCount; index++) {
+    const next = new Map();
+    states.forEach((mix, capacity) => {
+      definitions.forEach(definition => {
+        const newCapacity = capacity + definition.capacity;
+        if (!next.has(newCapacity)) next.set(newCapacity, mix.concat(definition));
+      });
+    });
+    states = next;
+  }
+  let bestCapacity = null;
+  let bestMix = [];
+  states.forEach((mix, capacity) => {
+    if (capacity >= gap && (bestCapacity == null || capacity < bestCapacity)) {
+      bestCapacity = capacity;
+      bestMix = mix;
+    }
+  });
+  const grouped = {};
+  bestMix.forEach(item => {
+    if (!grouped[item.type]) grouped[item.type] = {type: item.type, capacity: item.capacity, count: 0};
+    grouped[item.type].count++;
+  });
+  return Object.keys(grouped).map(type => grouped[type]);
+}
+
+function buildPackTypeSummary_(items, riskItems) {
+  const order = ['Saca', 'Saca Sorter', 'Pallet', 'Scuttle', 'Volumoso', 'Outros'];
+  const riskSet = new Set(riskItems.map(item => item.toNumber));
+  const groups = {};
+  order.forEach(name => {
+    groups[name] = {
+      name: name,
+      orders: 0,
+      tos: 0,
+      riskOrders: 0,
+      riskTos: 0,
+      locationTotals: {},
+      riskLocationTotals: {}
+    };
+  });
+  items.forEach(item => {
+    const name = groups[item.packName] ? item.packName : 'Outros';
+    groups[name].orders += item.orders;
+    groups[name].tos++;
+    addLocationTotal_(groups[name].locationTotals, packedLocationName_(item), item);
+    if (riskSet.has(item.toNumber)) {
+      groups[name].riskOrders += item.orders;
+      groups[name].riskTos++;
+      addLocationTotal_(groups[name].riskLocationTotals, packedLocationName_(item), item);
+    }
+  });
+  return order.map(name => {
+    const group = groups[name];
+    return {
+      name: group.name,
+      orders: group.orders,
+      tos: group.tos,
+      riskOrders: group.riskOrders,
+      riskTos: group.riskTos,
+      locations: locationTotalsToArray_(group.locationTotals),
+      riskLocations: locationTotalsToArray_(group.riskLocationTotals)
+    };
+  });
+}
+
+function packedLocationName_(item) {
+  // Hierarquia 1: Se na coluna Rua temos dados, exibe a Rua
+  const street = validLocationPart_(item && item.street);
+  if (street) {
+    return street;
+  }
+
+  // Hierarquia 2: Se não tem Rua, exibe esteira_nome + ilha
+  const conveyor = validLocationPart_(item && item.conveyorName);
+  const island = validLocationPart_(item && item.island);
+  const islandFormatted = island
+    ? (normalizeLookupName_(island).startsWith('ilha') ? island : 'Ilha ' + island)
+    : '';
+
+  if (conveyor && islandFormatted) {
+    return conveyor + ' - ' + islandFormatted;
+  }
+  if (conveyor) {
+    return conveyor;
+  }
+  if (islandFormatted) {
+    return islandFormatted;
+  }
+
+  // Fallback: Staging Area ID (ex: OBS-06UZ)
+  const staging = validLocationPart_(item && item.stagingArea);
+  if (staging) {
+    return staging;
+  }
+
+  return 'Sem localização';
+}
+
+function validLocationPart_(value) {
+  const text = cleanText_(value);
+  const normalized = normalizeLookupName_(text);
+  if (
+    !text ||
+    normalized === 'nao informada' ||
+    normalized === 'nao informado' ||
+    normalized === 'sem rua' ||
+    normalized === 'sem ilha' ||
+    normalized === 'sem esteira' ||
+    normalized === '-' ||
+    normalized === '--' ||
+    normalized === 'n/a' ||
+    normalized === '#n/a' ||
+    normalized === 'null' ||
+    normalized === 'undefined'
+  ) {
+    return '';
+  }
+  return text;
+}
+
+function addLocationTotal_(totals, locationName, item) {
+  const name = cleanText_(locationName) || 'Sem localização';
+  const key = normalizeLookupName_(name) || 'sem localizacao';
+  if (!totals[key]) totals[key] = {name: name, orders: 0, tos: 0, toNumbers: []};
+  totals[key].orders += Math.max(0, number_(item && item.orders));
+  totals[key].tos++;
+  const toNumber = cleanText_(item && item.toNumber);
+  if (toNumber) totals[key].toNumbers.push(toNumber);
+}
+
+function locationTotalsToArray_(totals) {
+  return Object.keys(totals)
+    .map(key => ({
+      name: totals[key].name,
+      orders: totals[key].orders,
+      tos: totals[key].tos,
+      toNumbers: totals[key].toNumbers.slice().sort(localeSort_)
+    }))
+    .sort((a, b) => b.orders - a.orders || localeSort_(a.name, b.name));
+}
+
+function serializePackedItem_(item) {
+  return {
+    toNumber: item.toNumber,
+    orders: item.orders,
+    packName: item.packName,
+    completeTime: isoOrNull_(item.completeMs),
+    createTime: isoOrNull_(item.createMs),
+    operator: item.operator,
+    stagingArea: item.stagingArea,
+    conveyorName: item.conveyorName,
+    island: item.island,
+    hasIsland: item.hasIsland,
+    isAllocated: item.isAllocated,
+    street: item.street,
+    locationName: packedLocationName_(item),
+    packingMethod: item.packingMethod,
+    journeyType: item.journeyType,
+    stationType: item.stationType
+  };
+}
+
+function serializeTrip_(trip) {
+  return {
+    tripNumber: trip.tripNumber,
+    status: trip.status,
+    shift: trip.shift,
+    vehicle: trip.vehicle,
+    plate: trip.plate,
+    sta: isoOrNull_(trip.staMs),
+    std: isoOrNull_(trip.stdMs),
+    ata: isoOrNull_(trip.ataMs),
+    atd: isoOrNull_(trip.atdMs),
+    eta: isoOrNull_(trip.etaMs),
+    etd: isoOrNull_(trip.etdMs),
+    loadingTime: isoOrNull_(trip.loadingTimeMs),
+    updateTime: isoOrNull_(trip.updateTimeMs),
+    assignTime: isoOrNull_(trip.assignTimeMs),
+    addingQueueTime: isoOrNull_(trip.addingQueueTimeMs),
+    unloadedTime: isoOrNull_(trip.unloadedTimeMs),
+    dock: trip.dock,
+    driver: trip.driver,
+    secondDriver: trip.secondDriver,
+    source: trip.source,
+    classification: trip.classification,
+    agency: trip.agency,
+    operator: trip.operator,
+    baseStation: trip.baseStation,
+    pendingInboundTo: trip.pendingInboundTo,
+    pendingInboundOrder: trip.pendingInboundOrder,
+    pendingPackType: trip.pendingPackType,
+    orderPacked: trip.orderPacked,
+    toPacked: trip.toPacked,
+    toLoaded: trip.toLoaded,
+    orderLoaded: trip.orderLoaded,
+    mtbLoaded: trip.mtbLoaded,
+    inbound: trip.inbound,
+    outbound: trip.outbound,
+    minimumAdo: trip.minimumAdo
+  };
+}
+
+// ==========================================
+// CACHE E UTILITÁRIOS
+// ==========================================
+function readDashboardCache_(cacheKey) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const metadataText = cache.get(cacheKey + ':meta');
+    if (!metadataText) return null;
+    const metadata = JSON.parse(metadataText);
+    const chunkCount = Number(metadata.chunkCount);
+    if (!Number.isInteger(chunkCount) || chunkCount < 1 || chunkCount > LEFTOVER_CONFIG.MAX_CACHE_CHUNKS) return null;
+    const keys = [];
+    for (let index = 0; index < chunkCount; index++) keys.push(cacheKey + ':chunk:' + index);
+    const chunks = cache.getAll(keys);
+    if (keys.some(key => typeof chunks[key] !== 'string')) return null;
+    const payload = JSON.parse(keys.map(key => chunks[key]).join(''));
+    payload.cacheHit = true;
+    return payload;
+  } catch (error) {
+    console.warn('Cache indisponível para leitura: ' + error.message);
+    return null;
+  }
+}
+
+function writeDashboardCache_(cacheKey, payload) {
+  try {
+    const serialized = JSON.stringify(payload);
+    const chunkCount = Math.ceil(serialized.length / LEFTOVER_CONFIG.CACHE_CHUNK_SIZE);
+    if (chunkCount < 1 || chunkCount > LEFTOVER_CONFIG.MAX_CACHE_CHUNKS) {
+      console.warn('Payload maior que o limite seguro do cache.');
+      return;
+    }
+    const entries = {};
+    for (let index = 0; index < chunkCount; index++) {
+      const start = index * LEFTOVER_CONFIG.CACHE_CHUNK_SIZE;
+      entries[cacheKey + ':chunk:' + index] = serialized.slice(start, start + LEFTOVER_CONFIG.CACHE_CHUNK_SIZE);
+    }
+    entries[cacheKey + ':meta'] = JSON.stringify({chunkCount: chunkCount});
+    CacheService.getScriptCache().putAll(entries, LEFTOVER_CONFIG.CACHE_TTL_SECONDS);
+  } catch (error) {
+    console.warn('Cache indisponível para gravação: ' + error.message);
+  }
+}
+
+function requireHeader_(headers, aliases, label) {
+  const index = findHeader_(headers, aliases);
+  if (index < 0) throw new Error('Cabeçalho obrigatório ausente: ' + label);
+  return index;
+}
+
+function findHeader_(headers, aliases) {
+  const canonicalAliases = aliases.map(canonicalHeader_);
+  for (let index = 0; index < headers.length; index++) {
+    if (canonicalAliases.indexOf(canonicalHeader_(headers[index])) >= 0) return index;
+  }
+  return -1;
+}
+
+function canonicalHeader_(value) {
+  return normalizeLookupName_(value).replace(/[^a-z0-9]/g, '');
+}
+
+function normalizeLookupName_(value) {
+  return cleanText_(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeStationCode_(value) {
+  const text = cleanText_(value);
+  if (!text || /^#(?:n\/a|name\?|ref!|value!)$/i.test(text)) return '';
+  return text.replace(/^905\s+/i, '').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+
+function normalizePackName_(value) {
+  const normalized = normalizeLookupName_(value);
+  if (!normalized || normalized === 'nao informado' || normalized === 'n/a') return 'Outros';
+  if (normalized.indexOf('sorter') >= 0) return 'Saca Sorter';
+  if (normalized.indexOf('saca') >= 0) return 'Saca';
+  if (normalized.indexOf('pallet') >= 0) return 'Pallet';
+  if (normalized.indexOf('scuttle') >= 0) return 'Scuttle';
+  if (normalized.indexOf('volum') >= 0) return 'Volumoso';
+  return 'Outros';
+}
+
+function validCalculatedText_(value) {
+  const text = cleanText_(value);
+  return /^#(?:n\/a|name\?|ref!|value!)$/i.test(text) ? '' : text;
+}
+
+function parseDateTime_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) return new Date(value.getTime());
+  if (typeof value === 'number' && Number.isFinite(value) && value > 20000 && value < 80000) {
+    return new Date(Math.round((value - 25569) * 86400000));
+  }
+  const text = cleanText_(value);
+  if (!text || text === '905') return null;
+  if (/^\d{5}(?:[.,]\d+)?$/.test(text)) {
+    const serial = number_(text);
+    if (serial > 20000 && serial < 80000) return new Date(Math.round((serial - 25569) * 86400000));
+  }
+  let match = text.match(/^(\d{4})[-\/]?(\d{2})[-\/]?(\d{2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (match) return validLocalDate_(Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0));
+  match = text.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (match) return validLocalDate_(Number(match[3]), Number(match[2]), Number(match[1]), Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0));
+  const parsed = new Date(text);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function validLocalDate_(year, month, day, hour, minute, second) {
+  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return null;
+  const date = new Date(year, month - 1, day, hour, minute, second);
+  if (isNaN(date.getTime())) return null;
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date.getHours() !== hour ||
+    date.getMinutes() !== minute ||
+    date.getSeconds() !== second
+  ) return null;
+  return date;
+}
+
+function dateMs_(value) {
+  const date = parseDateTime_(value);
+  return date ? date.getTime() : null;
+}
+
+function isoOrNull_(value) {
+  if (value == null || !Number.isFinite(Number(value))) return null;
+  const date = new Date(Number(value));
+  return isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function cleanText_(value) {
+  if (value == null) return '';
+  return String(value).trim();
+}
+
+function number_(value) {
+  if (value == null || value === '') return 0;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  let text = String(value).trim().replace(/\s/g, '');
+  if (/^-?\d{1,3}(\.\d{3})*,\d+$/.test(text)) text = text.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d+,\d+$/.test(text)) text = text.replace(',', '.');
+  const result = Number(text);
+  return Number.isFinite(result) ? result : 0;
+}
+
+function valueAt_(row, index) {
+  return index >= 0 ? row[index] : null;
+}
+
+function isClosedStatus_(status) {
+  const normalized = normalizeLookupName_(status);
+  return LEFTOVER_CONFIG.CLOSED_STATUS_TERMS.some(term => normalized.indexOf(term) >= 0);
+}
+
+function resolveOperationalStatus_(statuses) {
+  const values = uniqueText_(statuses);
+  const priorities = [
+    {test: /loading|carregando/i, label: 'Loading'},
+    {test: /arrived|chegou|chegada/i, label: 'Arrived'},
+    {test: /assigned|designad|aguard/i, label: 'Assigned'}
+  ];
+  for (let index = 0; index < priorities.length; index++) {
+    if (values.some(value => priorities[index].test.test(value))) return priorities[index].label;
+  }
+  return values[0] || 'Não informado';
+}
+
+function groupBy_(items, keyFn) {
+  return items.reduce((groups, item) => {
+    const key = keyFn(item);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
+    return groups;
+  }, Object.create(null));
+}
+
+function sumBy_(items, valueFn) {
+  return items.reduce((total, item) => total + number_(valueFn(item)), 0);
+}
+
+function uniqueText_(values) {
+  return Array.from(new Set(values.map(cleanText_).filter(Boolean)));
+}
+
+function localeSort_(a, b) {
+  return String(a).localeCompare(String(b), 'pt-BR', {numeric: true, sensitivity: 'base'});
+}
+
+
+// ===== Substituto de google.script.run (só na demonstração) =====
+(function () {
+  const API = { getDashboardData: getDashboardData };
+  function executor(sucesso, falha) {
+    const alvo = {
+      withSuccessHandler: fn => executor(fn, falha),
+      withFailureHandler: fn => executor(sucesso, fn)
+    };
+    Object.keys(API).forEach(nome => {
+      alvo[nome] = function () {
+        const args = Array.prototype.slice.call(arguments);
+        // Atraso curto para a tela mostrar o carregamento, como numa chamada real.
+        setTimeout(() => {
+          let res;
+          try { res = JSON.parse(JSON.stringify(API[nome].apply(null, args))); }
+          catch (e) { if (falha) falha(e); return; }
+          if (sucesso) sucesso(res);
+        }, 250 + Math.round(Math.random() * 350));
+      };
+    });
+    return alvo;
+  }
+  window.google = { script: { run: executor(null, null) } };
+})();
+</script>
+</head>
+<body>
+  <header class="app-header"><div class="header-inner"><div class="brand"><div class="brand-mark">L</div><div><div class="brand-title">LEFTOVER CONTROL</div><div class="brand-subtitle" id="brandSubtitle">Monitoramento operacional por destino e CPT</div></div></div><div class="header-actions"><div class="update-box"><span>ÚLTIMA ATUALIZAÇÃO</span><strong id="updatedAt">—</strong></div><button class="refresh" id="refreshButton" type="button">↻ ATUALIZAR</button></div></div></header>
+  <main class="page" id="livePage">
+    <section class="filter-panel panel"><div class="section-heading"><div class="heading-main"><div class="heading-icon">⌁</div><div class="heading-text"><strong>CONTROLE DE FROTA</strong><span>Digite ou escolha nas listas para combinar os filtros</span></div></div><span class="filter-count" id="filterCount">—</span></div><div class="filters">
+      <label class="field"><span class="label">Status da carreta</span><input id="statusFilter" list="statusOptions" autocomplete="off" placeholder="Todos"><datalist id="statusOptions"></datalist></label>
+      <label class="field"><span class="label">Estação / destino</span><input id="destinationFilter" list="destinationOptions" autocomplete="off" placeholder="Todos"><datalist id="destinationOptions"></datalist></label>
+      <label class="field"><span class="label">Turno</span><input id="shiftFilter" list="shiftOptions" autocomplete="off" placeholder="Todos"><datalist id="shiftOptions"></datalist></label>
+      <label class="field"><span class="label">Tipo de veículo</span><input id="vehicleFilter" list="vehicleOptions" autocomplete="off" placeholder="Todos"><datalist id="vehicleOptions"></datalist></label>
+      <label class="field"><span class="label">Situação do risco</span><input id="riskFilter" list="riskOptions" autocomplete="off" placeholder="Todos"><datalist id="riskOptions"><option value="Com risco"></option><option value="Crítico / vencido"></option><option value="Risco projetado"></option><option value="Sem risco"></option></datalist></label>
+      <label class="field search-field"><span class="label">Buscar trip ou veículo</span><span class="search-icon">⌕</span><input id="searchInput" autocomplete="off" placeholder="Trip, placa, destino ou veículo"></label>
+      <button class="clear-filters" id="clearFilters" type="button">LIMPAR FILTROS</button>
+    </div></section>
+    <button class="unscheduled-overview" id="unscheduledAlertCard" type="button"><span class="alert-icon">!</span><span class="alert-copy"><strong>PACKED SEM VIAGEM PROGRAMADA</strong></span><span class="alert-stats"><span class="alert-stat"><b id="kpiUnscheduled">—</b><small>PACOTES</small></span><span class="alert-stat"><b id="kpiUnscheduledTos">—</b><small>TOs</small></span><span class="alert-stat"><b id="unscheduledDestinations">—</b><small>DESTINOS</small></span></span><span class="alert-action">VER ALERTAS →</span></button>
+    <section class="update-failure-signal hidden" id="updateFailureSignal" role="alert" aria-live="assertive"><span class="failure-light" aria-hidden="true"></span><div class="failure-copy"><strong>FALHA NA ATUALIZAÇÃO DOS DADOS</strong><span id="updateFailureText">A visualização anterior foi preservada. Tente atualizar novamente.</span></div><button class="failure-retry" id="retryUpdateButton" type="button">TENTAR ATUALIZAR</button></section>
+    <section class="kpis">
+      <article class="kpi navy"><span class="kpi-label">DESTINOS MONITORADOS</span><strong class="kpi-value" id="kpiDestinations">—</strong><small><b id="kpiTrips">—</b> viagens ativas</small></article>
+      <article class="kpi blue"><span class="kpi-label">PACOTES PACKED</span><strong class="kpi-value" id="kpiPacked">—</strong><small><b id="kpiPackedTos">—</b> TOs aguardando</small></article>
+      <article class="kpi green"><span class="kpi-label">PACOTES CARREGADOS</span><strong class="kpi-value" id="kpiLoaded">—</strong><small><b id="kpiLoadedTos">—</b> TOs carregadas</small></article>
+      <article class="kpi red kpi-action" id="riskKpiCard" role="button" tabindex="0"><span class="kpi-label">RISCO DE LEFTOVER · CLIQUE PARA ABRIR</span><strong class="kpi-value" id="kpiRisk">—</strong><small><b id="kpiRiskTos">—</b> TOs da mais antiga para a mais nova</small></article>
+      <article class="kpi orange"><span class="kpi-label">DESTINOS COM RISCO</span><strong class="kpi-value" id="kpiRiskDestinations">—</strong><small>Concentração operacional</small></article>
+    </section>
+    <section class="monitor-section"><div class="section-heading"><div class="heading-main"><div class="heading-icon">◎</div><div class="heading-text"><strong>MONITORAMENTO POR DESTINO</strong><span id="monitorSubtitle">Próximo CPT por destino</span></div></div><span class="sort-note">Clique em qualquer área do card · FIFO por destino</span></div><div class="card-grid" id="monitorGrid"></div></section>
+    <footer><span id="footerVersion">Leftover Control · Apps Script</span><span>Dados sintéticos: db_all, tos_packed e code gerados pelo próprio Código.js</span></footer>
+  </main>
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalDestination"><div class="modal-dialog"><div class="modal-head"><div><span class="eyebrow">STATION / DESTINO / CPT</span><div class="modal-title"><strong id="modalDestination">—</strong><span id="modalDestinationName">—</span><span id="modalCpt">—</span></div></div><button class="modal-close" id="modalClose" type="button" aria-label="Fechar">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
+  <div class="modal location-tos-modal" id="locationTosModal" role="dialog" aria-modal="true" aria-labelledby="locationTosTitle"><div class="modal-dialog location-tos-dialog"><div class="modal-head"><div><span class="eyebrow">TOs DA LOCALIZAÇÃO SELECIONADA</span><div class="modal-title"><strong id="locationTosTitle">—</strong><span id="locationTosSubtitle">—</span></div></div><button class="modal-close" id="locationTosClose" type="button" aria-label="Fechar lista de TOs">×</button></div><div class="modal-content" id="locationTosContent"></div></div></div>
+  <div class="modal location-tos-modal" id="unscheduledTosModal" role="dialog" aria-modal="true" aria-labelledby="unscheduledTosTitle"><div class="modal-dialog unscheduled-tos-dialog"><div class="modal-head"><div><span class="eyebrow">LOCALIZAÇÃO E PERFIL DAS TOs</span><div class="modal-title"><strong id="unscheduledTosTitle">—</strong><span id="unscheduledTosSubtitle">—</span></div></div><button class="modal-close" id="unscheduledTosClose" type="button" aria-label="Fechar detalhamento do destino">×</button></div><div class="modal-content" id="unscheduledTosContent"></div></div></div>
+  <div class="processing visible" id="processing"><div class="processing-box"><div class="spinner"></div><strong id="processingTitle">Carregando dados</strong><span id="processingText">Validando viagens, destinos e horários...</span></div></div>
+  <div class="fatal" id="fatalError"><div class="fatal-box"><strong>Não foi possível carregar o monitoramento</strong><p id="fatalMessage">Verifique as abas e os cabeçalhos da planilha.</p><button id="retryButton" type="button">TENTAR NOVAMENTE</button></div></div>
+  <script>
+    'use strict';
+    const APP_VERSION='2026.08.05.11';
+    const state={payload:null,monitors:[],unscheduled:[],filtered:[],status:'',destination:'',shift:'',vehicle:'',risk:'',search:'',eventsBound:false,modalMonitorId:'',locationPackName:'',locationScope:'',refreshTimer:null};
+    const $=id=>document.getElementById(id);
+    const intFmt=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+    const pctFmt=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+    const dateTimeFmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const dateOnlyFmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const shortFmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const asDate=value=>value?new Date(value):null;
+    const fmtDate=value=>{const d=asDate(value);return d&&!Number.isNaN(d.getTime())?dateTimeFmt.format(d):'—'};
+    const fmtShort=value=>{const d=asDate(value);return d&&!Number.isNaN(d.getTime())?shortFmt.format(d):'—'};
+    const fmtNum=value=>intFmt.format(Number(value)||0);
+    const fmtPct=value=>pctFmt.format(Number(value)||0)+'%';
+    const sum=(items,key)=>items.reduce((total,item)=>total+(Number(item[key])||0),0);
+    function statusLabel(value){const v=normalize(value);if(v.includes('loading'))return'CARREGANDO';if(v.includes('arrived'))return'NO PÁTIO';if(v.includes('assigned'))return'PROGRAMADA';return String(value||'NÃO INFORMADO').toUpperCase()}
+    function severityLabel(value){return({ok:'SEM RISCO',warning:'RISCO PROJETADO',critical:'RISCO CRÍTICO',overdue:'CPT VENCIDO'})[value]||'MONITORAR'}
+    function countdown(value){const n=Number(value);if(!Number.isFinite(n))return'Horário indisponível';const a=Math.abs(n),h=Math.floor(a/60),m=a%60;return n<0?`Vencido há ${h?`${h}h `:''}${m}min`:`Faltam ${h?`${h}h `:''}${m}min`}
+    function setProcessing(on,title='Carregando dados',text='Validando viagens, destinos e horários...'){$('processing').classList.toggle('visible',on);$('processingTitle').textContent=title;$('processingText').textContent=text;$('refreshButton').disabled=on}
+    function buildPackChips(types){return(types||[]).map(t=>`<div class="pack-chip"><strong><span>${escapeHtml(t.name.toUpperCase())}</span><b>${fmtNum(t.orders)}</b></strong><small><span>${fmtNum(t.tos)} TOs</span>${t.riskOrders?`<span class="pack-risk">${fmtNum(t.riskOrders)} risco</span>`:'<span>—</span>'}</small></div>`).join('')}
+    function monitorCard(m){return`<article class="monitor-card ${escapeHtml(m.riskSeverity)}" data-monitor-id="${escapeHtml(m.id)}" aria-label="Monitoramento de ${escapeHtml(m.destinationCode)}"><div class="card-body"><div class="card-top"><div><span class="eyebrow">STATION / DESTINO</span><strong class="destination-code">${escapeHtml(m.destinationCode)}</strong><span class="minimum-ado"><b>MÍNIMO ADO</b> · ${escapeHtml(m.minimumAdo||'Não informado')}</span></div><div class="cpt"><span class="eyebrow">CPT</span><strong>${fmtShort(m.nextStd)}</strong><small>${escapeHtml(countdown(m.minutesToCpt))}</small></div></div><div class="card-tags"><span class="tag">${escapeHtml(statusLabel(m.status))}</span><span class="tag ${m.riskSeverity==='ok'?'ok':m.riskSeverity==='warning'?'warning':'risk'}">${escapeHtml(severityLabel(m.riskSeverity))}</span><span class="tag">${escapeHtml((m.shifts||[]).join(' · '))}</span></div><div class="pack-title">PACOTES PRONTOS · STATUS PACKED</div><div class="pack-grid">${buildPackChips(m.packTypes)}</div><div class="card-metrics"><div class="metric"><span>STATUS CARREGAMENTO</span><strong>${fmtNum(m.loadedOrders)}</strong><small>${fmtNum(m.loadedTos)} TOs carregadas</small></div><div class="metric risk ${m.riskOrders?'':'ok'}"><span>LEFTOVER · RISCO</span><strong>${fmtNum(m.riskOrders)}</strong><small>${fmtNum(m.riskTos)} TOs · ${fmtPct(m.riskRate)}</small></div></div></div><div class="card-footer"><span class="trip-count">${fmtNum(m.nextTripCount)} trip(s) no próximo CPT · ${fmtNum(m.activeTripCount)} ativa(s)</span><span class="card-actions"><button class="card-action-button pallet" type="button" data-open-pallet>POSIÇÕES PALLET →</button><button class="card-action-button details-button" type="button" data-open-details>VER DETALHES →</button></span></div></article>`}
+    function riskKey(value){const v=normalize(value);if(v.includes('critico')||v.includes('vencido'))return'critical';if(v.includes('projetado'))return'warning';if(v.includes('sem risco'))return'ok';if(v.includes('com risco')||v==='risco')return'risk';return''}
+    function applyFilters(){
+      const f={status:normalize(state.status),destination:normalize(state.destination),shift:normalize(state.shift),vehicle:normalize(state.vehicle),risk:riskKey(state.risk),search:normalize(state.search)};
+      state.filtered=state.monitors.filter(m=>{
+        if(f.status&&!normalize((m.statuses||[]).map(statusLabel).join(' ')).includes(f.status))return false;
+        if(f.destination&&!normalize(`${m.destinationCode} · ${m.destinationName}`).includes(f.destination))return false;
+        if(f.shift&&!normalize((m.shifts||[]).join(' ')).includes(f.shift))return false;
+        if(f.vehicle&&!normalize((m.vehicles||[]).join(' ')).includes(f.vehicle))return false;
+        if(f.risk==='risk'&&m.riskOrders<=0)return false;
+        if(f.risk==='critical'&&!['critical','overdue'].includes(m.riskSeverity))return false;
+        if(f.risk==='warning'&&m.riskSeverity!=='warning')return false;
+        if(f.risk==='ok'&&m.riskOrders>0)return false;
+        if(f.search&&!normalize([m.destinationCode,m.destinationName,m.status,...(m.vehicles||[]),...(m.plates||[]),...(m.nextTripNumbers||[])].join(' ')).includes(f.search))return false;
+        return true
+      });
+      return state.filtered
+    }
+    function renderSummary(items){
+      const values={kpiDestinations:items.length,kpiTrips:sum(items,'activeTripCount'),kpiPacked:sum(items,'packedOrders'),kpiPackedTos:sum(items,'packedTos'),kpiLoaded:sum(items,'loadedOrders'),kpiLoadedTos:sum(items,'loadedTos'),kpiRisk:sum(items,'riskOrders'),kpiRiskTos:sum(items,'riskTos'),kpiRiskDestinations:items.filter(m=>m.riskOrders>0).length};
+      Object.entries(values).forEach(([id,v])=>$(id).textContent=fmtNum(v))
+    }
+    function renderMonitors(){const items=applyFilters(),filtered=state.status||state.destination||state.shift||state.vehicle||state.risk||state.search;renderSummary(items);$('filterCount').textContent=`${fmtNum(items.length)} de ${fmtNum(state.monitors.length)} destinos`;$('monitorSubtitle').textContent=filtered?'Resultado dos filtros combinados':'Próximo CPT por destino, ordenado por horário';$('monitorGrid').innerHTML=items.length?items.map(monitorCard).join(''):'<div class="empty-state"><strong>Nenhum destino encontrado</strong><br>Revise ou limpe os filtros.</div>'}
+    function renderUnscheduledOverview(){const s=state.payload?.summary||{},card=$('unscheduledAlertCard');$('kpiUnscheduled').textContent=fmtNum(s.unscheduledOrders);$('kpiUnscheduledTos').textContent=fmtNum(s.unscheduledTos);$('unscheduledDestinations').textContent=fmtNum(s.unscheduledDestinations);card.classList.toggle('no-alert',!s.unscheduledOrders);card.querySelector('.alert-icon').textContent=s.unscheduledOrders?'!':'✓'}
+    function setDatalist(id,items,label=value=>value){$(id).innerHTML=items.map(item=>`<option value="${escapeHtml(label(item))}"></option>`).join('')}
+    function populateFilters(){const f=state.payload?.filters||{};setDatalist('statusOptions',f.statuses||[],statusLabel);setDatalist('destinationOptions',f.destinations||[],x=>`${x.code} · ${x.name}`);setDatalist('shiftOptions',f.shifts||[]);setDatalist('vehicleOptions',f.vehicles||[])}
+    function detailRows(items,showDestination=false){
+      if(!items?.length)return'<div class="table-empty">Nenhuma TO para exibir.</div>';
+      return`<div class="table-wrap"><table><thead><tr><th>TO</th>${showDestination?'<th>Destino</th>':''}<th>Pacotes</th><th>Tipo</th><th>Complete Time</th><th>Staging</th><th>Esteira</th><th>Localização</th><th>Operador</th></tr></thead><tbody>${items.map(i=>`<tr><td><strong>${escapeHtml(i.toNumber)}</strong></td>${showDestination?`<td>${escapeHtml(i.destinationCode||'—')}</td>`:''}<td>${fmtNum(i.orders)}</td><td>${escapeHtml(i.packName)}</td><td>${fmtDate(i.completeTime)}</td><td>${escapeHtml(i.stagingArea||'—')}</td><td>${escapeHtml(i.conveyorName||'—')}</td><td>${escapeHtml(i.locationName||'—')}</td><td>${escapeHtml(i.operator||'—')}</td></tr>`).join('')}</tbody></table></div>`
+    }
+    function typeButtons(types,scope){return`<div class="type-grid">${(types||[]).map(t=>{const orders=scope==='risk'?t.riskOrders:t.orders,tos=scope==='risk'?t.riskTos:t.tos;return`<button class="type-button ${scope==='risk'?'risk':''}" type="button" data-pack-scope="${scope}" data-pack-name="${escapeHtml(t.name)}"><strong>${fmtNum(orders)}</strong><span>${escapeHtml(t.name.toUpperCase())} · ${fmtNum(tos)} TOs</span></button>`}).join('')}</div>`}
+    function tripCards(trips,nextStd){
+      if(!trips?.length)return'<div class="table-empty">Nenhuma viagem ativa.</div>';
+      return`<div class="trip-stack">${trips.map(t=>`<article class="trip-card"><div class="trip-head"><div><strong>${escapeHtml(t.tripNumber)}${t.std===nextStd?' · PRÓXIMO CPT':''}</strong><span> · ${escapeHtml(t.vehicle||'Veículo não informado')} · ${escapeHtml(t.plate||'sem placa')}</span></div><span>${escapeHtml(statusLabel(t.status))}</span></div><div class="trip-grid"><div class="trip-field"><span>CHEGADA · REAL / PROG.</span><b>${fmtDate(t.ata)} / ${fmtDate(t.sta)}</b></div><div class="trip-field"><span>SAÍDA · STD / ATD / ETD</span><b>${fmtDate(t.std)} / ${fmtDate(t.atd)} / ${fmtDate(t.etd)}</b></div><div class="trip-field"><span>DOCA / TURNO</span><b>${escapeHtml(t.dock||'—')} / ${escapeHtml(t.shift||'—')}</b></div><div class="trip-field"><span>FILA / CARREGAMENTO</span><b>${fmtDate(t.addingQueueTime)} / ${fmtDate(t.loadingTime)}</b></div></div></article>`).join('')}</div>`
+    }
+    function planningTypeValue(summary,name){return Number(summary?.types?.find(type=>type.name===name)?.positions)||0}
+    function planningCompositionRows(planning){return['Pallet','Scuttle','Volumoso'].map(name=>{const packed=planningTypeValue(planning.packed,name),packing=planningTypeValue(planning.packing,name);return`<tr><td><strong>${escapeHtml(name)}</strong></td><td>${fmtNum(packed)}</td><td>${fmtNum(packing)}</td><td><strong>${fmtNum(packed+packing)}</strong></td></tr>`}).join('')}
+    function suggestedVehicleText(items){return(items||[]).map(item=>`${fmtNum(item.count)} ${escapeHtml(item.type)} (${fmtNum(item.capacity*item.count)} posições)`).join(' + ')}
+    function planningVehicleRows(planning){
+      if(!planning?.vehicles?.length)return'<div class="table-empty">Nenhum veículo programado com STD dentro das próximas 12 horas.</div>';
+      const cancelSet=new Set(planning.recommendation?.cancelTripNumbers||[]);
+      return`<div class="table-wrap"><table class="planning-table"><thead><tr><th>Trip</th><th>STD</th><th>Veículo informado</th><th>Tipo reconhecido</th><th>Capacidade</th><th>Status</th><th>Direcionamento</th></tr></thead><tbody>${planning.vehicles.map(vehicle=>`<tr><td><strong>${escapeHtml(vehicle.tripNumber)}</strong></td><td>${fmtDate(vehicle.std)}</td><td>${escapeHtml(vehicle.vehicle)}</td><td>${escapeHtml(vehicle.capacityKnown?vehicle.vehicleType:'Não reconhecido')}</td><td>${vehicle.capacityKnown?`${fmtNum(vehicle.capacity)} posições`:'Não calculada'}</td><td>${escapeHtml(statusLabel(vehicle.status))}</td><td>${cancelSet.has(vehicle.tripNumber)?'<strong style="color:#9a6200">AVALIAR CANCELAMENTO</strong>':vehicle.cancelable?'Manter / elegível para análise':'Manter · operação iniciada'}</td></tr>`).join('')}</tbody></table></div>`
+    }
+    function openPalletModal(m){
+      const planning=m.palletPlanning||{},recommendation=planning.recommendation||{},capacityKnown=planning.capacityKnown!==false,capacityLabel=capacityKnown?fmtNum(planning.scheduledCapacity):`${fmtNum(planning.scheduledCapacity)}*`,suggestion=suggestedVehicleText(recommendation.suggestedVehicles),unknown=(planning.unknownVehicleNames||[]).join(', ');
+      state.modalMonitorId=m.id;$('modalDestination').textContent='POSIÇÕES PALLET';$('modalDestinationName').textContent=`(${m.destinationCode} · ${m.destinationName})`;$('modalCpt').textContent=`JANELA ${fmtShort(planning.horizonStart)} → ${fmtShort(planning.horizonEnd)}`;
+      $('modalContent').innerHTML=`<div class="planning-note"><strong>Regra:</strong> cada TO de Pallet, Scuttle ou Volumoso representa uma posição. A projeção soma Packed + Packing e compara com os veículos programados por STD nas próximas ${fmtNum(planning.horizonHours||12)} horas.</div><div class="modal-summary planning-summary"><div class="modal-stat"><span>STAGE-OUT · PACKED</span><strong>${fmtNum(planning.packed?.total)}</strong><small>posições atuais</small></div><div class="modal-stat"><span>PIPELINE · PACKING</span><strong>${fmtNum(planning.packing?.total)}</strong><small>posições projetadas</small></div><div class="modal-stat"><span>PROJEÇÃO TOTAL</span><strong>${fmtNum(planning.projected?.total)}</strong><small>Packed + Packing</small></div><div class="modal-stat ${capacityKnown?'':'danger'}"><span>CAPACIDADE PROGRAMADA</span><strong>${capacityLabel}</strong><small>${fmtNum(planning.scheduledVehicleCount)} veículo(s) · 12h${capacityKnown?'':' · parcial'}</small></div><div class="modal-stat"><span>OCUPAÇÃO PROJETADA</span><strong>${capacityKnown&&planning.scheduledCapacity?fmtPct(planning.occupancyRate):'—'}</strong><small>${capacityKnown?`saldo ${fmtNum(planning.balance)} posições`:'capacidade incompleta'}</small></div></div><section class="modal-section"><div class="modal-section-head"><strong>COMPOSIÇÃO DAS POSIÇÕES</strong><span>Contagem distinta de TOs</span></div><div class="table-wrap"><table class="planning-table"><thead><tr><th>Tipo</th><th>Stage-out · Packed</th><th>Pipeline · Packing</th><th>Projetado</th></tr></thead><tbody>${planningCompositionRows(planning)}<tr><td><strong>TOTAL</strong></td><td><strong>${fmtNum(planning.packed?.total)}</strong></td><td><strong>${fmtNum(planning.packing?.total)}</strong></td><td><strong>${fmtNum(planning.projected?.total)}</strong></td></tr></tbody></table></div></section><section class="modal-section"><div class="modal-section-head"><strong>VEÍCULOS PROGRAMADOS · PRÓXIMAS 12 HORAS</strong><span>Capacidades: HR 6 · 3/4 8 · TOCO 14 · TRUCK 16 · CARRETA 28</span></div>${planningVehicleRows(planning)}</section><div class="planning-callout ${escapeHtml(recommendation.tone||'neutral')}"><span>DIRECIONAMENTO OPERACIONAL</span><strong>${escapeHtml(recommendation.label||'ANÁLISE INDISPONÍVEL')}</strong><p>${escapeHtml(recommendation.detail||'Atualize os dados para recalcular.')}${suggestion?` Sugestão de capacidade: ${suggestion}.`:''}${unknown?` Tipos não reconhecidos: ${escapeHtml(unknown)}.`:''}</p></div>`;
+      showModal()
+    }
+    function openMonitorModal(m){
+      state.modalMonitorId=m.id;$('modalDestination').textContent=m.destinationCode;$('modalDestinationName').textContent=`(${m.destinationName})`;$('modalCpt').textContent=`@ ${fmtShort(m.nextStd)}`;
+      $('modalContent').innerHTML=`<div class="loaded-banner"><div class="loaded-cell"><span>ORDERS CARREGADAS · PRÓXIMO CPT</span><strong>${fmtNum(m.loadedOrders)}</strong><small>Status operacional consolidado</small></div><div class="loaded-cell"><span>TOs CARREGADAS</span><strong>${fmtNum(m.loadedTos)}</strong><small>${fmtNum(m.nextTripCount)} viagem(ns) no próximo STD</small></div></div><div class="modal-summary"><div class="modal-stat"><span>PACOTES PACKED</span><strong>${fmtNum(m.packedOrders)}</strong><small>${fmtNum(m.packedTos)} TOs aguardando</small></div><div class="modal-stat danger"><span>RISCO DE LEFTOVER</span><strong>${fmtNum(m.riskOrders)}</strong><small>${fmtNum(m.riskTos)} TOs · corte ${fmtDate(m.cutoff)}</small></div><div class="modal-stat"><span>VIAGENS ATIVAS</span><strong>${fmtNum(m.activeTripCount)}</strong><small>${fmtNum(m.nextTripCount)} no próximo CPT</small></div><div class="modal-stat"><span>TAXA DE RISCO</span><strong>${fmtPct(m.riskRate)}</strong><small>Risco / total Packed</small></div></div><section class="modal-section"><div class="modal-section-head"><strong>VIAGENS PROGRAMADAS</strong><span>FIFO pelo próximo STD do destino</span></div>${tripCards(m.trips,m.nextStd)}</section><section class="modal-section"><div class="modal-section-head"><strong>DISTRIBUIÇÃO E LOCALIZAÇÕES</strong><span>Clique em um tipo para expandir</span></div><div class="distribution-wrap"><div class="distribution-block"><div class="modal-section-head"><strong>DISTRIBUIÇÃO GERAL · DESTINO</strong><span>${fmtNum(m.packedOrders)} pacotes</span></div>${typeButtons(m.packTypes,'general')}</div><div class="distribution-block"><div class="modal-section-head"><strong>RISCO DE LEFTOVER</strong><span>${fmtNum(m.riskOrders)} pacotes</span></div>${typeButtons(m.packTypes,'risk')}</div></div><div class="location-panel hidden" id="locationPanel"></div></section>`;
+      showModal()
+    }
+    function renderLocationPanel(button){const m=state.monitors.find(x=>x.id===state.modalMonitorId),type=m?.packTypes?.find(x=>x.name===button.dataset.packName);if(!type)return;document.querySelectorAll('.type-button').forEach(x=>x.classList.remove('active'));button.classList.add('active');const scope=button.dataset.packScope,locations=scope==='risk'?type.riskLocations:type.locations,panel=$('locationPanel');state.locationPackName=type.name;state.locationScope=scope;panel.classList.remove('hidden');panel.innerHTML=`<div class="location-head"><strong>LOCALIZAÇÃO · ${escapeHtml(type.name.toUpperCase())} · ${scope==='risk'?'RISCO':'GERAL'}</strong><button type="button" data-close-location>FECHAR</button></div>${locations?.length?`<div class="location-grid">${locations.map((l,index)=>`<button class="location-card" type="button" data-location-index="${index}" aria-label="Abrir ${fmtNum(l.tos)} TOs da localização ${escapeHtml(l.name)}"><strong>${fmtNum(l.orders)} pacotes</strong><span>${escapeHtml(l.name)} · ${fmtNum(l.tos)} TOs</span><em>VER NÚMEROS DAS TOs →</em></button>`).join('')}</div>`:'<div class="table-empty">Sem localização informada para este recorte.</div>'}`}
+    function openLocationTosModal(button){const m=state.monitors.find(x=>x.id===state.modalMonitorId),type=m?.packTypes?.find(x=>x.name===state.locationPackName);if(!m||!type)return;const locations=state.locationScope==='risk'?type.riskLocations:type.locations,location=locations?.[Number(button.dataset.locationIndex)];if(!location)return;const toNumbers=Array.isArray(location.toNumbers)?location.toNumbers:[];$('locationTosTitle').textContent=location.name||'Sem localização';$('locationTosSubtitle').textContent=`${m.destinationCode} · ${type.name} · ${state.locationScope==='risk'?'RISCO':'GERAL'}`;$('locationTosContent').innerHTML=`<div class="location-tos-summary"><strong>${fmtNum(location.orders)} pacotes · ${fmtNum(location.tos)} TOs</strong><span>Clique em fechar para retornar às localizações do destino.</span></div>${toNumbers.length?`<div class="to-number-grid">${toNumbers.map(toNumber=>`<article class="to-number-card"><span>NÚMERO DA TO</span><strong>${escapeHtml(toNumber)}</strong></article>`).join('')}</div>`:'<div class="table-empty">Os números das TOs não estão disponíveis neste cache. Atualize os dados para recarregar.</div>'}`;$('locationTosModal').classList.add('open');$('locationTosClose').focus()}
+    function closeLocationTosModal(){$('locationTosModal').classList.remove('open')}
+    function allRiskDetails(){return state.filtered.flatMap(m=>(m.riskDetails||[]).map(i=>({...i,destinationCode:m.destinationCode,destinationName:m.destinationName}))).sort((a,b)=>Date.parse(a.completeTime)-Date.parse(b.completeTime)||String(a.toNumber).localeCompare(String(b.toNumber)))}
+    function aggregateTypes(items){const groups={};items.forEach(i=>{const name=i.packName||'Outros';groups[name]??={name,orders:0,tos:0};groups[name].orders+=Number(i.orders)||0;groups[name].tos++});return Object.values(groups).sort((a,b)=>b.orders-a.orders)}
+    function openRiskModal(){const details=allRiskDetails(),expected=sum(state.filtered,'riskTos'),types=aggregateTypes(details);$('modalDestination').textContent='RISCO DE LEFTOVER';$('modalDestinationName').textContent=`(${fmtNum(state.filtered.filter(m=>m.riskOrders>0).length)} destinos)`;$('modalCpt').textContent='MAIS ANTIGA → MAIS NOVA';$('modalContent').innerHTML=`<div class="risk-intro"><strong>Regra aplicada:</strong> Status Packed, Complete Time ≤ corte (STD − 1 hora) dentro da janela operacional de 1h antes do CPT. A lista respeita todos os filtros ativos.</div><div class="modal-summary"><div class="modal-stat danger"><span>PACOTES EM RISCO</span><strong>${fmtNum(sum(state.filtered,'riskOrders'))}</strong><small>${fmtNum(expected)} TOs</small></div><div class="modal-stat"><span>DESTINOS</span><strong>${fmtNum(state.filtered.filter(m=>m.riskOrders>0).length)}</strong><small>com concentração de risco</small></div>${types.slice(0,2).map(t=>`<div class="modal-stat"><span>${escapeHtml(t.name.toUpperCase())}</span><strong>${fmtNum(t.orders)}</strong><small>${fmtNum(t.tos)} TOs</small></div>`).join('')}</div><section class="modal-section"><div class="modal-section-head"><strong>TOs E RESPECTIVAS LOCALIZAÇÕES</strong><span>${details.length<expected?`Exibindo ${fmtNum(details.length)} de ${fmtNum(expected)}`:`${fmtNum(details.length)} registros · ordem cronológica`}</span></div>${detailRows(details,true)}</section>`;showModal()}
+    function openUnscheduledModalAll(){const s=state.payload?.summary||{};$('modalDestination').textContent='SEM VIAGEM PROGRAMADA';$('modalDestinationName').textContent=`(${fmtNum(s.unscheduledDestinations)} destinos)`;$('modalCpt').textContent='ALERTA SEPARADO';$('modalContent').innerHTML=`<div class="risk-intro"><strong>Atenção:</strong> volumes Packed cujo Receiver Name não encontrou uma viagem ativa com o mesmo Dest após normalização. Eles não entram no risco de leftover, mas exigem programação operacional.</div><div class="modal-summary"><div class="modal-stat danger"><span>PACOTES</span><strong>${fmtNum(s.unscheduledOrders)}</strong><small>${fmtNum(s.unscheduledTos)} TOs</small></div><div class="modal-stat"><span>DESTINOS</span><strong>${fmtNum(s.unscheduledDestinations)}</strong><small>sem viagem ativa associada</small></div></div><section class="modal-section"><div class="modal-section-head"><strong>RESUMO POR DESTINO</strong><span>Clique no destino para abrir localização e perfil das TOs</span></div><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Nome</th><th>Pacotes</th><th>TOs</th><th>Mais antigo</th><th>Mais recente</th></tr></thead><tbody>${state.unscheduled.map((d,index)=>`<tr><td><button class="destination-link" type="button" data-unscheduled-index="${index}" aria-label="Abrir TOs do destino ${escapeHtml(d.destinationCode)}">${escapeHtml(d.destinationCode)}</button></td><td>${escapeHtml(d.destinationName||'—')}</td><td>${fmtNum(d.packedOrders)}</td><td>${fmtNum(d.packedTos)}</td><td>${fmtDate(d.oldestPackedAt)}</td><td>${fmtDate(d.latestPackedAt)}</td></tr>`).join('')}</tbody></table></div></section>`;showModal()}
+    function unscheduledProfileCards(destination){const profiles=(destination?.packTypes||[]).filter(type=>Number(type.orders)>0||Number(type.tos)>0);return profiles.length?`<div class="profile-grid">${profiles.map(type=>`<article class="profile-card"><span>${escapeHtml(type.name.toUpperCase())}</span><strong>${fmtNum(type.orders)} pacotes</strong><small>${fmtNum(type.tos)} TOs</small></article>`).join('')}</div>`:'<div class="table-empty">Nenhum perfil disponível.</div>'}
+    function unscheduledDetailRows(items){if(!items?.length)return'<div class="table-empty">Os detalhes das TOs não estão disponíveis neste cache. Clique em ATUALIZAR para recarregar.</div>';return`<div class="table-wrap"><table class="unscheduled-detail-table"><thead><tr><th>TO</th><th>Pacotes</th><th>Perfil</th><th>Perfil do destino</th><th>Método</th><th>Jornada</th><th>Complete Time</th><th>Localização</th><th>Operador</th></tr></thead><tbody>${items.map(item=>`<tr><td><strong>${escapeHtml(item.toNumber)}</strong></td><td>${fmtNum(item.orders)}</td><td>${escapeHtml(item.packName||'Outros')}</td><td>${escapeHtml(item.stationType||'—')}</td><td>${escapeHtml(item.packingMethod||'—')}</td><td>${escapeHtml(item.journeyType||'—')}</td><td>${fmtDate(item.completeTime)}</td><td>${escapeHtml(item.locationName||'Sem localização')}</td><td>${escapeHtml(item.operator||'—')}</td></tr>`).join('')}</tbody></table></div>`}
+    function openUnscheduledDestinationModal(button){const destination=state.unscheduled[Number(button.dataset.unscheduledIndex)];if(!destination)return;const details=Array.isArray(destination.details)?destination.details:[],expected=Number(destination.packedTos)||0;$('unscheduledTosTitle').textContent=destination.destinationCode||'Destino';$('unscheduledTosSubtitle').textContent=destination.destinationName||'Sem nome';$('unscheduledTosContent').innerHTML=`<div class="modal-summary"><div class="modal-stat danger"><span>PACOTES PACKED</span><strong>${fmtNum(destination.packedOrders)}</strong><small>${fmtNum(destination.packedTos)} TOs</small></div><div class="modal-stat"><span>TO MAIS ANTIGA</span><strong>${fmtShort(destination.oldestPackedAt)}</strong><small>Complete Time</small></div><div class="modal-stat"><span>TO MAIS RECENTE</span><strong>${fmtShort(destination.latestPackedAt)}</strong><small>Complete Time</small></div><div class="modal-stat"><span>LOCALIZAÇÃO</span><strong>${fmtNum(new Set(details.map(item=>item.locationName||'Sem localização')).size)}</strong><small>pontos distintos</small></div></div><section class="modal-section"><div class="modal-section-head"><strong>PERFIL DAS TOs</strong><span>Distribuição por tipo de pacote</span></div>${unscheduledProfileCards(destination)}</section><section class="modal-section"><div class="modal-section-head"><strong>TOs E RESPECTIVAS LOCALIZAÇÕES</strong><span>${details.length<expected?`Exibindo ${fmtNum(details.length)} de ${fmtNum(expected)} TOs`:`${fmtNum(details.length)} TOs · mais antiga → mais nova`}</span></div>${unscheduledDetailRows(details)}</section>`;$('unscheduledTosModal').classList.add('open');$('unscheduledTosClose').focus()}
+    function closeUnscheduledTosModal(){$('unscheduledTosModal').classList.remove('open')}
+    function showModal(){$('detailModal').classList.add('open');document.body.style.overflow='hidden'}
+    function closeModal(){closeLocationTosModal();closeUnscheduledTosModal();$('detailModal').classList.remove('open');document.body.style.overflow='';state.modalMonitorId='';state.locationPackName='';state.locationScope=''}
+    function clearFilters(){['status','destination','shift','vehicle','risk','search'].forEach(key=>state[key]='');['statusFilter','destinationFilter','shiftFilter','vehicleFilter','riskFilter','searchInput'].forEach(id=>$(id).value='');renderMonitors()}
+    function activateOnKey(event,fn){if(event.key==='Enter'||event.key===' '){event.preventDefault();fn()}}
+    let filterTimer;
+    function bindEvents(){
+      if(state.eventsBound)return;state.eventsBound=true;
+      [['statusFilter','status'],['destinationFilter','destination'],['shiftFilter','shift'],['vehicleFilter','vehicle'],['riskFilter','risk'],['searchInput','search']].forEach(([id,key])=>$(id).addEventListener('input',e=>{state[key]=e.target.value;clearTimeout(filterTimer);filterTimer=setTimeout(renderMonitors,120)}));
+      $('clearFilters').addEventListener('click',clearFilters);$('retryUpdateButton').addEventListener('click',()=>requestDashboard(true));
+      $('monitorGrid').addEventListener('click',e=>{const card=e.target.closest('[data-monitor-id]');if(!card)return;const m=state.monitors.find(x=>x.id===card.dataset.monitorId);if(!m)return;if(e.target.closest('[data-open-pallet]'))return openPalletModal(m);openMonitorModal(m)});
+      $('riskKpiCard').addEventListener('click',openRiskModal);$('riskKpiCard').addEventListener('keydown',e=>activateOnKey(e,openRiskModal));
+      $('unscheduledAlertCard').addEventListener('click',()=>{if(state.unscheduled.length)openUnscheduledModalAll()});
+      $('modalClose').addEventListener('click',closeModal);$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))closeModal()});
+      $('locationTosClose').addEventListener('click',closeLocationTosModal);$('locationTosModal').addEventListener('click',e=>{if(e.target===$('locationTosModal'))closeLocationTosModal()});
+      $('unscheduledTosClose').addEventListener('click',closeUnscheduledTosModal);$('unscheduledTosModal').addEventListener('click',e=>{if(e.target===$('unscheduledTosModal'))closeUnscheduledTosModal()});
+      $('modalContent').addEventListener('click',e=>{const unscheduled=e.target.closest('[data-unscheduled-index]');if(unscheduled)return openUnscheduledDestinationModal(unscheduled);const location=e.target.closest('[data-location-index]');if(location)return openLocationTosModal(location);const type=e.target.closest('[data-pack-name]');if(type)return renderLocationPanel(type);if(e.target.closest('[data-close-location]'))$('locationPanel')?.classList.add('hidden')});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('unscheduledTosModal').classList.contains('open'))closeUnscheduledTosModal();else if($('locationTosModal').classList.contains('open'))closeLocationTosModal();else closeModal()}})
+    }
+    function startDashboard(payload){
+      state.payload=payload||{};state.monitors=Array.isArray(payload?.monitors)?payload.monitors:[];state.unscheduled=Array.isArray(payload?.unscheduled)?payload.unscheduled:[];
+      $('updatedAt').textContent=fmtDate(payload.generatedAt);
+      $('footerVersion').textContent=`Leftover Control · versão ${APP_VERSION} · corte ${payload.leadTimeHours||1}h · planejamento ${payload.planningHorizonHours||12}h · atualização automática 10min`;
+      $('fatalError').classList.remove('visible');$('updateFailureSignal').classList.add('hidden');$('refreshButton').classList.remove('failed');populateFilters();bindEvents();renderMonitors();renderUnscheduledOverview();setProcessing(false);
+      if(!state.refreshTimer&&typeof google!=='undefined'&&google.script?.run)state.refreshTimer=setInterval(()=>requestDashboard(true),10*60*1000)
+    }
+    function loadError(error){setProcessing(false);const message=error?.message||String(error||'Erro desconhecido');if(state.payload){$('updateFailureText').textContent=`A visualização anterior foi preservada. Motivo: ${message}`;$('updateFailureSignal').classList.remove('hidden');$('refreshButton').classList.add('failed');return}$('fatalMessage').textContent=message;$('fatalError').classList.add('visible')}
+    function requestDashboard(force=false){setProcessing(true,force?'Atualizando dados':'Carregando dados',force?'Renovando cache e recalculando o risco...':'Validando viagens, destinos e horários...');if(typeof google!=='undefined'&&google.script?.run){google.script.run.withSuccessHandler(startDashboard).withFailureHandler(loadError).getDashboardData(force);return}if(window.__LEFTOVER_MOCK__){setTimeout(()=>startDashboard(window.__LEFTOVER_MOCK__),180);return}loadError(new Error('google.script.run não está disponível. Publique como Web App do Google Apps Script.'))}
+    function initializeView(){const reload=()=>requestDashboard(true);$('refreshButton').addEventListener('click',reload);$('retryButton').addEventListener('click',reload);requestDashboard()}
+    initializeView();
+  </script>
+</body>
+</html>
