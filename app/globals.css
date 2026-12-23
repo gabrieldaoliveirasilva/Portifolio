@@ -7253,3 +7253,46 @@ table tbody tr:hover td {
     padding-left: 0;
   }
 }
+
+/* Notas do apresentador: o botão discreto do canto inferior direito liga o atributo
+   data-notas-ocultas no <html>, e tudo que tem a classe presenter-only some da tela. */
+html[data-notas-ocultas] .presenter-only {
+  display: none !important;
+}
+
+.presenter-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 80;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+  opacity: 0.6;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  transition: opacity 0.15s ease;
+}
+
+.presenter-toggle:hover,
+.presenter-toggle:focus-visible {
+  opacity: 1;
+}
+
+.presenter-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media print {
+  .presenter-toggle {
+    display: none;
+  }
+}

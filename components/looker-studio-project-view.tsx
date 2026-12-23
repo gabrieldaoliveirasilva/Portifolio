@@ -319,7 +319,7 @@ export default function LookerStudioProjectView({ onBackToCapa }: { onBackToCapa
         <h2 id="lks-passos" style={pyStyles.h2}>
           3. Como foi construído: passo a passo
         </h2>
-        <p style={pyStyles.lead}>Cada etapa lista as ferramentas usadas, o que foi feito e uma frase curta para citar ao apresentar.</p>
+        <p style={pyStyles.lead}>Cada etapa lista as ferramentas usadas, o que foi feito e, entre aspas, a ideia central em uma frase.</p>
         <StepList
           accent={ACCENT}
           steps={passos.map((p) => ({
@@ -388,7 +388,8 @@ export default function LookerStudioProjectView({ onBackToCapa }: { onBackToCapa
         />
       </section>
 
-      <section className="card" style={pyStyles.card} aria-labelledby="lks-apresentar">
+      {/* Nota do apresentador: some quando o botão discreto do canto da tela oculta as notas. */}
+      <section className="card presenter-only" style={pyStyles.card} aria-labelledby="lks-apresentar">
         <h2 id="lks-apresentar" style={pyStyles.h2}>
           6. Como apresentar
         </h2>

@@ -11,9 +11,10 @@ import AppsScriptProjectView from "@/components/apps-script-project-view";
 import AppsScriptDashGerencialView, { DASH_GERENCIAL_WEB_APP_URL } from "@/components/apps-script-dash-gerencial-view";
 import PowerBiProjectView, { POWER_BI_REPORT_URL } from "@/components/power-bi-project-view";
 import LookerStudioProjectView, { LOOKER_REPORT_URL } from "@/components/looker-studio-project-view";
+import NextjsVercelProjectView from "@/components/nextjs-vercel-project-view";
 
 export default function PortfolioHome() {
-  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script" | "power-bi" | "looker-studio">("capa");
+  const [activeTab, setActiveTab] = useState<"capa" | "bio" | "projetos" | "python" | "sql" | "apps-script" | "power-bi" | "looker-studio" | "nextjs-vercel">("capa");
   const [isPowerBiExpanded, setIsPowerBiExpanded] = useState(true);
   const [isLookerExpanded, setIsLookerExpanded] = useState(true);
   const [isProjectsExpanded, setIsProjectsExpanded] = useState(true);
@@ -453,6 +454,24 @@ export default function PortfolioHome() {
               </div>
             )}
           </div>
+
+          {/* 9. Projeto Next.js + Vercel: o próprio portfólio como projeto */}
+          <div className="portfolio-nav-group">
+            <button
+              className={`portfolio-nav-item ${activeTab === "nextjs-vercel" ? "active" : ""}`}
+              onClick={() => {
+                setActiveTab("nextjs-vercel");
+                setIsSidebarOpen(false);
+              }}
+              type="button"
+            >
+              <span>
+                <span className="portfolio-item-icon">▲</span>
+                Projeto Next.js + Vercel
+              </span>
+              <span className="portfolio-item-arrow">→</span>
+            </button>
+          </div>
         </nav>
 
         {/* Sidebar Footer */}
@@ -650,6 +669,26 @@ export default function PortfolioHome() {
                   </p>
                 </div>
                 <span className="portfolio-launch-action">Ver relatório →</span>
+              </button>
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("nextjs-vercel")}
+                style={{ textAlign: "left", cursor: "pointer" }}
+                type="button"
+              >
+                <div>
+                  <div className="portfolio-launch-top">
+                    <span className="portfolio-launch-badge" style={{ background: "#e5e7eb", color: "#111827" }}>
+                      Engenharia Web
+                    </span>
+                    <span style={{ fontSize: "18px" }}>▲</span>
+                  </div>
+                  <h3>Projeto Next.js + Vercel: este portfólio</h3>
+                  <p>
+                    O próprio site como projeto: Next.js 14, dados sintéticos no servidor e deploy automático na Vercel a cada merge.
+                  </p>
+                </div>
+                <span className="portfolio-launch-action">Ver projeto →</span>
               </button>
             </div>
 
@@ -1152,6 +1191,22 @@ export default function PortfolioHome() {
                   >
                     Projeto Looker Studio ↗
                   </button>
+                  <button
+                    onClick={() => setActiveTab("nextjs-vercel")}
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "6px",
+                      background: "#f1f5f9",
+                      color: "#0f172a",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      border: "1px solid #cbd5e1",
+                      cursor: "pointer"
+                    }}
+                    type="button"
+                  >
+                    Projeto Next.js + Vercel ↗
+                  </button>
                 </div>
               </div>
             </div>
@@ -1410,6 +1465,42 @@ export default function PortfolioHome() {
                   </span>
                 </div>
               </button>
+              {/* Card Projeto Next.js + Vercel */}
+              <button
+                className="portfolio-launch-card"
+                onClick={() => setActiveTab("nextjs-vercel")}
+                style={{
+                  textAlign: "left",
+                  cursor: "pointer",
+                  padding: "32px",
+                  borderLeft: "5px solid #111827",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between"
+                }}
+                type="button"
+              >
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 800, color: "#111827", textTransform: "uppercase", background: "#e5e7eb", padding: "4px 10px", borderRadius: "999px" }}>
+                      Next.js &amp; Vercel
+                    </span>
+                    <span style={{ fontSize: "24px" }}>▲</span>
+                  </div>
+                  <h3 style={{ fontSize: "22px", margin: "0 0 10px", color: "#0f172a" }}>Projeto Next.js + Vercel: este portfólio</h3>
+                  <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
+                    44 páginas em Next.js 14 com TypeScript estrito, dados sintéticos no servidor, prévia por branch e produção automática a cada merge na main.
+                  </p>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#111827", background: "#e5e7eb", padding: "4px 8px", borderRadius: "4px" }}>
+                    ✓ Deploy automático
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#111827", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    Ver projeto →
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
         )}
@@ -1448,6 +1539,11 @@ export default function PortfolioHome() {
         {/* VIEW 8: PROJETO LOOKER STUDIO */}
         {activeTab === "looker-studio" && (
           <LookerStudioProjectView onBackToCapa={() => setActiveTab("capa")} />
+        )}
+
+        {/* VIEW 9: PROJETO NEXT.JS + VERCEL */}
+        {activeTab === "nextjs-vercel" && (
+          <NextjsVercelProjectView onBackToCapa={() => setActiveTab("capa")} />
         )}
       </main>
 
