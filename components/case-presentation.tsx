@@ -72,7 +72,7 @@ export function StepList({ steps, accent }: { steps: CaseStep[]; accent: string 
             )}
             {s.pitch && (
               <p style={{ margin: "10px 0 0", fontSize: "12.5px", color: "#78350f", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "6px", padding: "8px 10px", lineHeight: 1.55 }}>
-                <strong>Como citar:</strong> &quot;{s.pitch}&quot;
+                &quot;{s.pitch}&quot;
               </p>
             )}
           </div>
@@ -82,8 +82,8 @@ export function StepList({ steps, accent }: { steps: CaseStep[]; accent: string 
   );
 }
 
-/** Fala curta para apresentação ("Como citar"). */
-export function PitchBox({ title = "Como citar", children }: { title?: string; children: ReactNode }) {
+/** Fala curta para apresentação, exibida só entre aspas (o título é opcional). */
+export function PitchBox({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div
       style={{
@@ -97,7 +97,8 @@ export function PitchBox({ title = "Como citar", children }: { title?: string; c
         lineHeight: 1.6
       }}
     >
-      <strong>{title}:</strong> {children}
+      {title && <strong>{title}: </strong>}
+      {children}
     </div>
   );
 }

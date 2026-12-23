@@ -5,7 +5,7 @@
 
 Projetado especificamente para ser apresentado a recrutadores, gestores e lideranças técnicas através do **LinkedIn** e **GitHub**, demonstrando domínio prático de **Engenharia de Dados**, **Modelagem SQL Avançada**, **Automação em Python**, **Web Apps em Google Apps Script** e **Business Intelligence para Supply Chain de Alta Escala**.
 
-Cada página de projeto segue o mesmo roteiro de apresentação: **resumo executivo** (problema, solução, resultado e ferramentas), **passo a passo** com uma frase pronta em "Como citar" para cada etapa, regras de negócio e trechos de código anonimizados.
+Cada página de projeto segue o mesmo roteiro de apresentação: **resumo executivo** (problema, solução, resultado e ferramentas), **passo a passo** com a ideia central de cada etapa em uma frase entre aspas, regras de negócio e trechos de código anonimizados.
 
 ---
 

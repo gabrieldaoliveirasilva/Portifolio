@@ -270,7 +270,7 @@ export default function AppsScriptDashGerencialView({ onBackToCapa }: { onBackTo
         <h2 id="dg-passos" style={pyStyles.h2}>
           3. Passo a passo: da planilha ao painel
         </h2>
-        <p style={pyStyles.lead}>Cada etapa traz uma frase pronta para citar na apresentação.</p>
+        <p style={pyStyles.lead}>Cada etapa traz, entre aspas, a ideia central em uma frase.</p>
         <StepList accent={ACCENT} steps={etapas} />
         <PitchBox>
           &quot;Construí em Apps Script o painel gerencial do inbound: ele cruza programação, fila em tempo real e histórico, aplica as
