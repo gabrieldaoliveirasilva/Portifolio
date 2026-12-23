@@ -19,8 +19,8 @@ const ALTURA_MINIMA = 900;
 const etapas: CaseStep[] = [
   {
     title: "Ler as bases em lote",
-    detail: "Uma chamada à API do Sheets traz meta de AWT, justificativas e fila atual; o histórico de viagens vem em outra leitura. As colunas são localizadas pelo cabeçalho, não pela posição.",
-    tools: ["Sheets API batchGet", "Mapa de cabeçalhos"],
+    detail: "No painel original, uma chamada à API do Sheets traz meta de AWT, justificativas e fila atual; o histórico de viagens vem em outra leitura. As colunas são localizadas pelo cabeçalho, não pela posição. Nesta réplica, as mesmas funções devolvem dados sintéticos no mesmo formato, sem ler planilha.",
+    tools: ["Sheets API batchGet (no original)", "Mapa de cabeçalhos"],
     pitch: "Leio todas as bases numa só ida ao Sheets e localizo as colunas pelo nome, então a tela não quebra quando alguém muda a ordem da planilha."
   },
   {
